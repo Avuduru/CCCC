@@ -42,58 +42,9 @@ function loadEnv($path)
     }
 }
 
-/**
- * Connect to MySQL using credentials from .env
- * Returns a PDO instance or null if DB vars are not configured.
- */
-function getDB()
-{
-    $host = getenv('DB_HOST') ?: '';
-    $name = getenv('DB_NAME') ?: '';
-    $user = getenv('DB_USER') ?: '';
-    $pass = getenv('DB_PASS') ?: '';
-
-    if (!$host || !$name || !$user) {
-        return null; // DB not configured — fall back gracefully
-    }
-
-    try {
-        $port = '3306';
-        if (strpos($host, ':') !== false) {
-            [$host, $port] = explode(':', $host, 2);
-        }
-
-        $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
-        $opts = [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-            PDO::ATTR_TIMEOUT            => 5,
-        ];
-        // Encrypt the connection. CranL's DB certificate is self-signed and regenerated, so it
-        // can't be verified or pinned: this protects against eavesdropping, not impersonation.
-        // DB_TLS: "prefer" (default) falls back to plain if TLS fails, "require" never does,
-        // "off" skips TLS (local dev DBs without it).
-        $tls = strtolower(getenv('DB_TLS') ?: 'prefer');
-        if ($tls !== 'off') {
-            $tlsOpts = $opts + [
-                PDO::MYSQL_ATTR_SSL_CA                 => '',
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
-            ];
-            try {
-                return new PDO($dsn, $user, $pass, $tlsOpts);
-            } catch (PDOException $e) {
-                if ($tls === 'require') throw $e;
-                error_log('CCCC DB TLS failed, using a plain connection: ' . $e->getMessage());
-            }
-        }
-        return new PDO($dsn, $user, $pass, $opts);
-    } catch (PDOException $e) {
-        // Log to error_log but never expose credentials to the client
-        error_log('CCCC DB connection failed: ' . $e->getMessage());
-        return null;
-    }
-}
+// Database connection + migrations, and work ids / titles (lib/ is never served)
+require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/works.php';
 
 /**
  * Filter out anime/Japanese content from TMDB results
@@ -1357,16 +1308,6 @@ switch ($type) {
 
             // Keyed hash of the visitor's address (clientIp: the edge-appended one) — never stored raw
             $ipHash   = ipHash();
-            // Once per deploy: an index for the per-visitor lookups below (rate limit, migration).
-            // Without it every save scanned the whole table. Guarded: never fails a save.
-            $idxFlag = $dataDir . '/.idx_ip_recent';
-            if (!is_file($idxFlag)) {
-                try {
-                    $has = $pdo->query("SHOW INDEX FROM classifications WHERE Key_name = 'idx_ip_recent'")->fetch();
-                    if (!$has) $pdo->exec("ALTER TABLE classifications ADD INDEX idx_ip_recent (ip_hash, updated_at)");
-                    @touch($idxFlag);
-                } catch (PDOException $e) { error_log('CCCC ip index not added: ' . $e->getMessage()); }
-            }
             // After IP_HASH_SECRET is set, a returning visitor's old (unkeyed) rows move to the keyed
             // hash the first time they rate again, so nobody is counted twice. IGNORE skips a row
             // that would clash (the same work already saved under the keyed hash).
@@ -1384,16 +1325,18 @@ switch ($type) {
                 exit;
             }
 
-            // ── 2. Upsert the work ───────────────────────────────────────
-            // A new work's title comes from its source, by id (canonicalTitle) — never from the
+            // ── 2. Find or add the work ──────────────────────────────────
+            // Our own work id (works.id) is what the public pages will use. work_sources maps
+            // every source id to it (findWorkId), so a work keeps its id if its source changes.
+            // A NEW work's title comes from its source, by id (canonicalTitle) — never from the
             // browser: the card title is editable and the API can be called directly. An id the
             // source says doesn't exist is refused. Manual entries keep the typed title; if the
             // source can't be reached, the sent title is kept (capped) rather than losing the vote.
             // The title is set once, by the first vote; later voters can't rename a work.
-            if ($contentType !== 'manual') {
-                $exists = $pdo->prepare("SELECT 1 FROM works WHERE content_id = ? AND content_type = ?");
-                $exists->execute([$contentId, $contentType]);
-                if (!$exists->fetchColumn()) {
+            // A work is only ever saved here, when someone rates it (not when it's opened).
+            $workId = findWorkId($pdo, $contentType, $contentId);
+            if (!$workId) {
+                if ($contentType !== 'manual') {
                     $canon = canonicalTitle($contentType, $contentId);
                     if ($canon && !$canon['found']) {
                         http_response_code(400);
@@ -1402,20 +1345,14 @@ switch ($type) {
                     }
                     if ($canon && $canon['title'] !== '') $title = cleanText($canon['title'], 500);
                 }
-            }
-            $pdo->prepare(
-                "INSERT INTO works (content_id, content_type, title)
-                 VALUES (?, ?, ?)
-                 ON DUPLICATE KEY UPDATE
-                    updated_at = NOW()"
-            )->execute([$contentId, $contentType, $title]);
-
-            // Fetch the work id (works whether it was inserted or already existed)
-            $workId = $pdo->query("SELECT LAST_INSERT_ID()")->fetchColumn();
-            if (!$workId) {
-                $stmt = $pdo->prepare("SELECT id FROM works WHERE content_id = ? AND content_type = ?");
-                $stmt->execute([$contentId, $contentType]);
-                $workId = $stmt->fetchColumn();
+                // A duplicate key means a parallel save added it a moment ago: use that row
+                $pdo->prepare(
+                    "INSERT INTO works (content_id, content_type, title) VALUES (?, ?, ?)
+                     ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)"
+                )->execute([$contentId, $contentType, $title]);
+                $workId = (int)$pdo->lastInsertId();
+                saveTitleNorm($pdo, $workId, $title);
+                linkWorkSource($pdo, $workId, $contentType, $contentId);
             }
 
             // ── 3. Upsert the classification (one row per IP per work) ───
@@ -1466,49 +1403,22 @@ switch ($type) {
                 $classifier, $orientation, $action
             ]);
 
-            // ── 4. Classifier /10 score, site language, synopsis ─────────
-            // Set by a follow-up UPDATE so a write still succeeds before the migration in
-            // data/schema.sql is run — if the columns don't exist yet, the catch ignores it
-            // (SQLSTATE 42S22 = unknown column) and the rest of the save is unaffected.
-            $setExtra = "UPDATE classifications SET classifier_rating = ?, lang = ?, custom_synopsis = ?, synopsis = ?
-                         WHERE work_id = ? AND ip_hash = ?";
-            $extraVals = [$rating, $lang, $customSyn, $synopsis, $workId, $ipHash];
+            // ── 4. Classifier /10 score, site language, synopsis, guide version ─
+            // Follow-up UPDATEs, so the rating above is saved even if one of these fails.
+            // The columns come from data/migrations/001_baseline.sql.
             try {
-                $pdo->prepare($setExtra)->execute($extraVals);
+                $pdo->prepare("UPDATE classifications SET classifier_rating = ?, lang = ?, custom_synopsis = ?, synopsis = ?
+                               WHERE work_id = ? AND ip_hash = ?")
+                    ->execute([$rating, $lang, $customSyn, $synopsis, $workId, $ipHash]);
             } catch (PDOException $e) {
-                if ($e->getCode() !== '42S22') throw $e;   // only tolerate "column not added yet"
-                // Columns missing — add them automatically (needs ALTER privilege on the DB user).
-                // Runs once; afterwards the UPDATE above just succeeds. If the user can't ALTER,
-                // the rating already saved without these fields, so nothing is lost.
-                foreach ([
-                    'classifier_rating DECIMAL(4,2) DEFAULT NULL',
-                    'lang CHAR(2) DEFAULT NULL',
-                    'custom_synopsis TINYINT(1) DEFAULT 0',
-                    'synopsis TEXT DEFAULT NULL',
-                ] as $col) {
-                    try { $pdo->exec("ALTER TABLE classifications ADD COLUMN $col"); } catch (PDOException $e2) {}
-                }
-                try { $pdo->prepare($setExtra)->execute($extraVals); } catch (PDOException $e3) {}
+                error_log('CCCC score/lang/synopsis not saved: ' . $e->getMessage());
             }
-
-            // ── 4b. Rating-guide version (GUIDE_VERSION, set server-side) ─
-            // Its own UPDATE and its own auto-migration, so if this column can't be added
-            // the score/language/synopsis above still save exactly as before.
-            $setGuide = "UPDATE classifications SET guide_version = ? WHERE work_id = ? AND ip_hash = ?";
+            // The rating-guide version (GUIDE_VERSION, set server-side)
             try {
-                $pdo->prepare($setGuide)->execute([GUIDE_VERSION, $workId, $ipHash]);
+                $pdo->prepare("UPDATE classifications SET guide_version = ? WHERE work_id = ? AND ip_hash = ?")
+                    ->execute([GUIDE_VERSION, $workId, $ipHash]);
             } catch (PDOException $e) {
-                // The rating itself is already saved: never fail the request over this column
-                if ($e->getCode() === '42S22') {   // column not there yet: add it once
-                    try {
-                        $pdo->exec("ALTER TABLE classifications ADD COLUMN guide_version SMALLINT UNSIGNED DEFAULT NULL");
-                        // Every rating saved before this column existed was made under guide v1.
-                        $pdo->exec("UPDATE classifications SET guide_version = 1 WHERE guide_version IS NULL");
-                    } catch (PDOException $e2) {}
-                    try { $pdo->prepare($setGuide)->execute([GUIDE_VERSION, $workId, $ipHash]); } catch (PDOException $e3) {}
-                } else {
-                    error_log('CCCC guide_version not saved: ' . $e->getMessage());
-                }
+                error_log('CCCC guide_version not saved: ' . $e->getMessage());
             }
 
             // ── 5. Sync rater_count (unique IPs who rated this work) ─────
@@ -1552,7 +1462,8 @@ switch ($type) {
                     'total_works'  => $totalWorks,
                     'by_type'      => $byType,
                     'top_works'    => $top,
-                    'source'       => 'mysql'
+                    'source'       => 'mysql',
+                    'schema_version' => schemaVersion($pdo),   // latest data/migrations file applied
                 ];
                 // The classifier /10 score + language — only once the columns exist (added
                 // automatically on the first rating save). Guarded so stats works before then.

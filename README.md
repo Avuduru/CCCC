@@ -287,8 +287,10 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `SECURITY.md` | Security model, what's enforced where, and owner-side checklist |
 | `tools/og/make_og.py` · `assets/og/` | Renders the link-preview images (1200×630, Arabic and English) |
 | `robots.txt` · `sitemap.xml` | Search engines: everything but `proxy.php` may be crawled; the sitemap lists all six pages with their other-language versions |
-| `data/schema.sql` | Database schema |
-| `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
+| `data/schema.sql` | Database schema (the full picture, for reading) |
+| `data/migrations/` | Numbered database changes (`001_baseline.sql` …), applied automatically — see "Database" |
+| `lib/db.php` · `lib/works.php` | Database connection + migration runner · our work ids, source ids, search-friendly titles (included by `proxy.php`, never served) |
+| `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `lib/`, `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
 | `railpack.json` | Pins the PHP version for deployment |
 
 ### Run it locally
@@ -338,9 +340,16 @@ Anime, manga, books, HowLongToBeat, and translation need no keys. On the server,
 
 ### Database
 
-Run `data/schema.sql` once (phpMyAdmin, HeidiSQL, or the `mysql` CLI). It creates two tables: `works` (one row per title) and `classifications` (one row per person per title).
+Nothing to run by hand: on the first database use after each deploy, `proxy.php` applies any file in `data/migrations/` that hasn't run yet (in number order, under a database lock, recorded in `schema_migrations`). The DB user needs `CREATE`/`ALTER`/`INDEX` rights on its database; without them the site keeps working on the old layout, logs the error and retries every 10 minutes. `stats` shows the latest applied file as `schema_version`. `data/schema.sql` is the resulting layout, for reading.
 
-Each classification stores the 10 content levels, the 3 exception badges, the classifier's name, the classifier's own **/10 score** (`classifier_rating`), the **site language** it came from (`lang`, `ar`/`en`), orientation and action. It also stores the classifier's **own synopsis** (`synopsis`) together with a `custom_synopsis` flag — but **only when they wrote it** (manual mode, or they edited the auto-fetched one), so the sources' own text isn't duplicated. Each rating also records the **rating-guide version** it was made under (`guide_version`), set by the server from `GUIDE_VERSION` in `proxy.php`, never from the request. The `stats` endpoint exposes aggregates including `avg_score`, `by_lang`, `custom_synopses`, the current `guide_version` and `by_guide_version`. On an existing database that predates any of these columns, `proxy.php` **adds them automatically** on the first rating save (needs `ALTER` privilege on the DB user); if it can't, saves still work without those fields and you can run the `ALTER TABLE` from `data/schema.sql`'s comment manually. When `guide_version` is added, ratings saved before it existed are set to `1` (they were all made under the launch guide).
+**Adding a database change:** a new file `data/migrations/NNN_what.sql` (statements end with `;` at a line end) or `NNN_what.php` (returns `function (PDO $pdo)`), the next number. Make it safe to run twice (`IF NOT EXISTS`, `INSERT IGNORE`): MariaDB can't undo table changes, so a file that fails halfway is simply run again. Update `data/schema.sql` in the same PR. Never edit a file that has already run on the live database; add a new one.
+
+Tables:
+- **`works`**: one row per title. **`id` is our own work id** — the work's identity, for its future public address (`/anime/1234-frieren-…`). A work is saved only when someone rates it. Its title comes from the source on the first rating, and `title_norm` holds a search-friendly copy (lower case, no Arabic diacritics, أ/إ/آ→ا, ة→ه, ى→ي; `normTitle()` in `lib/works.php`).
+- **`work_sources`**: every source id we know (`content_type` + `content_id`, as the site sends it) → our work id. Changing a source (RAWG → IGDB) or merging duplicates adds rows here; the work's id stays.
+- **`classifications`**: one row per person per title.
+
+Each classification stores the 10 content levels, the 3 exception badges, the classifier's name, the classifier's own **/10 score** (`classifier_rating`), the **site language** it came from (`lang`, `ar`/`en`), orientation and action. It also stores the classifier's **own synopsis** (`synopsis`) together with a `custom_synopsis` flag — but **only when they wrote it** (manual mode, or they edited the auto-fetched one), so the sources' own text isn't duplicated. Each rating also records the **rating-guide version** it was made under (`guide_version`), set by the server from `GUIDE_VERSION` in `proxy.php`, never from the request. The `stats` endpoint exposes aggregates including `avg_score`, `by_lang`, `custom_synopses`, the current `guide_version`, `by_guide_version` and `schema_version`.
 
 ### Changing the rating guide (changelog)
 

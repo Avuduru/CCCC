@@ -5,7 +5,7 @@
 //
 //   /library               shelves: most rated, all clear, rated recently; a search box
 //   /library?q=…           search in the rated works (title)
-//   /library/top|clean     all works by number of ratings / with nothing from the categories
+//   /library/top           all works by number of ratings
 //   /library/<type>        one type, by number of ratings (?page=N)
 //   /my-filter             pick what you avoid (js/myfilter.js saves it on the device)
 //
@@ -24,7 +24,7 @@ function libText($en)
         'title' => 'Library', 'lead' => "Works visitors have rated: what's in them, before you watch, read or play.",
         'search_ph' => 'Search rated works…', 'search_btn' => 'Search', 'all' => 'All', 'types_label' => 'Type',
         'types' => ['anime' => 'Anime', 'movie' => 'Movies', 'tv' => 'TV', 'game' => 'Games', 'manga' => 'Manga', 'book' => 'Books'],
-        'top' => 'Most rated', 'clean' => 'All clear', 'clean_lead' => 'Visitors found none of the content categories in these.',
+        'top' => 'Most rated',
         'recent' => 'Rated recently', 'see_all' => 'See all',
         'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
@@ -42,7 +42,7 @@ function libText($en)
         'title' => 'المكتبة', 'lead' => 'أعمال قيّمها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
         'search_ph' => 'ابحث في الأعمال المقيّمة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
-        'top' => 'الأكثر تقييمًا', 'clean' => 'خالية تمامًا', 'clean_lead' => 'لم يجد الزوار فيها شيئًا من فئات المحتوى.',
+        'top' => 'الأكثر تقييمًا',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
         'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
@@ -86,7 +86,12 @@ function serveLibrary($path)
     if (!preg_match('#^(en/)?library(?:/([a-z]+))?(/?)$#', $path, $m)) return false;
     $en = ($m[1] ?? '') === 'en/';
     $view = $m[2] ?? '';
-    if ($view !== '' && $view !== 'top' && $view !== 'clean' && !in_array($view, WORK_PAGE_TYPES, true)) return false;
+    if ($view === 'clean') {   // the "all clear" list was removed (12-06): a vote count can't promise that; 302, it may come back
+        header('Location: ' . ($en ? '/en' : '') . '/library', true, 302);
+        header('Cache-Control: no-store');
+        return true;
+    }
+    if ($view !== '' && $view !== 'top' && !in_array($view, WORK_PAGE_TYPES, true)) return false;
     if (($m[3] ?? '') === '/') return libRedirect('/' . rtrim($path, '/'));
 
     $q = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 80));
@@ -198,14 +203,6 @@ function libWorks(PDO $pdo, $q = '')
     return $works;
 }
 
-/** Nothing from the content categories: a result, and every category agreed "not in it". */
-function libClean(array $w)
-{
-    if ($w['r']['version'] === null) return false;
-    foreach ($w['r']['flags'] as $res) if ($res['state'] !== 'agreed' || $res['level'] !== 0) return false;
-    return true;
-}
-
 /** Most ratings first, then the most recently rated. */
 function libSortTop(array &$list)
 {
@@ -259,8 +256,7 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
     $pages = 1;
     if ($q !== '' || $view !== '') {
         $list = array_values($works);
-        if ($view === 'clean') $list = array_values(array_filter($list, 'libClean'));
-        elseif (in_array($view, WORK_PAGE_TYPES, true)) $list = array_values(array_filter($list, fn($w) => $w['type'] === $view));
+        if (in_array($view, WORK_PAGE_TYPES, true)) $list = array_values(array_filter($list, fn($w) => $w['type'] === $view));
         libSortTop($list);
         $pages = max(1, (int)ceil(count($list) / LIB_PER_PAGE));
         $page = min($page, $pages);
@@ -270,12 +266,10 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
         $all = array_values($works);
         $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null));
         libSortTop($rated);
-        $clean = array_values(array_filter($rated, 'libClean'));
         $recent = $all;
         usort($recent, fn($a, $b) => $b['last'] <=> $a['last']);
         $shelves = [
             'top' => array_slice($rated, 0, LIB_SHELF),
-            'clean' => array_slice($clean, 0, LIB_SHELF),
             'recent' => array_slice($recent, 0, 10),
         ];
         $shown = array_merge(...array_values($shelves));
@@ -341,7 +335,7 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
     $base = "$p/library";
     $path = $base . ($view !== '' ? "/$view" : '');
     $heading = $q !== '' ? str_replace('{q}', $q, $L['results'])
-        : ($view === '' ? $L['title'] : ($view === 'top' ? $L['top'] : ($view === 'clean' ? $L['clean'] : $L['types'][$view])));
+        : ($view === '' ? $L['title'] : ($view === 'top' ? $L['top'] : $L['types'][$view]));
     $pageTitle = ($view === '' && $q === '' ? $L['title'] : "$heading — {$L['title']}") . ' ' . $L['suffix'];
     $suffix = ($page > 1 ? "?page=$page" : '');
     [$top, $bottom] = wpShell([
@@ -358,8 +352,6 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
                 <h1><?= h($heading) ?></h1>
 <?php if ($view === '' && $q === ''): ?>
                 <p class="lb-lead"><?= h($L['lead']) ?></p>
-<?php elseif ($view === 'clean'): ?>
-                <p class="lb-lead"><?= h($L['clean_lead']) ?></p>
 <?php endif; ?>
             </div>
 
@@ -409,7 +401,7 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
             </nav>
 <?php   endif; ?>
 <?php else: ?>
-<?php   foreach (['top', 'clean'] as $s): if (!$shelves[$s]) continue; ?>
+<?php   foreach (['top'] as $s): if (!$shelves[$s]) continue; ?>
             <section class="lb-shelf">
                 <div class="lb-shelf-head">
                     <h2><?= h($L[$s]) ?></h2>

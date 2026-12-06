@@ -43,7 +43,7 @@ Everything else is static HTML/CSS/JS.
   the category panels (server-built `<dialog>`s). Only works with at least one
   rating have a page, so bots can't make pages exist. `lib/` is blocked at the edge (Caddyfile) — its files
   are only included.
-- **Library** — the view comes from a fixed list (types, `top`, `clean`), the page number is clamped, the search
+- **Library** — the view comes from a fixed list (types, `top`), the page number is clamped, the search
   text is cut to 80 characters, used as a bound `LIKE` parameter (wildcards escaped) and printed through `h()`.
   Searches aren't cached on the server; each reads the rated works and the ratings table (~1.6k rows today),
   fine at this size — cache or rate-limit them if the table grows large. The after-response cover fetch is capped at 3 works a minute site-wide.

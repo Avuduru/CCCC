@@ -180,6 +180,7 @@ function wpText($en)
         'content' => 'Content', 'exceptions' => 'Free of',
         'agree' => '{pct}% agree', 'disputed' => 'Disputed', 'or' => 'or',
         'more' => 'Needs more ratings: {n} of {min} so far.',
+        'empty_note' => 'Not counted: {e} that left every category empty (most are cards made without rating).',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
         'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
@@ -233,6 +234,7 @@ function wpText($en)
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
         'agree' => 'اتفق {pct}%', 'disputed' => 'مختلف عليه', 'or' => 'أو',
         'more' => 'يحتاج إلى تقييمات أكثر: {n} من {min} حتى الآن.',
+        'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة (أغلبها بطاقات صُنعت دون تقييم).',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
         'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
@@ -749,8 +751,11 @@ function renderWorkPage(array $w, array $r, $d, $en)
                             <h2><?= h($t['rating_head']) ?></h2>
                             <span class="wp-count"><?= h($t['visitors']) ?> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></span>
                         </div>
+<?php if ($r['empty'] > 0): ?>
+                        <p class="wp-note wp-note-empty"><?= h(wpFill($t['empty_note'], ['e' => $r['empty']])) ?></p>
+<?php endif; ?>
 <?php if ($r['version'] === null): ?>
-                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
+                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['counted'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php else: ?>
                         <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
 <?php   if (!$r['current']): ?>

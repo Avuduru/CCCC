@@ -32,6 +32,7 @@ function init() {
     initPhone();
     syncDataCredit();
     applyDeepLink();
+    if (config.PLATFORM_LINKS) document.querySelectorAll('[data-platform]').forEach(el => { el.hidden = false; });
     // Silently preload stickers in the background to prevent click delay
     setTimeout(preloadStickers, 500);
 }

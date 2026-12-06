@@ -16,35 +16,10 @@ header_remove('X-Powered-By');
 
 // --- Helper Functions ---
 
-/**
- * Simple .env loader
- */
-function loadEnv($path)
-{
-    if (!file_exists($path)) {
-        return;
-    }
-
-    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0)
-            continue;
-
-        list($name, $value) = explode('=', $line, 2);
-        $name = trim($name);
-        $value = trim($value);
-
-        if (!array_key_exists($name, $_SERVER) && !array_key_exists($name, $_ENV)) {
-            putenv(sprintf('%s=%s', $name, $value));
-            $_ENV[$name] = $value;
-            $_SERVER[$name] = $value;
-        }
-    }
-}
-
 // Database connection + migrations, and work ids / titles (lib/ is never served)
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/works.php';
+require_once __DIR__ . '/lib/guide.php';   // GUIDE_VERSION
 
 /**
  * Filter out anime/Japanese content from TMDB results
@@ -812,11 +787,6 @@ if (!is_dir($dataDir)) {
 }
 $logFile = $dataDir . '/classifications.jsonl';
 
-// The rating-guide version every new rating is saved under (column guide_version).
-// Raise it by one whenever a guide change alters what a rating means, and add a dated
-// entry to the changelog on the About page (about.html, then tools/i18n/build_en.py).
-// It is set here, never taken from the request, so a client can't claim another version.
-const GUIDE_VERSION = 2;
 
 // type=lookup (per-work consensus) stays off until the public per-work pages are built.
 const LOOKUP_ENABLED = false;

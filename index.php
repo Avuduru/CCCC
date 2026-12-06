@@ -186,6 +186,14 @@ if ($file !== '' && file_exists($file . '.html')) {
     exit;
 }
 
+// Public work pages: /anime/1234-frieren-… and /en/anime/1234-… (lib/workpage.php).
+// Runs only for paths that look like one, so the other pages never load the database code.
+$wpPath = ltrim((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+if (preg_match('#^(en/)?[a-z]+/\d#', $wpPath)) {
+    require_once __DIR__ . '/lib/workpage.php';
+    if (serveWorkPage($wpPath)) exit;
+}
+
 // If it's a proxy request or something else that slipped through, don't interfere
 if ($file === 'proxy.php') {
     include 'proxy.php';

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Guide integrity check: the rating guide's meaning can't change without a new version.
 
-Every rating is saved with the guide version it was made under (GUIDE_VERSION in proxy.php),
+Every rating is saved with the guide version it was made under (GUIDE_VERSION in lib/guide.php),
 so the guide text and that number must move together. This script fails when they don't.
 
     python tools/guide_check.py                 # check (CI runs this on every PR and push to main)
@@ -18,7 +18,7 @@ Checks:
   1. The guide text (levels, content flags, exceptions in guide.html) matches the fingerprint in
      tools/guide_lock.json. Any edit to that text fails until it is locked, either as a new
      version or explicitly as wording-only.
-  2. GUIDE_VERSION in proxy.php equals the locked version.
+  2. GUIDE_VERSION in lib/guide.php equals the locked version.
   3. Every GUIDE.v<label> in guide.html shows the current label (v<N>, or v<N>.<n> after wording fixes).
   4. The changelog (about.html#changelog) has an entry for every version and decimal, newest first.
   5. The guide modal on the home page (index.html) carries the same descriptions as guide.html.
@@ -56,9 +56,9 @@ def fingerprint(src):
 
 
 def proxy_version():
-    m = re.search(r'const GUIDE_VERSION = (\d+);', read('proxy.php'))
+    m = re.search(r'const GUIDE_VERSION = (\d+);', read('lib/guide.php'))
     if not m:
-        raise SystemExit('proxy.php: GUIDE_VERSION constant not found')
+        raise SystemExit('lib/guide.php: GUIDE_VERSION constant not found')
     return int(m.group(1))
 
 
@@ -90,12 +90,12 @@ def check():
     if fingerprint(guide) != lock['sha256']:
         errors.append(
             'The guide text in guide.html changed since it was last locked.\n'
-            '    Meaning changed?  bump GUIDE_VERSION in proxy.php, update the GUIDE.v<N> labels, add a dated\n'
+            '    Meaning changed?  bump GUIDE_VERSION in lib/guide.php, update the GUIDE.v<N> labels, add a dated\n'
             '                      changelog entry at the top of about.html#changelog (+ English in build_en.py),\n'
             '                      then run: python tools/guide_check.py --lock\n'
             '    Wording only?     python tools/guide_check.py --lock --wording-only "what changed"')
     if v != lock['version']:
-        errors.append(f'GUIDE_VERSION in proxy.php is {v}, but the locked version is {lock["version"]} '
+        errors.append(f'GUIDE_VERSION in lib/guide.php is {v}, but the locked version is {lock["version"]} '
                       '(run --lock after a meaning change).')
 
     current = label(lock['version'], lock.get('minor', 0))

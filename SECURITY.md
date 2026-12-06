@@ -16,6 +16,8 @@ The site has **no accounts, logins, sessions or payments**. The only server code
 - **`proxy.php`** — calls the data-source APIs (keys stay server-side), proxies cover images, translates
   synopses, and stores anonymous rating counts.
 - **`index.php`** — routes clean URLs to the page files and sets the response security headers.
+- **Work pages (`lib/workpage.php`, via `index.php`)** — `/<type>/<id>-<slug>`: read-only pages showing a
+  rated work's **aggregate** community result (shares per level, no names, no single ratings).
 
 Everything else is static HTML/CSS/JS.
 
@@ -31,6 +33,11 @@ Everything else is static HTML/CSS/JS.
 - **Upstream parameters** — `movie_details`/`tv_details` take a numeric id only, `game_details` a slug,
   Open Library a `/works/OL…W` key. So a request can't be steered to other upstream endpoints.
 - **AniList** search text is passed as a GraphQL **variable**, never spliced into the query.
+- **Work pages** — the address is parsed to a type from a fixed list and a number; anything else is a 404.
+  Every stored text (titles were typed by visitors on manual works, or come from a source) goes through
+  `h()` (`htmlspecialchars`, ENT_QUOTES | ENT_SUBSTITUTE) before it reaches the page; manual works have no
+  page at all. The pages run no scripts. Only works with at least one rating have a page, so bots can't
+  make pages exist. `lib/` is blocked at the edge (Caddyfile) — its files are only included.
 - **SQL** — every query uses prepared statements; the only interpolated names are hardcoded column lists.
 - **Secret safety net** — an output buffer strips every configured API key and the DB password from
   every response, and RAWG pagination URLs (which embed the key) are removed.
@@ -103,6 +110,7 @@ primary defense; the edge is a second layer. If a legitimate request is ever blo
 - Added a data source → add its image host to `$allowedImageHosts`.
 - Added an external script/font/`fetch()` target → add it to the CSP in `index.php`.
 - Added a page → add it to `sitemap.xml`; it inherits the headers only if served through `index.php`.
+- Printing stored or visitor text into HTML → always through `h()` (`lib/workpage.php`).
 - Added a `proxy.php` endpoint that builds an upstream URL from input → validate the input to a strict
   shape first (see the existing id/slug checks).
 - New user-controlled text that reaches a URL the WAF inspects → consider base64url (see Translate).

@@ -290,7 +290,9 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `data/schema.sql` | Database schema (the full picture, for reading) |
 | `data/migrations/` | Numbered database changes (`001_baseline.sql` …), applied automatically — see "Database" |
 | `lib/db.php` · `lib/works.php` | Database connection + migration runner · our work ids, source ids, search-friendly titles (included by `proxy.php`, never served) |
-| `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `lib/`, `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
+| `lib/workpage.php` · `lib/community.php` · `work.css` | Public work pages (`/anime/1234-…`, see "Work pages") · the community result per category · their styles |
+| `lib/guide.php` | `GUIDE_VERSION`, the rating-guide version stored with every rating |
+| `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `lib/` (PHP includes), `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
 | `railpack.json` | Pins the PHP version for deployment |
 
 ### Run it locally
@@ -349,14 +351,27 @@ Tables:
 - **`work_sources`**: every source id we know (`content_type` + `content_id`, as the site sends it) → our work id. Changing a source (RAWG → IGDB) or merging duplicates adds rows here; the work's id stays.
 - **`classifications`**: one row per person per title.
 
-Each classification stores the 10 content levels, the 3 exception badges, the classifier's name, the classifier's own **/10 score** (`classifier_rating`), the **site language** it came from (`lang`, `ar`/`en`), orientation and action. It also stores the classifier's **own synopsis** (`synopsis`) together with a `custom_synopsis` flag — but **only when they wrote it** (manual mode, or they edited the auto-fetched one), so the sources' own text isn't duplicated. Each rating also records the **rating-guide version** it was made under (`guide_version`), set by the server from `GUIDE_VERSION` in `proxy.php`, never from the request. The `stats` endpoint exposes aggregates including `avg_score`, `by_lang`, `custom_synopses`, the current `guide_version`, `by_guide_version` and `schema_version`.
+Each classification stores the 10 content levels, the 3 exception badges, the classifier's name, the classifier's own **/10 score** (`classifier_rating`), the **site language** it came from (`lang`, `ar`/`en`), orientation and action. It also stores the classifier's **own synopsis** (`synopsis`) together with a `custom_synopsis` flag — but **only when they wrote it** (manual mode, or they edited the auto-fetched one), so the sources' own text isn't duplicated. Each rating also records the **rating-guide version** it was made under (`guide_version`), set by the server from `GUIDE_VERSION` in `lib/guide.php`, never from the request. The `stats` endpoint exposes aggregates including `avg_score`, `by_lang`, `custom_synopses`, the current `guide_version`, `by_guide_version` and `schema_version`.
+
+### Work pages
+
+Every **rated** work has its own page, built on the server: `/<type>/<id>-<slug>` in Arabic and `/en/<type>/<id>-<slug>` in English, e.g. `/anime/1234-frieren-beyond-journeys-end`. Only the number matters: `/anime/1234`, an old or wrong slug, a trailing slash or the wrong type all redirect (301) to the one canonical address. The slug is the title in Latin letters; an Arabic-only title has none (`/book/1234`). Manual entries and works nobody has rated have no page (404).
+
+A page shows the **community result** (`lib/community.php`), labelled "Visitors' rating":
+- per category, the level most ratings picked and the share that agree;
+- under 3 ratings: "needs more ratings";
+- no level picked by at least half, or a tie for first: **Disputed**, with the top two;
+- only ratings made under one guide version count together: the current one once it has 3, otherwise the newest older version that does (the page says so);
+- a badge (no music…) shows when more than half gave it.
+
+Each built page is kept in the temp dir for 60 s (and may be kept as long by the CDN). If the database is down, the last built copy is served however old it is (`X-Work-Page: stale`), and the database isn't retried for 30 s; a page never built gets a 503. **While the design is being worked on, `WORK_PAGES_INDEXABLE` is `false`:** the pages answer but send `noindex` and aren't linked or in the sitemap.
 
 ### Changing the rating guide (changelog)
 
 Ratings are live, so a change to what a category or level **means** must be traceable. Every such change, in the same PR:
 
 1. Edit the guide (`guide.html`) and anything else the change touches.
-2. Raise `GUIDE_VERSION` in `proxy.php` by one, and update the `GUIDE.v<N>` labels in `guide.html` (the footer label links to the changelog).
+2. Raise `GUIDE_VERSION` in `lib/guide.php` by one, and update the `GUIDE.v<N>` labels in `guide.html` (the footer label links to the changelog).
 3. Add a dated entry at the top of the **Changelog** list at the end of `about.html` (`<section id="changelog">`): the new `GUIDE.v<N>`, the date, and one line per change, each tagged with what it touches (`g-levels`, `g-belief`, `g-moral`, `g-games`, `g-exc` — the guide's colours).
 4. Add the English for every new Arabic string in `tools/i18n/build_en.py` (`about_rules()` / `guide_rules()`), then run `python tools/i18n/build_en.py`.
 5. Lock the new version: `python tools/guide_check.py --lock`, then `python tools/guide_check.py`.

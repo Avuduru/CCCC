@@ -1,0 +1,58 @@
+/* Public work pages (/anime/1234-…), built by lib/workpage.php. Uses style.v3.css's tokens and topbar.
+   A plain first version: the real design comes after the UI study. */
+.wp-body { margin: 0; background: var(--ink-1); color: var(--text-0); font-family: var(--font-ar); }
+.wp-shell { max-width: 820px; margin: 0 auto; padding: 16px 16px 56px; }
+.wp-logo { display: inline-flex; }
+.wp-logo img { height: 32px; width: auto; object-fit: contain; }
+.wp-nav { display: flex; align-items: center; gap: 18px; }
+.wp-back { color: var(--acc); text-decoration: none; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.wp-lang { color: var(--text-1); text-decoration: none; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.wp-back:hover, .wp-lang:hover { color: var(--acc); text-decoration: underline; }
+
+.wp-type { margin: 40px 0 4px; color: var(--acc); font-size: 20px; font-weight: 600; }
+.wp h1 { font-size: 46px; font-weight: 700; line-height: 1.1; margin: 0 0 10px; overflow-wrap: anywhere; }
+.wp-count { margin: 0; color: var(--text-1); font-size: 19px; }
+.wp-who { color: var(--text-0); font-weight: 600; }
+.wp-note, .wp-muted { font-family: var(--font-body); font-size: 16px; line-height: 1.8; color: var(--text-1); }
+.wp-note { margin: 22px 0 0; padding: 12px 14px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; }
+
+.wp-sec { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+.wp-sec h2 { font-size: 26px; font-weight: 700; margin: 0 0 14px; }
+.wp-flags, .wp-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.wp-flag, .wp-badge { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto auto; column-gap: 12px;
+    align-items: center; padding: 10px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; }
+.wp-flag img, .wp-badge img { grid-row: 1 / span 3; width: 56px; height: 56px; object-fit: contain; }
+.wp-flag-name { font-size: 21px; font-weight: 700; }
+.wp-flag-level { font-size: 18px; font-weight: 600; }
+.wp-flag-pct { font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
+.wp-l0 img, .wp-disputed img { opacity: .35; }
+.wp-l0 .wp-flag-level { color: var(--text-2); }
+.wp-l1 .wp-flag-level { color: var(--accent-red); }
+.wp-l2 .wp-flag-level { color: var(--accent-orange); }
+.wp-l3 .wp-flag-level { color: var(--accent-yellow); }
+.wp-disputed .wp-flag-level { color: var(--accent-blue); }
+.wp-badge span:nth-of-type(1) { font-size: 20px; font-weight: 700; }
+
+.wp-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 34px 0 0; }
+.wp-cta { display: inline-block; padding: 12px 22px; background: var(--acc); color: var(--ink-0); border-radius: 6px;
+    text-decoration: none; font-size: 21px; font-weight: 700; }
+.wp-cta:hover { filter: brightness(1.08); }
+.wp-guide { color: var(--acc); font-size: 18px; }
+.wp-foot { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
+.wp-foot p { margin: 0 0 6px; }
+.wp-foot a { color: var(--text-1); }
+
+[dir="ltr"] .wp-body, [dir="ltr"] .wp-back, [dir="ltr"] .wp-cta, [dir="ltr"] .wp-type { font-family: var(--font-body); }
+[dir="ltr"] .wp h1, [dir="ltr"] .wp-sec h2, [dir="ltr"] .wp-flag-name { font-family: var(--font-body); letter-spacing: -0.01em; }
+
+@media (max-width: 640px) {
+    .wp-shell { padding: 12px 16px 40px; }
+    .topbar .brand-meta { display: none; }
+    .wp h1 { font-size: 36px; }
+    .wp-type { margin-top: 26px; }
+    .wp-flags, .wp-badges { grid-template-columns: 1fr 1fr; }
+    .wp-flag, .wp-badge { grid-template-columns: 44px 1fr; column-gap: 8px; padding: 8px; }
+    .wp-flag img, .wp-badge img { width: 44px; height: 44px; }
+    .wp-flag-name { font-size: 18px; }
+}
+@media (max-width: 380px) { .wp-flags, .wp-badges { grid-template-columns: 1fr; } }

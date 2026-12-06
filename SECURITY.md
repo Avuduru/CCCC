@@ -18,6 +18,8 @@ The site has **no accounts, logins, sessions or payments**. The only server code
 - **`index.php`** — routes clean URLs to the page files and sets the response security headers.
 - **Work pages (`lib/workpage.php`, via `index.php`)** — `/<type>/<id>-<slug>`: read-only pages showing a
   rated work's **aggregate** community result (shares per level, no names, no single ratings).
+- **Library and My filter (`lib/library.php`, via `index.php`)** — `/library…`, `/my-filter`: read-only lists of
+  the same aggregate results; the visitor's filter stays in their own browser.
 
 Everything else is static HTML/CSS/JS.
 
@@ -36,8 +38,17 @@ Everything else is static HTML/CSS/JS.
 - **Work pages** — the address is parsed to a type from a fixed list and a number; anything else is a 404.
   Every stored text (titles were typed by visitors on manual works, or come from a source) goes through
   `h()` (`htmlspecialchars`, ENT_QUOTES | ENT_SUBSTITUTE) before it reaches the page; manual works have no
-  page at all. The pages run no scripts. Only works with at least one rating have a page, so bots can't
-  make pages exist. `lib/` is blocked at the edge (Caddyfile) — its files are only included.
+  page at all. Their only script is our own `js/fit.js` (CSP `script-src 'self'`; no inline script), which reads
+  the visitor's filter from `localStorage` and writes text with `textContent`. Only works with at least one
+  rating have a page, so bots can't make pages exist. `lib/` is blocked at the edge (Caddyfile) — its files
+  are only included.
+- **Library** — the view comes from a fixed list (types, `top`, `clean`), the page number is clamped, the search
+  text is cut to 80 characters, used as a bound `LIKE` parameter (wildcards escaped) and printed through `h()`.
+  Searches aren't cached on the server; each reads the rated works and the ratings table (~1.6k rows today),
+  fine at this size — cache or rate-limit them if the table grows large. The after-response cover fetch is capped at 3 works a minute site-wide.
+- **My filter** — stored only in the visitor's browser, never sent. Its "back" address is followed only if it
+  parses to this site (`new URL(back, origin).origin === origin`), so `?back=//evil.com` can't make it an
+  open redirect.
   Work details (`lib/details.php`) are fetched server-side from the work's own source by its stored id
   (AniList as a GraphQL variable, the rest from fixed URL patterns with the id URL-encoded), never from
   anything in the request. All their text goes through `h()`; source HTML is stripped to plain text.

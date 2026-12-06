@@ -161,6 +161,14 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
     if ($result['total'] < 1) return false;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
+    // The tool's search (anime/manga) returns AniList ids: link with one when the work has it, so the
+    // tool can pick the work (older ratings are under mal:/kitsu: ids, which it can't match)
+    $w['link_id'] = $w['content_id'];
+    if (in_array($w['content_type'], ['anime', 'manga'], true) && !str_starts_with($w['content_id'], 'anilist:')) {
+        $s = $pdo->prepare("SELECT content_id FROM work_sources WHERE work_id = ? AND content_type = ? AND content_id LIKE 'anilist:%' LIMIT 1");
+        $s->execute([$id, $w['content_type']]);
+        $w['link_id'] = $s->fetchColumn() ?: $w['content_id'];
+    }
     return [
         'path'  => workPath($w['content_type'], $id, $w['title'], $en),
         'html'  => renderWorkPage($w, $result, $details, $en),
@@ -180,6 +188,7 @@ function wpText($en)
         'content' => 'Content', 'exceptions' => 'Free of',
         'agree' => '{pct}% agree', 'disputed' => 'Disputed', 'or' => 'or',
         'more' => 'Needs more ratings: {n} of {min} so far.',
+        'empty_note' => 'Not counted: {e} that left every category empty (most are cards made without rating).',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
         'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
@@ -233,6 +242,7 @@ function wpText($en)
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
         'agree' => 'اتفق {pct}%', 'disputed' => 'مختلف عليه', 'or' => 'أو',
         'more' => 'يحتاج إلى تقييمات أكثر: {n} من {min} حتى الآن.',
+        'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة (أغلبها بطاقات صُنعت دون تقييم).',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
         'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
@@ -704,7 +714,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
     // The tool, opened on this work: it searches the title and picks the result with this source id (js/app.js)
-    $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
+    $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['link_id'] ?? $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
 
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $desc, 'ar' => $arPath, 'enp' => $enPath,
@@ -749,8 +759,11 @@ function renderWorkPage(array $w, array $r, $d, $en)
                             <h2><?= h($t['rating_head']) ?></h2>
                             <span class="wp-count"><?= h($t['visitors']) ?> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></span>
                         </div>
+<?php if ($r['empty'] > 0): ?>
+                        <p class="wp-note wp-note-empty"><?= h(wpFill($t['empty_note'], ['e' => $r['empty']])) ?></p>
+<?php endif; ?>
 <?php if ($r['version'] === null): ?>
-                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
+                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['counted'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php else: ?>
                         <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
 <?php   if (!$r['current']): ?>

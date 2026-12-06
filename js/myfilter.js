@@ -49,7 +49,13 @@ save.addEventListener('click', () => {
         msg.hidden = false;
         return;
     }
-    location.href = backUrl();
+    // Came from that page: step back to it (it re-marks itself on return, js/fit.js), so this page
+    // isn't left in the history twice. Otherwise go there, replacing this page.
+    const to = backUrl();
+    let from = '';
+    try { const r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname + r.search; } catch { /* none */ }
+    if (from === to && history.length > 1) history.back();
+    else location.replace(to);
 });
 
 document.querySelector('.mf-form').hidden = false;

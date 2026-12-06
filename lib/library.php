@@ -5,7 +5,7 @@
 //
 //   /library               shelves: most rated, all clear, rated recently; a search box
 //   /library?q=…           search in the rated works (title)
-//   /library/top|clean     all works by number of ratings / with nothing from the categories
+//   /library/top           all works by number of ratings
 //   /library/<type>        one type, by number of ratings (?page=N)
 //   /my-filter             pick what you avoid (js/myfilter.js saves it on the device)
 //
@@ -24,11 +24,11 @@ function libText($en)
         'title' => 'Library', 'lead' => "Works visitors have rated: what's in them, before you watch, read or play.",
         'search_ph' => 'Search rated works…', 'search_btn' => 'Search', 'all' => 'All', 'types_label' => 'Type',
         'types' => ['anime' => 'Anime', 'movie' => 'Movies', 'tv' => 'TV', 'game' => 'Games', 'manga' => 'Manga', 'book' => 'Books'],
-        'top' => 'Most rated', 'clean' => 'All clear', 'clean_lead' => 'Visitors found none of the content categories in these.',
+        'top' => 'Most rated',
         'recent' => 'Rated recently', 'see_all' => 'See all',
         'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
-        'not_found' => "Not here? Search the sources in the tool and be the first to rate it.", 'to_tool' => 'Open the tool',
+        'first' => 'Not here? Be the first to rate it', 'first_lead' => 'Search “{q}” in the sources, as:',
         'empty' => 'Nothing here yet.', 'page' => 'Page {p} of {n}', 'prev' => 'Previous', 'next' => 'Next',
         'desc' => 'Anime, films, series, games, manga and books rated by visitors for what they contain.',
         'suffix' => '| Muhafid (CCCC)',
@@ -42,11 +42,11 @@ function libText($en)
         'title' => 'المكتبة', 'lead' => 'أعمال قيّمها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
         'search_ph' => 'ابحث في الأعمال المقيّمة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
-        'top' => 'الأكثر تقييمًا', 'clean' => 'خالية تمامًا', 'clean_lead' => 'لم يجد الزوار فيها شيئًا من فئات المحتوى.',
+        'top' => 'الأكثر تقييمًا',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
         'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
-        'not_found' => 'لم تجده؟ ابحث في المصادر من الأداة، وكن أول من يقيّمه.', 'to_tool' => 'افتح الأداة',
+        'first' => 'لم تجده؟ كن أول من يقيّمه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
         'empty' => 'لا شيء هنا بعد.', 'page' => 'صفحة {p} من {n}', 'prev' => 'السابق', 'next' => 'التالي',
         'desc' => 'أنمي وأفلام ومسلسلات وألعاب ومانجا وكتب، صنّفها الزوار بحسب ما تحتويه.',
         'suffix' => '| محافظ (CCCC)',
@@ -86,11 +86,24 @@ function serveLibrary($path)
     if (!preg_match('#^(en/)?library(?:/([a-z]+))?(/?)$#', $path, $m)) return false;
     $en = ($m[1] ?? '') === 'en/';
     $view = $m[2] ?? '';
-    if ($view !== '' && $view !== 'top' && $view !== 'clean' && !in_array($view, WORK_PAGE_TYPES, true)) return false;
-    if (($m[3] ?? '') === '/') return libRedirect('/' . rtrim($path, '/'));
+    if ($view === 'clean') {   // the "all clear" list was removed (12-06): a vote count can't promise that; 302, it may come back
+        header('Location: ' . ($en ? '/en' : '') . '/library', true, 302);
+        header('Cache-Control: no-store');
+        return true;
+    }
+    if ($view !== '' && $view !== 'top' && !in_array($view, WORK_PAGE_TYPES, true)) return false;
+    if (($m[3] ?? '') === '/') {
+        $qs = $_SERVER['QUERY_STRING'] ?? '';
+        return libRedirect('/' . rtrim($path, '/') . ($qs !== '' ? '?' . $qs : ''));
+    }
 
-    $q = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 80));
-    $page = max(1, min(1000, (int)($_GET['page'] ?? 1)));
+    // The search text: a plain string (not q[]=…), valid UTF-8, without direction-control characters,
+    // trimmed (no-break spaces too), at most 80 characters
+    $q = $_GET['q'] ?? '';
+    $q = is_string($q) && mb_check_encoding($q, 'UTF-8') ? $q : '';
+    $q = preg_replace('/[\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\p{Cc}]/u', '', $q);
+    $q = preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', mb_substr($q, 0, 80));
+    $page = max(1, min(1000, is_string($_GET['page'] ?? null) ? (int)$_GET['page'] : 1));
     $focus = !empty($_GET['search']);
     if ($q !== '' && $view !== '') return libRedirect(($en ? '/en' : '') . '/library?q=' . rawurlencode($q));
 
@@ -117,6 +130,13 @@ function serveLibrary($path)
             } catch (PDOException $e) {
                 error_log('CCCC library: ' . $e->getMessage());
             }
+        }
+        if ($built !== null && $built['page'] !== $page) {   // past the last page
+            $to = ($en ? '/en' : '') . '/library' . ($view !== '' ? "/$view" : '');
+            $qs = array_filter(['q' => $q, 'page' => $built['page'] > 1 ? $built['page'] : null], fn($v) => $v !== null && $v !== '');
+            header('Location: ' . $to . ($qs ? '?' . http_build_query($qs, '', '&', PHP_QUERY_RFC3986) : ''), true, 302);
+            header('Cache-Control: no-store');
+            return true;
         }
         if ($built !== null) {
             $html = $built['html'];
@@ -164,6 +184,7 @@ function libWorks(PDO $pdo, $q = '')
     $sql = "SELECT id, content_type, content_id, title FROM works WHERE rater_count >= 1 AND content_type IN ($types)";
     $args = [];
     if ($q !== '') {
+        if (normTitle($q) === '') return [];   // only symbols / emoji: nothing to look for (not "everything")
         $like = '%' . addcslashes(normTitle($q), '%_\\') . '%';
         $sql .= " AND (title_norm LIKE ? OR title LIKE ?)";
         $args = [$like, '%' . addcslashes($q, '%_\\') . '%'];
@@ -198,18 +219,10 @@ function libWorks(PDO $pdo, $q = '')
     return $works;
 }
 
-/** Nothing from the content categories: a result, and every category agreed "not in it". */
-function libClean(array $w)
-{
-    if ($w['r']['version'] === null) return false;
-    foreach ($w['r']['flags'] as $res) if ($res['state'] !== 'agreed' || $res['level'] !== 0) return false;
-    return true;
-}
-
-/** Most ratings first, then the most recently rated. */
+/** Most counted ratings first (empty ones aren't, lib/community.php), then all ratings, then the most recently rated. */
 function libSortTop(array &$list)
 {
-    usort($list, fn($a, $b) => $b['n'] <=> $a['n'] ?: $b['last'] <=> $a['last']);
+    usort($list, fn($a, $b) => $b['r']['counted'] <=> $a['r']['counted'] ?: $b['n'] <=> $a['n'] ?: $b['last'] <=> $a['last']);
 }
 
 /** Cover + year for the works on the page, from their stored details (none stored: no cover yet). */
@@ -259,23 +272,21 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
     $pages = 1;
     if ($q !== '' || $view !== '') {
         $list = array_values($works);
-        if ($view === 'clean') $list = array_values(array_filter($list, 'libClean'));
-        elseif (in_array($view, WORK_PAGE_TYPES, true)) $list = array_values(array_filter($list, fn($w) => $w['type'] === $view));
+        if (in_array($view, WORK_PAGE_TYPES, true)) $list = array_values(array_filter($list, fn($w) => $w['type'] === $view));
         libSortTop($list);
         $pages = max(1, (int)ceil(count($list) / LIB_PER_PAGE));
         $page = min($page, $pages);
         $grid = array_slice($list, ($page - 1) * LIB_PER_PAGE, LIB_PER_PAGE);
         $shown = $grid;
     } else {
+        $page = 1;   // the home has no pages
         $all = array_values($works);
         $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null));
         libSortTop($rated);
-        $clean = array_values(array_filter($rated, 'libClean'));
         $recent = $all;
         usort($recent, fn($a, $b) => $b['last'] <=> $a['last']);
         $shelves = [
             'top' => array_slice($rated, 0, LIB_SHELF),
-            'clean' => array_slice($clean, 0, LIB_SHELF),
             'recent' => array_slice($recent, 0, 10),
         ];
         $shown = array_merge(...array_values($shelves));
@@ -287,6 +298,7 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
     return [
         'html' => renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, $shelves, $details),
         'missing' => array_values($missing),
+        'page' => $page,
     ];
 }
 
@@ -341,9 +353,9 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
     $base = "$p/library";
     $path = $base . ($view !== '' ? "/$view" : '');
     $heading = $q !== '' ? str_replace('{q}', $q, $L['results'])
-        : ($view === '' ? $L['title'] : ($view === 'top' ? $L['top'] : ($view === 'clean' ? $L['clean'] : $L['types'][$view])));
+        : ($view === '' ? $L['title'] : ($view === 'top' ? $L['top'] : $L['types'][$view]));
     $pageTitle = ($view === '' && $q === '' ? $L['title'] : "$heading — {$L['title']}") . ' ' . $L['suffix'];
-    $suffix = ($page > 1 ? "?page=$page" : '');
+    $suffix = $q !== '' ? '?q=' . rawurlencode($q) : ($page > 1 ? "?page=$page" : '');
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $L['desc'],
         'ar' => '/library' . ($view !== '' ? "/$view" : '') . $suffix, 'enp' => '/en/library' . ($view !== '' ? "/$view" : '') . $suffix,
@@ -358,8 +370,6 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
                 <h1><?= h($heading) ?></h1>
 <?php if ($view === '' && $q === ''): ?>
                 <p class="lb-lead"><?= h($L['lead']) ?></p>
-<?php elseif ($view === 'clean'): ?>
-                <p class="lb-lead"><?= h($L['clean_lead']) ?></p>
 <?php endif; ?>
             </div>
 
@@ -386,8 +396,16 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
 <?php   else: ?>
             <p class="lb-empty"><?= h($q !== '' ? str_replace('{q}', $q, $L['no_results']) : $L['empty']) ?></p>
 <?php   endif; ?>
-<?php   if ($q !== ''): ?>
-            <p class="lb-tool"><?= h($L['not_found']) ?> <a href="<?= $t['home'] ?>"><?= h($L['to_tool']) ?></a></p>
+<?php   if (mb_strlen($q) >= 2): ?>
+            <section class="lb-first<?= $grid ? '' : ' lb-first-main' ?>" aria-labelledby="lb-first-h">
+                <h2 id="lb-first-h"><?= h($L['first']) ?></h2>
+                <p><?= h(str_replace('{q}', $q, $L['first_lead'])) ?></p>
+                <div class="lb-first-types">
+<?php     foreach ($L['types'] as $type => $name): ?>
+                    <a href="<?= h($t['home'] . '?' . http_build_query(['type' => $type, 'q' => $q], '', '&', PHP_QUERY_RFC3986)) ?>"><?= h($name) ?></a>
+<?php     endforeach; ?>
+                </div>
+            </section>
 <?php   endif; ?>
 <?php   if ($pages > 1): ?>
             <nav class="lb-pages" aria-label="<?= h(str_replace(['{p}', '{n}'], [$page, $pages], $L['page'])) ?>">
@@ -401,7 +419,7 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
             </nav>
 <?php   endif; ?>
 <?php else: ?>
-<?php   foreach (['top', 'clean'] as $s): if (!$shelves[$s]) continue; ?>
+<?php   foreach (['top'] as $s): if (!$shelves[$s]) continue; ?>
             <section class="lb-shelf">
                 <div class="lb-shelf-head">
                     <h2><?= h($L[$s]) ?></h2>

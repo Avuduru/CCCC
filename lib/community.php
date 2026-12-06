@@ -7,7 +7,11 @@
 //  - no level picked by at least half (or a tie for first): "disputed", with the top two;
 //  - only ratings made under one guide version are counted together: the current one once it has
 //    enough ratings, otherwise the newest older version that does (the page says which);
-//  - badges (no music...) count as given when more than half of the ratings gave them.
+//  - badges (no music...) count as given when more than half of the ratings gave them;
+//  - a rating that leaves every category at "none" isn't counted at all: the tool starts every
+//    category at none, so most of these are cards made without rating anything (seen live: games
+//    full of violence came out "all clear"). A work that truly has none of them simply needs a few
+//    ratings that say something (a badge, for example, doesn't make an empty rating count).
 // Counts only: no names, no single ratings leave this file.
 
 const COMMUNITY_MIN_VOTES = 3;
@@ -28,6 +32,8 @@ function communityResult(PDO $pdo, $workId, $isGame, $currentVersion)
 /**
  * $rows: one array per rating (gv + each flag 0–3 + each badge 0/1). Returns
  *   total     all ratings of the work
+ *   empty     of those, how many left every category at none (not counted)
+ *   counted   total - empty
  *   version   the guide version counted (null: none has enough ratings yet)
  *   votes     ratings counted (of that version)
  *   current   true when that version is the current guide
@@ -39,8 +45,15 @@ function communityResult(PDO $pdo, $workId, $isGame, $currentVersion)
  */
 function summarizeVotes(array $rows, $isGame, $currentVersion)
 {
+    $flags = array_merge(COMMUNITY_FLAGS, $isGame ? COMMUNITY_GAME_FLAGS : []);
     $byVersion = [];
-    foreach ($rows as $r) $byVersion[(int)$r['gv']][] = $r;
+    $empty = 0;
+    foreach ($rows as $r) {
+        $said = false;
+        foreach ($flags as $f) if ((int)$r[$f] > 0) { $said = true; break; }
+        if (!$said) { $empty++; continue; }
+        $byVersion[(int)$r['gv']][] = $r;
+    }
     krsort($byVersion);
 
     $version = null;
@@ -51,7 +64,7 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
             if ($v < $currentVersion && count($vr) >= COMMUNITY_MIN_VOTES) { $version = $v; break; }
         }
     }
-    $out = ['total' => count($rows), 'version' => $version, 'votes' => 0,
+    $out = ['total' => count($rows), 'empty' => $empty, 'counted' => count($rows) - $empty, 'version' => $version, 'votes' => 0,
             'current' => $version === $currentVersion, 'flags' => [], 'badges' => []];
     if ($version === null) return $out;
 
@@ -60,7 +73,7 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
     $out['votes'] = $n;
     $pct = fn($c) => (int)round($c * 100 / $n);
 
-    foreach (array_merge(COMMUNITY_FLAGS, $isGame ? COMMUNITY_GAME_FLAGS : []) as $f) {
+    foreach ($flags as $f) {
         $count = [0 => 0, 1 => 0, 2 => 0, 3 => 0];
         foreach ($use as $r) {
             $l = (int)$r[$f];

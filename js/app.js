@@ -300,7 +300,16 @@ function applyDeepLink() {
     state.autoPick = (p.get('id') || '').slice(0, 120) || null;
     const box = document.getElementById('search-query');
     box.value = q;
-    handleSearch().finally(() => { state.autoPick = null; });
+    handleSearch().finally(() => {
+        state.autoPick = null;
+        // Nothing picked (no id, or not found): on phones the results open below the pinned card,
+        // out of sight. Focusing the box puts it in typing mode (js/phone.js), which unpins the card
+        // and brings the box and its results up; picking a result pins the card again.
+        const list = document.getElementById('search-results');
+        if (list && !list.classList.contains('hidden') && matchMedia('(max-width: 640px)').matches) {
+            box.focus({ preventScroll: true });
+        }
+    });
     countEvent(`from-page-${type}`, { oncePerPage: true });
 }
 

@@ -152,6 +152,9 @@ function wpText($en)
         'more' => 'Needs more ratings: {n} of {min} so far.',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
+        'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
+        'count' => ['episodes' => ['episode', 'episodes'], 'chapters' => ['chapter', 'chapters'], 'volumes' => ['volume', 'volumes'],
+                    'seasons' => ['season', 'seasons'], 'pages' => ['page', 'pages']],
         'cta' => 'Rate it and make your card', 'guide' => 'What do the levels mean?',
         'source' => 'Work details: {src}', 'tmdb' => 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
         'title_suffix' => '— content rating | Muhafid (CCCC)',
@@ -191,6 +194,10 @@ function wpText($en)
         'more' => 'يحتاج إلى تقييمات أكثر: {n} من {min} حتى الآن.',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
+        'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
+        'count' => ['episodes' => ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة'], 'chapters' => ['فصل واحد', 'فصلان', 'فصول', 'فصلًا'],
+                    'volumes' => ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا'], 'seasons' => ['موسم واحد', 'موسمان', 'مواسم', 'موسمًا'],
+                    'pages' => ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة']],
         'cta' => 'قيّمه واصنع بطاقتك', 'guide' => 'ماذا تعني المستويات؟',
         'source' => 'بيانات العمل من: {src}', 'tmdb' => 'يستخدم الموقع بيانات TMDB، دون أن يكون معتمدًا منها.',
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
@@ -378,16 +385,59 @@ function wpParagraphs($text)
     return $out;
 }
 
-/** Up to 3 short facts for the hero line under the title (values that read fine without a label). */
-function wpKeyline($type, array $facts)
+/** "28 episodes" / "28 حلقة": Arabic number agreement (1, 2, 3–10, 11+). */
+function wpCount($n, $word, array $t)
 {
-    $want = ['anime' => ['format', 'season', 'studios'], 'manga' => ['format', 'status', 'authors'],
-             'movie' => ['runtime', 'directors'], 'tv' => ['status', 'networks'],
-             'game' => ['developers', 'playtime'], 'book' => ['authors']][$type] ?? [];
+    $n = (int)$n;
+    $w = $t['count'][$word];
+    if ($t['lang'] === 'en') return $n . ' ' . ($n === 1 ? $w[0] : $w[1]);
+    if ($n === 1) return $w[0];
+    if ($n === 2) return $w[1];
+    $m = $n % 100;
+    return $n . ' ' . ($m >= 3 && $m <= 10 ? $w[2] : $w[3]);
+}
+
+/** The short facts under the title: numbers and names that read fine without a label. */
+function wpKeyline($type, array $f, array $facts, array $t)
+{
     $by = [];
     foreach ($facts as $row) $by[$row[2]] = $row[1];
+    $n = fn($k) => !empty($f[$k]) && (int)$f[$k] > 0 ? (int)$f[$k] : null;
     $out = [];
-    foreach ($want as $k) if (isset($by[$k]) && mb_strlen($by[$k]) <= 48) $out[] = $by[$k];
+    $push = function ($v) use (&$out) { if ($v !== null && $v !== '' && mb_strlen($v) <= 40) $out[] = $v; };
+    switch ($type) {
+        case 'anime':
+            $push($by['format'] ?? null);
+            if ($n('episodes') && ($f['format'] ?? '') !== 'MOVIE') $push(wpCount($n('episodes'), 'episodes', $t));
+            $push($by['duration'] ?? null);
+            $push($by['season'] ?? null);
+            $push($by['studios'] ?? null);
+            break;
+        case 'manga':
+            $push($by['format'] ?? null);
+            if ($n('chapters')) $push(wpCount($n('chapters'), 'chapters', $t));
+            if ($n('volumes')) $push(wpCount($n('volumes'), 'volumes', $t));
+            $push($by['status'] ?? null);
+            break;
+        case 'tv':
+            if ($n('seasons')) $push(wpCount($n('seasons'), 'seasons', $t));
+            if ($n('episodes')) $push(wpCount($n('episodes'), 'episodes', $t));
+            $push($by['status'] ?? null);
+            $push($by['networks'] ?? null);
+            break;
+        case 'movie':
+            $push($by['runtime'] ?? null);
+            $push($by['directors'] ?? null);
+            break;
+        case 'game':
+            $push($by['playtime'] ?? null);
+            $push($by['developers'] ?? null);
+            break;
+        case 'book':
+            $push($by['authors'] ?? null);
+            if ($n('pages')) $push(wpCount($n('pages'), 'pages', $t));
+            break;
+    }
     return $out;
 }
 
@@ -420,7 +470,8 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $desc = $synText !== '' ? mb_substr(preg_replace('/\s+/u', ' ', $synText), 0, 155) . (mb_strlen($synText) > 155 ? '…' : '')
                             : wpFill($t['desc'], ['title' => $title]);
     $year = !empty($d['year']) ? (int)$d['year'] : null;
-    $keyline = wpKeyline($type, $facts);
+    $keyline = wpKeyline($type, $d['facts'] ?? [], $facts, $t);
+    $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
 
     ob_start();
@@ -429,7 +480,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <html lang="<?= $t['lang'] ?>" dir="<?= $t['dir'] ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= h($pageTitle) ?></title>
     <meta name="description" content="<?= h($desc) ?>">
 <?php if (!WORK_PAGES_INDEXABLE): ?>
@@ -479,7 +530,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
         </header>
 
         <main class="wp">
-            <section class="wp-hero<?= $banner ? ' wp-has-banner' : '' ?><?= $cover ? '' : ' wp-nocover' ?>"<?= $banner ? ' style="--wp-banner: url(\'' . h($banner) . '\')"' : '' ?>>
+            <section class="wp-hero<?= $backdrop ? ' wp-has-banner' : '' ?><?= $banner ? '' : ' wp-blur' ?><?= $cover ? '' : ' wp-nocover' ?>"<?= $backdrop ? ' style="--wp-banner: url(\'' . h($backdrop) . '\')"' : '' ?>>
 <?php if ($cover): ?>
                 <img class="wp-cover" src="<?= h($cover) ?>" alt="<?= h($title) ?>" width="230" height="345">
 <?php endif; ?>
@@ -489,18 +540,95 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php if (!empty($d['alt'])): ?>
                     <p class="wp-alt" dir="auto"><?= h(implode(' · ', array_slice($d['alt'], 0, 2))) ?></p>
 <?php endif; ?>
-<?php if ($keyline): ?>
-                    <p class="wp-keyline"><?php foreach ($keyline as $k): ?><span><bdi><?= h($k) ?></bdi></span><?php endforeach; ?></p>
-<?php endif; ?>
-                    <p class="wp-count"><span class="wp-who"><?= h($t['visitors']) ?></span> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></p>
                 </div>
+<?php if ($keyline): ?>
+                <ul class="wp-keyline"><?php foreach ($keyline as $k): ?><li><bdi><?= h($k) ?></bdi></li><?php endforeach; ?></ul>
+<?php endif; ?>
                 <p class="wp-actions">
                     <a class="wp-cta" href="<?= $t['home'] ?>"><?= h($t['cta']) ?></a>
-                    <a class="wp-guide" href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a>
                 </p>
             </section>
 
             <div class="wp-cols">
+                <div class="wp-main">
+                    <section class="wp-sec wp-rating">
+                        <div class="wp-sec-head">
+                            <h2><?= h($t['rating_head']) ?></h2>
+                            <span class="wp-count"><?= h($t['visitors']) ?> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></span>
+                        </div>
+<?php if ($r['version'] === null): ?>
+                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
+<?php else: ?>
+<?php   if (!$r['current']): ?>
+                        <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
+<?php   endif; ?>
+<?php
+        // What's in it (core → passing, disputed last) as rows; what isn't as small chips
+        $present = array_filter($r['flags'], fn($res) => $res['state'] !== 'agreed' || $res['level'] !== 0);
+        $absent = array_diff_key($r['flags'], $present);
+        $rank = fn($res) => $res['state'] === 'agreed' ? $res['level'] : 9;
+        uasort($present, fn($a, $b) => $rank($a) <=> $rank($b));
+        $given = array_filter($r['badges'], fn($b) => $b['given']);
+?>
+<?php   if ($present): ?>
+                        <ul class="wp-flags">
+<?php     foreach ($present as $f => $res): ?>
+<?php       $agreed = $res['state'] === 'agreed'; ?>
+                            <li class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?>">
+                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
+                                <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
+<?php       if ($agreed): ?>
+                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span>
+                                <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
+<?php       else: ?>
+                                <span class="wp-flag-pct"><?= h($t['levels'][$res['top'][0]['level']]) ?> <?= $res['top'][0]['pct'] ?>% <?= h($t['or']) ?> <?= h($t['levels'][$res['top'][1]['level']]) ?> <?= $res['top'][1]['pct'] ?>%</span>
+                                <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
+<?php       endif; ?>
+                            </li>
+<?php     endforeach; ?>
+                        </ul>
+<?php   else: ?>
+                        <p class="wp-clear"><?= h($t['all_clear']) ?></p>
+<?php   endif; ?>
+<?php   if ($absent && $present): ?>
+                        <h3><?= h($t['absent']) ?></h3>
+                        <ul class="wp-chips wp-absent">
+<?php     foreach ($absent as $f => $res): ?>
+                            <li title="<?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
+<?php     endforeach; ?>
+                        </ul>
+<?php   endif; ?>
+<?php   if ($given): ?>
+                        <h3><?= h($t['exceptions']) ?></h3>
+                        <ul class="wp-chips wp-badges">
+<?php     foreach ($given as $b => $res): ?>
+                            <li title="<?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?>"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="28" height="28" loading="lazy"><?= h($t['badge_names'][$b]) ?></li>
+<?php     endforeach; ?>
+                        </ul>
+<?php   endif; ?>
+<?php endif; ?>
+                        <p class="wp-help"><a href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a></p>
+                    </section>
+
+<?php if ($synText !== ''): ?>
+                    <section class="wp-sec wp-synopsis">
+                        <div class="wp-sec-head">
+                            <h2><?= h($t['synopsis']) ?></h2>
+<?php   if ($synMachine): ?>
+                            <small class="wp-machine"><?= h($t['machine']) ?></small>
+<?php   endif; ?>
+                        </div>
+<?php   if ($synLong): ?>
+                        <input type="checkbox" id="wp-more" class="wp-more-box">
+<?php   endif; ?>
+                        <div class="wp-syn<?= $synLong ? ' wp-clamp' : '' ?>" lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
+<?php   if ($synLong): ?>
+                        <label for="wp-more" class="wp-more"><span class="wp-more-open"><?= h($t['read_more']) ?></span><span class="wp-more-close"><?= h($t['read_less']) ?></span></label>
+<?php   endif; ?>
+                    </section>
+<?php endif; ?>
+                </div>
+
 <?php if ($facts || $genres): ?>
                 <aside class="wp-info">
 <?php   if ($facts): ?>
@@ -521,61 +649,6 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php   endif; ?>
                 </aside>
 <?php endif; ?>
-
-                <div class="wp-main">
-
-                    <section class="wp-sec">
-                        <h2><?= h($t['rating_head']) ?> <small class="wp-machine"><?= h($t['visitors']) ?></small></h2>
-<?php if ($r['version'] === null): ?>
-                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
-<?php else: ?>
-<?php   if (!$r['current']): ?>
-                        <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
-<?php   endif; ?>
-                        <h3><?= h($t['content']) ?></h3>
-                        <ul class="wp-flags">
-<?php   foreach ($r['flags'] as $f => $res): ?>
-<?php     $lvl = $res['state'] === 'agreed' ? $res['level'] : null; ?>
-                            <li class="wp-flag wp-<?= $res['state'] === 'agreed' ? 'l' . $res['level'] : 'disputed' ?>">
-                                <img src="<?= h(wpIcon($f, $lvl ?: null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
-                                <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
-<?php     if ($res['state'] === 'agreed'): ?>
-                                <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
-                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span>
-<?php     else: ?>
-                                <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
-                                <span class="wp-flag-pct"><?= h($t['levels'][$res['top'][0]['level']]) ?> <?= $res['top'][0]['pct'] ?>% <?= h($t['or']) ?> <?= h($t['levels'][$res['top'][1]['level']]) ?> <?= $res['top'][1]['pct'] ?>%</span>
-<?php     endif; ?>
-                            </li>
-<?php   endforeach; ?>
-                        </ul>
-                        <h3><?= h($t['exceptions']) ?></h3>
-<?php   $given = array_filter($r['badges'], fn($b) => $b['given']); ?>
-<?php   if ($given): ?>
-                        <ul class="wp-badges">
-<?php     foreach ($given as $b => $res): ?>
-                            <li class="wp-badge"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="56" height="56" loading="lazy"><span><?= h($t['badge_names'][$b]) ?></span><span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span></li>
-<?php     endforeach; ?>
-                        </ul>
-<?php   else: ?>
-                        <p class="wp-muted"><?= h($t['none_badges']) ?></p>
-<?php   endif; ?>
-<?php endif; ?>
-                    </section>
-
-<?php if ($synText !== ''): ?>
-                    <section class="wp-sec wp-synopsis">
-                        <h2><?= h($t['synopsis']) ?><?php if ($synMachine): ?> <small class="wp-machine"><?= h($t['machine']) ?></small><?php endif; ?></h2>
-<?php   if ($synLong): ?>
-                        <input type="checkbox" id="wp-more" class="wp-more-box">
-<?php   endif; ?>
-                        <div class="wp-syn<?= $synLong ? ' wp-clamp' : '' ?>" lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
-<?php   if ($synLong): ?>
-                        <label for="wp-more" class="wp-more"><span class="wp-more-open"><?= h($t['read_more']) ?></span><span class="wp-more-close"><?= h($t['read_less']) ?></span></label>
-<?php   endif; ?>
-                    </section>
-<?php endif; ?>
-                </div>
             </div>
         </main>
 

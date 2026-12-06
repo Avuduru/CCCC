@@ -411,6 +411,14 @@ export function showSearchResults(data, type) {
     else if (type === 'anime' || type === 'manga') results = data.data || [];
     else if (type === 'book') results = data.docs || []; // Open Library uses 'docs'
 
+    // Opened from a work page: pick that work straight away when the search finds it
+    if (state.autoPick) {
+        const want = state.autoPick;
+        state.autoPick = null;
+        const hit = results.find(it => resultId(it, type) === want);
+        if (hit) { selectItem(hit, type); return; }
+    }
+
     const container = els.searchResults();
     container.innerHTML = '';
 
@@ -466,16 +474,19 @@ export function showSearchResults(data, type) {
     container.classList.remove('hidden');
 }
 
-function selectItem(item, type) {
-    countEvent(`picked-${type}`);
+// The id a search result is saved under (the same one work pages link back with)
+export function resultId(item, type) {
     if (type === 'anime' || type === 'manga') {
         // AniList, Kitsu and (older ratings) MyAnimeList use different ID spaces — namespace them
-        state.meta.id = item.mal_id ? `${item.id_source || 'mal'}:${item.mal_id}` : '';
-    } else if (type === 'book') {
-        state.meta.id = item.key || ''; // Open Library work key, e.g. /works/OL893414W
-    } else {
-        state.meta.id = item.slug || item.id || '';
+        return item.mal_id ? `${item.id_source || 'mal'}:${item.mal_id}` : '';
     }
+    if (type === 'book') return item.key || ''; // Open Library work key, e.g. /works/OL893414W
+    return String(item.slug || item.id || '');
+}
+
+function selectItem(item, type) {
+    countEvent(`picked-${type}`);
+    state.meta.id = resultId(item, type);
     state.meta.title = item.title || item.name || item.title_english || (item.volumeInfo ? item.volumeInfo.title : 'No Title');
     state.meta.score = '';
     state.meta.stats = '';

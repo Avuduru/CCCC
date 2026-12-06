@@ -1399,7 +1399,15 @@ switch ($type) {
                  WHERE id = ?"
             )->execute([$workId, $workId]);
 
-            echo json_encode(['status' => 'ok', 'work_id' => (int)$workId, 'storage' => 'mysql']);
+            // The work's page + how this rating compares with the visitors' (the tool's "saved" note)
+            $note = null;
+            try {
+                require_once __DIR__ . '/lib/workpage.php';
+                $note = workSavedNote($pdo, (int)$workId, $contentType, $lvl, $lang === 'en');
+            } catch (Throwable $e) {
+                error_log('CCCC saved note: ' . $e->getMessage());
+            }
+            echo json_encode(['status' => 'ok', 'work_id' => (int)$workId, 'storage' => 'mysql'] + ($note ?? []));
 
         } catch (PDOException $e) {
             error_log('CCCC log error: ' . $e->getMessage());

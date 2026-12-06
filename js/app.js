@@ -13,6 +13,7 @@ import { state } from './state.js';
 import { config } from './config.js';
 import { setDragState } from './interact.js';
 import { t } from './i18n.js';
+import { countEvent } from './analytics.js';
 
 function updateFooterDimensions() {
     const el = document.getElementById('footer-dim');
@@ -30,6 +31,7 @@ function init() {
     setupEventListeners();
     initPhone();
     syncDataCredit();
+    applyDeepLink();
     // Silently preload stickers in the background to prevent click delay
     setTimeout(preloadStickers, 500);
 }
@@ -278,6 +280,27 @@ function setupEventListeners() {
         fileInput.value = '';
     });
 
+}
+
+// Opened from a work page (/?type=anime&id=anilist:154587&q=Frieren): switch to that type,
+// search the title and pick the result with the same source id (ui.js showSearchResults).
+// If it isn't found, the results just show as if the visitor had typed the title.
+const LINK_TYPES = ['anime', 'manga', 'movie', 'tv', 'game', 'book'];
+function applyDeepLink() {
+    const p = new URLSearchParams(location.search);
+    const type = p.get('type');
+    const q = (p.get('q') || '').trim().slice(0, 100);
+    if (!LINK_TYPES.includes(type) || [...q].length < 2) return;
+    history.replaceState(null, '', location.pathname);   // a reload starts fresh
+
+    const item = document.querySelector(`#type-dropdown .dropdown-item[data-value="${type}"]`);
+    if (!item) return;
+    item.click();
+    state.autoPick = (p.get('id') || '').slice(0, 120) || null;
+    const box = document.getElementById('search-query');
+    box.value = q;
+    handleSearch().finally(() => { state.autoPick = null; });
+    countEvent(`from-page-${type}`, { oncePerPage: true });
 }
 
 // Start

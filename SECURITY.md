@@ -50,6 +50,12 @@ Everything else is static HTML/CSS/JS.
 - **My filter** — stored only in the visitor's browser, never sent. Its "back" address is followed only if it
   parses to this site (`new URL(back, origin).origin === origin`), so `?back=//evil.com` can't make it an
   open redirect.
+- **Tool deep link** (`/?type=&id=&q=`) — `type` must be one of the six searchable types, `q` is cut to 100
+  characters and only ever placed in the search box's value (then sent through the normal search), `id` is only
+  compared with the results' ids. Nothing from it is written into the page as HTML.
+- **Saved note** (log answer) — gives back only the work's own page path and counts (how many categories agree, of
+  how many, how many ratings), never other visitors' ratings. The page path is built from our id and the slug
+  (`[a-z0-9-]`), and the tool accepts it only if it matches `^/[a-z0-9/_-]+$` before using it as a link.
   Work details (`lib/details.php`) are fetched server-side from the work's own source by its stored id
   (AniList as a GraphQL variable, the rest from fixed URL patterns with the id URL-encoded), never from
   anything in the request. All their text goes through `h()`; source HTML is stripped to plain text.

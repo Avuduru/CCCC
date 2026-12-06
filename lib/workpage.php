@@ -119,6 +119,36 @@ function serveWorkPage($path)
 }
 
 /**
+ * After a rating is saved (proxy.php ?type=log): the work's page and how the rating compares with
+ * the visitors' result. ['page' => path, 'match' => ['agree' => k, 'of' => n, 'votes' => v] | null].
+ * match is null until the current guide has COMMUNITY_MIN_VOTES ratings of the work. Also drops the
+ * work's cached pages, so the link shows the new rating at once (the CDN may keep its copy ≤ 60 s).
+ */
+function workSavedNote(PDO $pdo, $workId, $type, callable $mine, $en)
+{
+    if (!in_array($type, WORK_PAGE_TYPES, true)) return null;
+    $s = $pdo->prepare("SELECT title FROM works WHERE id = ?");
+    $s->execute([$workId]);
+    $title = $s->fetchColumn();
+    if ($title === false) return null;
+
+    $dir = sys_get_temp_dir() . '/cccc-work';
+    @unlink("$dir/$workId-ar.json");
+    @unlink("$dir/$workId-en.json");
+
+    $match = null;
+    $r = communityResult($pdo, $workId, $type === 'game', GUIDE_VERSION);
+    if ($r['version'] === GUIDE_VERSION) {
+        $agree = 0;
+        foreach ($r['flags'] as $f => $res) {
+            if ($res['state'] === 'agreed' && $res['level'] === $mine($f)) $agree++;
+        }
+        $match = ['agree' => $agree, 'of' => count($r['flags']), 'votes' => $r['votes']];
+    }
+    return ['page' => workPath($type, (int)$workId, $title, $en), 'match' => $match];
+}
+
+/**
  * Build the page from the database: ['path' => canonical path, 'html' => …, 'built' => time],
  * or false when the work has no public page.
  */
@@ -673,7 +703,8 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $keyline = wpKeyline($type, $d['facts'] ?? [], $facts, $t);
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
-    $cta = $t['home'];   // the tool (rating this work from here comes with the tool's deep link)
+    // The tool, opened on this work: it searches the title and picks the result with this source id (js/app.js)
+    $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
 
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $desc, 'ar' => $arPath, 'enp' => $enPath,

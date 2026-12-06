@@ -118,9 +118,25 @@ function summary(box, f) {
     const track = el('span', 'fit-track');
     track.append(el('span', 'fit-knob'));
     sw.append(text, track);
+    // With the switch on, a shelf or grid with nothing that suits is hidden, and if nothing at all
+    // suits, a line says so (with a way back to everything) instead of an empty page
+    const lists = [...document.querySelectorAll('.lb-shelf, .lb-grid')];
+    const none = el('p', 'fit-none');
+    none.hidden = true;
+    const all = el('button', 'fit-none-all', t('fit.show_all'));
+    all.type = 'button';
+    all.addEventListener('click', () => sw.click());
+    none.append(el('span', '', t('fit.none')), all);
     const apply = () => {
         sw.setAttribute('aria-checked', mine ? 'true' : 'false');
         document.body.classList.toggle('fit-mine', mine);
+        let any = false;
+        for (const l of lists) {
+            const ok = !!l.querySelector('li.lb-card[data-judge="yes"]');
+            l.classList.toggle('fit-empty', mine && !ok);
+            any ||= ok;
+        }
+        none.hidden = !(mine && lists.length && !any);
     };
     sw.addEventListener('click', (e) => {
         if (e.target.closest('a')) return;   // the "edit" link inside it
@@ -129,7 +145,7 @@ function summary(box, f) {
         apply();
     });
     apply();
-    box.append(sw);
+    box.append(sw, none);
     box.hidden = false;
 }
 

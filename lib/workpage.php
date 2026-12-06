@@ -161,6 +161,14 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
     if ($result['total'] < 1) return false;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
+    // The tool's search (anime/manga) returns AniList ids: link with one when the work has it, so the
+    // tool can pick the work (older ratings are under mal:/kitsu: ids, which it can't match)
+    $w['link_id'] = $w['content_id'];
+    if (in_array($w['content_type'], ['anime', 'manga'], true) && !str_starts_with($w['content_id'], 'anilist:')) {
+        $s = $pdo->prepare("SELECT content_id FROM work_sources WHERE work_id = ? AND content_type = ? AND content_id LIKE 'anilist:%' LIMIT 1");
+        $s->execute([$id, $w['content_type']]);
+        $w['link_id'] = $s->fetchColumn() ?: $w['content_id'];
+    }
     return [
         'path'  => workPath($w['content_type'], $id, $w['title'], $en),
         'html'  => renderWorkPage($w, $result, $details, $en),
@@ -706,7 +714,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
     // The tool, opened on this work: it searches the title and picks the result with this source id (js/app.js)
-    $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
+    $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['link_id'] ?? $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
 
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $desc, 'ar' => $arPath, 'enp' => $enPath,

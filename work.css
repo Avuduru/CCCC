@@ -89,6 +89,8 @@
 /* the panel a row opens: centred on wide screens, a bottom sheet on phones */
 .wp-sheet { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 0; background: none; color: var(--text-0); }
 .wp-sheet::backdrop { background: rgba(4, 5, 8, .68); }
+html.sheet-open { overflow: hidden; }
+.wp-sheet { overscroll-behavior: contain; }
 .wp-sheet-in { padding: 18px 18px 22px; border-radius: 18px; background: #151820; border: 1px solid #2c313d; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }
 .wp-sheet-head { display: flex; align-items: center; gap: 14px; }
 .wp-sheet-head img { flex: none; width: 60px; height: 60px; object-fit: contain; border-radius: 6px; }

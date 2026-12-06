@@ -23,7 +23,7 @@
 
 /* ── Library ── */
 .lb { margin-top: 26px; }
-.lb-head h1 { margin: 0; font-size: 52px; line-height: 1; font-weight: 700; }
+.lb-head h1 { margin: 0; font-size: 52px; line-height: 1; font-weight: 700; overflow-wrap: anywhere; }
 .lb-lead { margin: 6px 0 0; color: var(--text-1); font-family: var(--font-body); font-size: 16px; }
 .lb-search { display: flex; align-items: center; gap: 10px; max-width: 560px; margin-top: 20px; height: 48px; padding: 0 6px 0 14px;
     background: var(--ink-3); border: 1px solid var(--line); border-radius: 12px; }
@@ -62,6 +62,11 @@
 .fit-switch[aria-checked="true"] .fit-track { background: var(--acc); }
 .fit-switch[aria-checked="true"] .fit-knob { inset-inline-start: 23px; }
 .fit-mine li[data-judge]:not([data-judge="yes"]), .fit-mine li.lb-card:not([data-judge]) { display: none; }
+.fit-mine .fit-empty { display: none; }
+.fit-none { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; padding: 12px 14px;
+    border-radius: 12px; background: var(--ink-2); border: 1px solid var(--line); color: var(--text-1); font-family: var(--font-body); font-size: 15px; }
+.fit-none-all { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-bright); background: var(--ink-3);
+    color: var(--acc); font: inherit; font-weight: 700; cursor: pointer; }
 
 .lb-shelf { margin-top: 30px; }
 .lb-shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -107,7 +112,7 @@
 .lb-row .lb-text { flex: 1; }
 .lb-row .lb-title { margin-top: 0; font-size: 16px; }
 
-.lb-empty { margin: 24px 0 0; padding: 16px; border-radius: 10px; background: var(--ink-2); border: 1px solid var(--line);
+.lb-empty { overflow-wrap: anywhere; margin: 24px 0 0; padding: 16px; border-radius: 10px; background: var(--ink-2); border: 1px solid var(--line);
     font-family: var(--font-body); font-size: 15px; color: var(--text-1); }
 .lb-first { margin: 28px 0 0; padding: 16px; border-radius: 12px; border: 1px dashed var(--line-bright); background: var(--ink-1); }
 .lb-first-main { border-style: solid; border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 5%, var(--ink-2)); }
@@ -241,4 +246,14 @@
     .mf-small { height: 48px; font-size: 15px; }
     .mf-bar { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom)); margin: 22px -16px 0; padding: 12px 16px 6px;
         background: linear-gradient(to top, var(--ink-1) 75%, rgba(13, 15, 20, 0)); }
+}
+
+/* Narrow phones (up to 400px): the filter tiles' words must fit beside the icon and the tick */
+@media (max-width: 400px) {
+    .mf-tile { gap: 5px; padding: 0 7px; font-size: 16px; }
+    .mf-tile img { width: 24px; height: 24px; }
+    .mf-tile span:first-of-type { hyphens: auto; line-height: 1.15; }
+    .mf-tick { width: 20px; height: 20px; }
+    .mf-games { grid-template-columns: 1fr; }   /* three across don't fit "Addictive design" */
+    [dir="ltr"] .mf-tile { font-size: 13px; }
 }

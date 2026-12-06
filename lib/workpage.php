@@ -161,6 +161,16 @@ function wpText($en)
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide',
         'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide'],
+        'tabs' => ['rating' => 'Content', 'story' => 'Story', 'details' => 'Details'],
+        'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
+        'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
+        'close' => 'Close', 'disputed_help' => 'No level got half of the ratings, so it stays disputed until more visitors rate it.',
+        'level_help' => [
+            1 => ['The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.', 'You cannot finish the game without encountering this content.'],
+            2 => ['You can skip the content and still follow the story, but frequent skipping disrupts the experience.', 'You can finish the game while avoiding this content, but doing so makes it harder and changes the experience.'],
+            3 => ['The content is rare and easy to skip without losing track of the story.', 'You can ignore the content or take another route to finish the game.'],
+            0 => ['Visitors found none of it in this work.', 'Visitors found none of it in this game.'],
+        ],
         'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating', 'read_more' => 'Read more', 'read_less' => 'Show less',
         'facts' => ['format' => 'Format', 'episodes' => 'Episodes', 'duration' => 'Episode length', 'status' => 'Status',
             'aired' => 'Aired', 'season' => 'Season', 'studios' => 'Studio', 'source' => 'Based on', 'chapters' => 'Chapters',
@@ -205,6 +215,16 @@ function wpText($en)
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide',
         'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل'],
+        'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
+        'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
+        'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
+        'close' => 'إغلاق', 'disputed_help' => 'لم تنل أي درجة نصف التقييمات، فيبقى مختلفًا عليه حتى يقيّمه زوار أكثر.',
+        'level_help' => [
+            1 => ['يتكرر المحتوى ويشكّل جزءًا أساسيًا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد.', 'لا يمكن إتمام اللعبة دون المرور بهذا المحتوى.'],
+            2 => ['يمكن تخطي المحتوى دون التأثير على فهم القصة، لكن تكرار التخطي يقطع تسلسلها.', 'يمكن إتمام اللعبة مع تجنب هذا المحتوى، لكن تجنبه يزيد صعوبتها ويغيّر التجربة.'],
+            3 => ['يظهر المحتوى نادرًا، ويسهل تخطيه دون التأثير على فهم القصة.', 'يمكن تجاهل المحتوى أو اتباع طرق بديلة لإتمام اللعبة.'],
+            0 => ['لم يجد الزوار منه شيئًا في هذا العمل.', 'لم يجد الزوار منه شيئًا في هذه اللعبة.'],
+        ],
         'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى', 'read_more' => 'اقرأ المزيد', 'read_less' => 'عرض أقل',
         'facts' => ['format' => 'الشكل', 'episodes' => 'الحلقات', 'duration' => 'مدة الحلقة', 'status' => 'الحالة',
             'aired' => 'العرض', 'season' => 'الموسم', 'studios' => 'الاستوديو', 'source' => 'مقتبس من', 'chapters' => 'الفصول',
@@ -443,6 +463,65 @@ function wpKeyline($type, array $f, array $facts, array $t)
     return $out;
 }
 
+/** The thin bar under a category row: how the ratings split across the levels (core → none). */
+function wpVoteBar(array $counts)
+{
+    $n = array_sum($counts);
+    if ($n < 1) return '';
+    $out = '<span class="wp-bar" aria-hidden="true">';
+    foreach ([1, 2, 3, 0] as $l) {
+        if ($counts[$l] > 0) $out .= '<i class="wp-b' . $l . '" style="width: ' . round($counts[$l] * 100 / $n, 1) . '%"></i>';
+    }
+    return $out . '</span>';
+}
+
+/** The panel a category row opens (js/sheet.js): the votes per level and what the level means in the guide. */
+function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
+{
+    $t = wpText($en);
+    $agreed = $res['state'] === 'agreed';
+    $name = $t['flag_names'][$f];
+    $c = $res['counts'];
+    $max = max(1, max($c));
+    ob_start();
+?>
+                    <dialog class="wp-sheet" id="sheet-<?= $f ?>" aria-labelledby="sheet-<?= $f ?>-h">
+                        <div class="wp-sheet-in">
+                            <div class="wp-sheet-head">
+                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
+                                <div>
+                                    <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?>"><?= h($agreed ? $t['levels'][$res['level']] : $t['disputed']) ?></span></h2>
+<?php if ($agreed): ?>
+                                    <p><?= h(wpFill($t['agreed_of'], ['k' => $c[$res['level']], 'n' => $votes])) ?></p>
+<?php endif; ?>
+                                </div>
+                                <form method="dialog"><button class="wp-sheet-x" aria-label="<?= h($t['close']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+                            </div>
+                            <h3><?= h($t['votes_head']) ?></h3>
+                            <ul class="wp-votes">
+<?php foreach ([1, 2, 3, 0] as $l): ?>
+                                <li class="wp-v<?= $l ?><?= $agreed && $l === $res['level'] ? ' wp-vtop' : '' ?>"><span><?= h($t['levels'][$l]) ?></span><span class="wp-vbar"><i style="width: <?= round($c[$l] * 100 / $max) ?>%"></i></span><b><?= (int)$c[$l] ?></b></li>
+<?php endforeach; ?>
+                            </ul>
+                            <div class="wp-meaning">
+<?php if ($agreed): ?>
+                                <h3><?= h(wpFill($t['level_q'], ['level' => $t['levels'][$res['level']]])) ?></h3>
+                                <p><?= h($t['level_help'][$res['level']][$isGame ? 1 : 0]) ?></p>
+<?php   if (!$isGame && $res['level'] > 0): ?>
+                                <p class="wp-games-note"><?= h($t['in_games']) ?> <?= h($t['level_help'][$res['level']][1]) ?></p>
+<?php   endif; ?>
+<?php else: ?>
+                                <p><?= h($t['disputed_help']) ?></p>
+<?php endif; ?>
+                                <a href="<?= $t['guide_url'] ?>"><?= h(wpFill($t['what_counts'], ['name' => $name])) ?></a>
+                            </div>
+                            <a class="wp-sheet-cta" href="<?= h($cta) ?>"><?= h($t['rate_self']) ?></a>
+                        </div>
+                    </dialog>
+<?php
+    return ob_get_clean();
+}
+
 /**
  * The community result in the short form js/fit.js reads (data-fit="…"): "sex:0 magic:1 gore:0/3".
  * id:level when agreed (0 = not in it), id:a/b for a disputed one (its top two levels). "" = no result yet.
@@ -594,11 +673,12 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $keyline = wpKeyline($type, $d['facts'] ?? [], $facts, $t);
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
+    $cta = $t['home'];   // the tool (rating this work from here comes with the tool's deep link)
 
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $desc, 'ar' => $arPath, 'enp' => $enPath,
         'og' => $cover ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg', 'card' => $cover ? 'summary' : 'summary_large_image',
-        'css' => ['/work.css'], 'js' => ['/js/fit.js'], 'active' => 'library', 'robots' => WORK_PAGES_INDEXABLE,
+        'css' => ['/work.css'], 'js' => ['/js/fit.js', '/js/sheet.js'], 'active' => 'library', 'robots' => WORK_PAGES_INDEXABLE,
     ]);
     ob_start();
     echo $top;
@@ -619,13 +699,21 @@ function renderWorkPage(array $w, array $r, $d, $en)
                 <ul class="wp-keyline"><?php foreach ($keyline as $k): ?><li><bdi><?= h($k) ?></bdi></li><?php endforeach; ?></ul>
 <?php endif; ?>
                 <p class="wp-actions">
-                    <a class="wp-cta" href="<?= $t['home'] ?>"><?= h($t['cta']) ?></a>
+                    <a class="wp-cta" href="<?= h($cta) ?>"><?= h($t['cta']) ?></a>
                 </p>
             </section>
 
+<?php $tabs = array_filter(['rating' => true, 'story' => $synText !== '', 'details' => $facts || $genres]); ?>
+<?php if (count($tabs) > 1): ?>
+            <nav class="wp-tabs" aria-label="<?= h($t['rating_head']) ?>">
+<?php   foreach (array_keys($tabs) as $k): ?>
+                <a href="#<?= $k ?>"><?= h($t['tabs'][$k]) ?></a>
+<?php   endforeach; ?>
+            </nav>
+<?php endif; ?>
             <div class="wp-cols">
                 <div class="wp-main">
-                    <section class="wp-sec wp-rating">
+                    <section class="wp-sec wp-rating" id="rating">
                         <div class="wp-sec-head">
                             <h2><?= h($t['rating_head']) ?></h2>
                             <span class="wp-count"><?= h($t['visitors']) ?> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></span>
@@ -649,7 +737,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <ul class="wp-flags">
 <?php     foreach ($present as $f => $res): ?>
 <?php       $agreed = $res['state'] === 'agreed'; ?>
-                            <li class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?>">
+                            <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
                                 <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
 <?php       if ($agreed): ?>
@@ -659,7 +747,8 @@ function renderWorkPage(array $w, array $r, $d, $en)
                                 <span class="wp-flag-pct"><?= h($t['levels'][$res['top'][0]['level']]) ?> <?= $res['top'][0]['pct'] ?>% <?= h($t['or']) ?> <?= h($t['levels'][$res['top'][1]['level']]) ?> <?= $res['top'][1]['pct'] ?>%</span>
                                 <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
 <?php       endif; ?>
-                            </li>
+                                <?= wpVoteBar($res['counts']) ?>
+                            </button></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   else: ?>
@@ -684,9 +773,10 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php endif; ?>
                         <p class="wp-help"><a href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a></p>
                     </section>
+<?php if ($r['version'] !== null) foreach ($present as $f => $res) echo wpSheet($f, $res, $r['votes'], $type === 'game', $en, $cta); ?>
 
 <?php if ($synText !== ''): ?>
-                    <section class="wp-sec wp-synopsis">
+                    <section class="wp-sec wp-synopsis" id="story">
                         <div class="wp-sec-head">
                             <h2><?= h($t['synopsis']) ?></h2>
 <?php   if ($synMachine): ?>
@@ -705,7 +795,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                 </div>
 
 <?php if ($facts || $genres): ?>
-                <aside class="wp-info">
+                <aside class="wp-info" id="details">
 <?php   if ($facts): ?>
                     <h2><?= h($t['details']) ?></h2>
                     <dl class="wp-facts">

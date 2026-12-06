@@ -475,3 +475,34 @@ function renderFilterPage($en)
     echo $bottom;
     return ob_get_clean();
 }
+
+/** The site's 404 page (index.php), in the same frame: where to go instead. */
+function renderNotFound($en)
+{
+    $t = wpText($en);
+    $p = $en ? '/en' : '';
+    $L = $en ? ['title' => 'Page not found', 'lead' => "This page doesn't exist, or its address changed.",
+                'library' => 'Browse the library', 'tool' => 'Make a card', 'search' => 'Search rated works…']
+             : ['title' => 'لم نجد هذه الصفحة', 'lead' => 'الصفحة غير موجودة، أو تغيّر عنوانها.',
+                'library' => 'تصفّح المكتبة', 'tool' => 'اصنع بطاقة', 'search' => 'ابحث في الأعمال المقيّمة…'];
+    [$top, $bottom] = wpShell([
+        'en' => $en, 'title' => $L['title'] . ' ' . libText($en)['suffix'], 'desc' => $L['lead'],
+        'ar' => '/library', 'enp' => '/en/library', 'active' => '',
+    ]);
+    ob_start();
+    echo $top;
+?>
+        <main class="lb lb-404">
+            <p class="lb-404-code" aria-hidden="true">404</p>
+            <h1><?= h($L['title']) ?></h1>
+            <p class="lb-lead"><?= h($L['lead']) ?></p>
+            <form class="lb-search" action="<?= $p ?>/library" method="get" role="search">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="q" placeholder="<?= h($L['search']) ?>" aria-label="<?= h($L['search']) ?>" maxlength="80">
+            </form>
+            <p class="lb-404-links"><a href="<?= $p ?>/library"><?= h($L['library']) ?></a><a href="<?= $t['home'] ?>"><?= h($L['tool']) ?></a></p>
+        </main>
+<?php
+    echo $bottom;
+    return ob_get_clean();
+}

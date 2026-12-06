@@ -291,7 +291,7 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `data/migrations/` | Numbered database changes (`001_baseline.sql` …), applied automatically — see "Database" |
 | `lib/db.php` · `lib/works.php` | Database connection + migration runner · our work ids, source ids, search-friendly titles (included by `proxy.php`, never served) |
 | `lib/workpage.php` · `lib/community.php` · `lib/details.php` · `work.css` | Public work pages (`/anime/1234-…`, see "Work pages") · the community result per category · the work's details from its source · their styles |
-| `lib/library.php` · `library.css` · `js/fit.js` · `js/myfilter.js` | The library (`/library`) and My filter (`/my-filter`), see "Library and My filter" · the frame they share with the work pages (top links, phone tab bar) · marking works against the visitor's filter · the filter page |
+| `lib/library.php` · `library.css` · `js/fit.js` · `js/myfilter.js` · `js/sheet.js` | The library (`/library`), My filter (`/my-filter`) and the 404 page, see "Library and My filter" · the frame they share with the work pages (top links, phone tab bar) · marking works against the visitor's filter · the filter page · the work page's category panels |
 | `lib/guide.php` | `GUIDE_VERSION`, the rating-guide version stored with every rating |
 | `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `lib/` (PHP includes), `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
 | `railpack.json` | Pins the PHP version for deployment |
@@ -365,6 +365,8 @@ A page shows the **community result** (`lib/community.php`), labelled "Visitors'
 - no level picked by at least half, or a tie for first: **Disputed**, with the top two;
 - only ratings made under one guide version count together: the current one once it has 3, otherwise the newest older version that does (the page says so);
 - a badge (no music…) shows when more than half gave it.
+
+Each category row shows a thin **vote bar** (how the ratings split, core → not in it) and opens a **panel** (`js/sheet.js`, a `<dialog>`): the count for each level and what the agreed level means in the guide (story and games wording), or why it's disputed. On phones, jump tabs (Content · Story · Details) stay pinned at the top.
 
 A page also shows the work's **details**, like any catalogue site (`lib/details.php`), read from the source the work was rated from:
 - **anime / manga** (AniList, else Kitsu): format, episodes + length or chapters + volumes, status, season, aired / published dates, studio or authors, based on, country, genres, cover + banner;

@@ -38,8 +38,9 @@ Everything else is static HTML/CSS/JS.
 - **Work pages** — the address is parsed to a type from a fixed list and a number; anything else is a 404.
   Every stored text (titles were typed by visitors on manual works, or come from a source) goes through
   `h()` (`htmlspecialchars`, ENT_QUOTES | ENT_SUBSTITUTE) before it reaches the page; manual works have no
-  page at all. Their only script is our own `js/fit.js` (CSP `script-src 'self'`; no inline script), which reads
-  the visitor's filter from `localStorage` and writes text with `textContent`. Only works with at least one
+  page at all. Their only scripts are our own `js/fit.js` and `js/sheet.js` (CSP `script-src 'self'`; no inline
+  script): one reads the visitor's filter from `localStorage` and writes text with `textContent`, the other opens
+  the category panels (server-built `<dialog>`s). Only works with at least one
   rating have a page, so bots can't make pages exist. `lib/` is blocked at the edge (Caddyfile) — its files
   are only included.
 - **Library** — the view comes from a fixed list (types, `top`, `clean`), the page number is clamped, the search

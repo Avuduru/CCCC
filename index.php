@@ -205,51 +205,8 @@ if ($file === 'proxy.php') {
     exit;
 }
 
-// If no file matches, return a clean 404
+// If no file matches, return a clean 404: the site's frame with a search box and links (lib/library.php)
 http_response_code(404);
-if ($english) {
-?>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-    <meta charset="UTF-8">
-    <title>404 – Page not found</title>
-    <style>
-        body { background: #0e1014; color: #fff; font-family: monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .error { text-align: center; }
-        h1 { color: #c8ff5e; font-size: 48px; }
-        a { color: #fff; text-decoration: none; border-bottom: 1px solid #c8ff5e; }
-    </style>
-</head>
-<body>
-    <div class="error">
-        <h1>404</h1>
-        <p>Sorry, this page could not be found.</p>
-        <a href="/en">Back to home</a>
-    </div>
-</body>
-</html>
-<?php
-    exit;
-}
-?>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <title>404 - الصفحة غير موجودة</title>
-    <style>
-        body { background: #0e1014; color: #fff; font-family: monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .error { text-align: center; }
-        h1 { color: #c8ff5e; font-size: 48px; }
-        a { color: #fff; text-decoration: none; border-bottom: 1px solid #c8ff5e; }
-    </style>
-</head>
-<body>
-    <div class="error">
-        <h1>404</h1>
-        <p>عذرا، الصفحة غير موجودة.</p>
-        <a href="/">العودة إلى الرئيسية</a>
-    </div>
-</body>
-</html>
+header('Cache-Control: no-store');
+require_once __DIR__ . '/lib/library.php';
+echo renderNotFound($english);

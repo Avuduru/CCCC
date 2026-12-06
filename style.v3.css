@@ -1255,3 +1255,6 @@ body {
 .saved-note[hidden] { display: none; }
 .saved-note strong { color: #5ee08f; font-size: 17px; }
 .saved-note a { color: var(--acc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Platform links (library) stay hidden until config.PLATFORM_LINKS is on */
+[data-platform][hidden] { display: none !important; }

@@ -2,6 +2,7 @@ import { state } from './state.js';
 import { fitCard, CARD_SIZE, MANUAL_PH } from './card.js';
 import { t, allValues, LANG } from './i18n.js';
 import { countEvent } from './analytics.js';
+import { config } from './config.js';
 
 // Exported cards are full-colour (4:4:4) baseline JPEGs at this quality.
 // X/Twitter passes such JPEGs through untouched, while it re-saves PNGs at
@@ -112,6 +113,7 @@ function savedNote(saving) {
     const box = document.createElement('div');
     box.className = 'saved-note';
     box.hidden = true;
+    if (!config.PLATFORM_LINKS) return box;   // platform links off (config.js)
     saving.then(res => {
         const page = res && typeof res.page === 'string' && /^\/[a-z0-9/_-]+$/i.test(res.page) ? res.page : null;
         if (!page) return;

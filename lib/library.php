@@ -28,7 +28,7 @@ function libText($en)
         'recent' => 'Rated recently', 'see_all' => 'See all',
         'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
-        'not_found' => "Not here? Search the sources in the tool and be the first to rate it.", 'to_tool' => 'Open the tool',
+        'first' => 'Not here? Be the first to rate it', 'first_lead' => 'Search “{q}” in the sources, as:',
         'empty' => 'Nothing here yet.', 'page' => 'Page {p} of {n}', 'prev' => 'Previous', 'next' => 'Next',
         'desc' => 'Anime, films, series, games, manga and books rated by visitors for what they contain.',
         'suffix' => '| Muhafid (CCCC)',
@@ -46,7 +46,7 @@ function libText($en)
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
         'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
-        'not_found' => 'لم تجده؟ ابحث في المصادر من الأداة، وكن أول من يقيّمه.', 'to_tool' => 'افتح الأداة',
+        'first' => 'لم تجده؟ كن أول من يقيّمه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
         'empty' => 'لا شيء هنا بعد.', 'page' => 'صفحة {p} من {n}', 'prev' => 'السابق', 'next' => 'التالي',
         'desc' => 'أنمي وأفلام ومسلسلات وألعاب ومانجا وكتب، صنّفها الزوار بحسب ما تحتويه.',
         'suffix' => '| محافظ (CCCC)',
@@ -387,7 +387,15 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
             <p class="lb-empty"><?= h($q !== '' ? str_replace('{q}', $q, $L['no_results']) : $L['empty']) ?></p>
 <?php   endif; ?>
 <?php   if ($q !== ''): ?>
-            <p class="lb-tool"><?= h($L['not_found']) ?> <a href="<?= $t['home'] ?>"><?= h($L['to_tool']) ?></a></p>
+            <section class="lb-first<?= $grid ? '' : ' lb-first-main' ?>" aria-labelledby="lb-first-h">
+                <h2 id="lb-first-h"><?= h($L['first']) ?></h2>
+                <p><?= h(str_replace('{q}', $q, $L['first_lead'])) ?></p>
+                <div class="lb-first-types">
+<?php     foreach ($L['types'] as $type => $name): ?>
+                    <a href="<?= h($t['home'] . '?' . http_build_query(['type' => $type, 'q' => $q], '', '&', PHP_QUERY_RFC3986)) ?>"><?= h($name) ?></a>
+<?php     endforeach; ?>
+                </div>
+            </section>
 <?php   endif; ?>
 <?php   if ($pages > 1): ?>
             <nav class="lb-pages" aria-label="<?= h(str_replace(['{p}', '{n}'], [$page, $pages], $L['page'])) ?>">

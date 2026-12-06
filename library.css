@@ -109,8 +109,16 @@
 
 .lb-empty { margin: 24px 0 0; padding: 16px; border-radius: 10px; background: var(--ink-2); border: 1px solid var(--line);
     font-family: var(--font-body); font-size: 15px; color: var(--text-1); }
-.lb-tool { margin: 20px 0 0; font-family: var(--font-body); font-size: 15px; color: var(--text-1); }
-.lb-tool a { color: var(--acc); font-weight: 600; }
+.lb-first { margin: 28px 0 0; padding: 16px; border-radius: 12px; border: 1px dashed var(--line-bright); background: var(--ink-1); }
+.lb-first-main { border-style: solid; border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 5%, var(--ink-2)); }
+.lb-first h2 { margin: 0; font-size: 22px; color: var(--text-0); }
+.lb-first p { margin: 6px 0 12px; font-family: var(--font-body); font-size: 15px; color: var(--text-1); overflow-wrap: anywhere; }
+.lb-first-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.lb-first-types a { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; text-decoration: none;
+    background: var(--ink-3); border: 1px solid var(--line-bright); color: var(--acc); font-size: 17px; font-weight: 700; }
+.lb-first-types a:hover { border-color: var(--acc); }
+[dir="ltr"] .lb-first h2 { font-family: var(--font-body); font-size: 19px; letter-spacing: -0.02em; }
+[dir="ltr"] .lb-first-types a { font-family: var(--font-body); font-size: 15px; }
 .lb-pages { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 30px; font-family: var(--font-body); font-size: 15px; color: var(--text-2); }
 .lb-pages a { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line-bright); color: var(--text-0); text-decoration: none; }
 .lb-pages a:hover { border-color: var(--acc); color: var(--acc); }

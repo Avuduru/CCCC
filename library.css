@@ -161,6 +161,15 @@
 .mf-msg { margin: 10px 0 0; color: var(--accent-red); font-family: var(--font-body); font-size: 14px; }
 .mf-note { margin: 8px 0 0; text-align: center; color: var(--text-2); font-family: var(--font-body); font-size: 13px; }
 
+.lb-404 { max-width: 560px; margin: 40px auto 0; text-align: center; }
+.lb-404 .lb-search { margin-inline: auto; }
+.lb-404-code { margin: 0; font-family: var(--font-en); font-size: 72px; line-height: 1; color: var(--acc); }
+.lb-404 h1 { margin: 8px 0 0; font-size: 44px; }
+.lb-404-links { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
+.lb-404-links a { padding: 10px 20px; border-radius: 10px; border: 1px solid var(--line-bright); color: var(--text-0); text-decoration: none; font-size: 19px; font-weight: 700; }
+.lb-404-links a:first-child { background: var(--acc); border-color: var(--acc); color: var(--ink-0); }
+[dir="ltr"] .lb-404 h1, [dir="ltr"] .lb-404-links a { font-family: var(--font-body); }
+
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* English: Latin text in the body font */

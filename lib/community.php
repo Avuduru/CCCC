@@ -31,8 +31,9 @@ function communityResult(PDO $pdo, $workId, $isGame, $currentVersion)
  *   version   the guide version counted (null: none has enough ratings yet)
  *   votes     ratings counted (of that version)
  *   current   true when that version is the current guide
- *   flags     id => ['state' => 'agreed', 'level' => L, 'pct' => P]
- *                 | ['state' => 'disputed', 'top' => [['level' => L, 'pct' => P], [...]]]
+ *   flags     id => ['state' => 'agreed', 'level' => L, 'pct' => P, 'counts' => [0 => n, 1 => n, 2 => n, 3 => n]]
+ *                 | ['state' => 'disputed', 'top' => [['level' => L, 'pct' => P], [...]], 'counts' => […]]
+ *             counts = how many ratings picked each level (the work page's vote bars)
  *   badges    id => ['given' => bool, 'pct' => P]
  * flags/badges are empty when version is null.
  */
@@ -71,12 +72,12 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
         usort($order, fn($a, $b) => $count[$b] <=> $count[$a] ?: array_search($a, [0, 3, 2, 1]) <=> array_search($b, [0, 3, 2, 1]));
         [$first, $second] = $order;
         if ($count[$first] * 2 >= $n && $count[$first] > $count[$second]) {
-            $out['flags'][$f] = ['state' => 'agreed', 'level' => $first, 'pct' => $pct($count[$first])];
+            $out['flags'][$f] = ['state' => 'agreed', 'level' => $first, 'pct' => $pct($count[$first]), 'counts' => $count];
         } else {
             $out['flags'][$f] = ['state' => 'disputed', 'top' => [
                 ['level' => $first, 'pct' => $pct($count[$first])],
                 ['level' => $second, 'pct' => $pct($count[$second])],
-            ]];
+            ], 'counts' => $count];
         }
     }
     foreach (COMMUNITY_BADGES as $b) {

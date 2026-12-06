@@ -1245,3 +1245,13 @@ body {
 @media (max-width: 640px) {
     .share-toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* "Saved" note in the export popup and the copy / download panel (js/export.js savedNote) */
+.saved-note {
+    display: flex; flex-direction: column; gap: 4px; width: 100%; box-sizing: border-box;
+    padding: 10px 12px; border-radius: 6px; font-family: var(--font-ar); font-size: 16px;
+    background: rgba(46, 204, 113, 0.08); border: 1px solid rgba(46, 204, 113, 0.35); color: var(--text-1);
+}
+.saved-note[hidden] { display: none; }
+.saved-note strong { color: #5ee08f; font-size: 17px; }
+.saved-note a { color: var(--acc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

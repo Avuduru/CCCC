@@ -69,7 +69,7 @@ function logClassification(action) {
             const t = (state.meta.title || '').trim().toLowerCase();
             if (t && !allValues('manual.ph.title').map(s => s.toLowerCase()).includes(t)) contentId = `manual:${t}`;
         }
-        if (!contentId) return;
+        if (!contentId) return Promise.resolve(null);
 
         // "Custom" = the classifier wrote their own synopsis: manual mode, or they edited
         // the auto-fetched one (state.meta.synopsisEdited, set by the synopsis input handlers).
@@ -77,7 +77,7 @@ function logClassification(action) {
         const customSyn = state.type === 'manual' || !!state.meta.synopsisEdited;
         const synopsis = customSyn ? (state.meta.synopsis || '').slice(0, 2000) : '';
 
-        fetch('proxy.php?type=log', {
+        return fetch('proxy.php?type=log', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -97,11 +97,62 @@ function logClassification(action) {
         }).then(r => {
             // Health signal (anonymous count, see analytics.js): a server error means saving is broken;
             // a 4xx is a refusal (rate limit, bad title...), counted separately with its code.
-            if (!r.ok) countEvent(r.status >= 500 ? 'save-failed' : `save-rejected-${r.status}`);
+            if (!r.ok) { countEvent(r.status >= 500 ? 'save-failed' : `save-rejected-${r.status}`); return null; }
+            return r.json().catch(() => null);
         // No answer at all = the visitor's connection dropped (weak signal, app switched away for the share
         // sheet); counted on its own so it doesn't raise the "saving is broken" alarm.
-        }).catch(() => countEvent('save-offline'));
-    } catch (e) {}
+        }).catch(() => { countEvent('save-offline'); return null; });
+    } catch (e) { return Promise.resolve(null); }
+}
+
+// "Saved" note under the export / copy panels, filled in when the server answers: the work's page
+// and how this rating compares with the visitors' (proxy.php workSavedNote). Stays empty and hidden
+// for manual entries, a failed save, or an older server.
+function savedNote(saving) {
+    const box = document.createElement('div');
+    box.className = 'saved-note';
+    box.hidden = true;
+    saving.then(res => {
+        const page = res && typeof res.page === 'string' && /^\/[a-z0-9/_-]+$/i.test(res.page) ? res.page : null;
+        if (!page) return;
+        const title = document.createElement('strong');
+        title.textContent = t('saved.title');
+        const line = document.createElement('span');
+        const m = res.match;
+        line.textContent = m && Number.isInteger(m.agree) && Number.isInteger(m.of)
+            ? t('saved.match', { k: m.agree, n: m.of }) : t('saved.first');
+        const link = document.createElement('a');
+        link.href = page;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = t('saved.link');
+        link.addEventListener('click', () => countEvent('saved-open-page'));
+        box.append(title, line, link);
+        box.hidden = false;
+    });
+    return box;
+}
+
+// Desktop download: no panel opens, so the note shows on its own (closes after 20 s)
+function showSavedToast(saving) {
+    const note = savedNote(saving);
+    saving.then(() => {
+        if (note.hidden) return;
+        document.querySelector('.share-toast')?.remove();
+        clearTimeout(toastTimer);
+        const panel = document.createElement('div');
+        panel.className = 'share-toast';
+        panel.setAttribute('role', 'status');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'share-close';
+        close.setAttribute('aria-label', t('share.close'));
+        close.innerText = '×';
+        close.onclick = () => panel.remove();
+        panel.append(close, note);
+        document.body.appendChild(panel);
+        toastTimer = setTimeout(() => panel.remove(), 20000);
+    });
 }
 
 function getFilename(ext) {
@@ -223,7 +274,7 @@ async function canvasToJpeg(canvas) {
     }
 }
 
-function showExportModal(url, file) {
+function showExportModal(url, file, saving) {
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     overlay.style.zIndex = '999999';
@@ -306,6 +357,7 @@ function showExportModal(url, file) {
 
     body.appendChild(instructions);
     body.appendChild(img);
+    if (saving) body.appendChild(savedNote(saving));
 
     content.appendChild(header);
     content.appendChild(body);
@@ -365,7 +417,7 @@ function captionActions({ withX = true } = {}) {
 
 // Small panel after a successful Copy: the caption + the two buttons. Closes itself after 20 s.
 let toastTimer = null;
-function showCaptionPanel() {
+function showCaptionPanel(saving) {
     document.querySelector('.share-toast')?.remove();
     clearTimeout(toastTimer);
     const panel = document.createElement('div');
@@ -388,6 +440,7 @@ function showCaptionPanel() {
     cap.innerText = shareCaption();
 
     panel.append(close, hint, cap, captionActions());
+    if (saving) panel.appendChild(savedNote(saving));
     document.body.appendChild(panel);
     toastTimer = setTimeout(() => panel.remove(), 20000);
 }
@@ -419,12 +472,11 @@ export function handleExport() {
             if (isMobileOrTablet) {
                 // iPhone, iPad and Android: the same popup, with a Share button inside it
                 const file = new File([blob], filename, { type: blob.type });
-                showExportModal(url, file);
-                logClassification('export');
+                showExportModal(url, file, logClassification('export'));
             } else {
                 // Desktop PCs and Macs get instant file downloads
                 downloadLink(url, filename);
-                logClassification('export');
+                showSavedToast(logClassification('export'));
                 setTimeout(() => URL.revokeObjectURL(url), 2000);
             }
         })
@@ -460,9 +512,9 @@ export function handleCopyToClipboard() {
         new ClipboardItem({ 'image/png': blobPromise })
     ])
     .then(() => {
-        logClassification('copy');
+        const saving = logClassification('copy');
         copyBtn.innerText = t('actions.copied');
-        showCaptionPanel();
+        showCaptionPanel(saving);
     })
     .catch(err => {
         console.error('Clipboard write failed:', err);

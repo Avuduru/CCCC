@@ -80,6 +80,11 @@ const STRINGS = {
         'fit.save': 'احفظ فلتري ({n})',
         'fit.save_none': 'لا أتجنب شيئًا، احفظ',
         'fit.save_failed': 'تعذّر الحفظ: المتصفح يمنع التخزين في هذه الصفحة.',
+        // After a rating is saved (js/export.js savedNote)
+        'saved.title': 'حُفظ تقييمك ✓',
+        'saved.match': 'تقييمك يوافق الزوار في {k} من {n} فئات',
+        'saved.first': 'تظهر نتيجة الزوار بعد 3 تقييمات',
+        'saved.link': 'صفحة العمل وتقييم الزوار',
     },
     en: {
         'card.default.title': 'Title',
@@ -150,6 +155,10 @@ const STRINGS = {
         'fit.save': 'Save my filter ({n})',
         'fit.save_none': 'I avoid nothing, save',
         'fit.save_failed': "Couldn't save: this browser blocks storage on this page.",
+        'saved.title': 'Your rating is saved ✓',
+        'saved.match': 'You agree with visitors on {k} of {n} categories',
+        'saved.first': "Visitors' result shows after 3 ratings",
+        'saved.link': "Work page and visitors' ratings",
     },
 };
 

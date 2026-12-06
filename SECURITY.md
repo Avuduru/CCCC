@@ -38,6 +38,11 @@ Everything else is static HTML/CSS/JS.
   `h()` (`htmlspecialchars`, ENT_QUOTES | ENT_SUBSTITUTE) before it reaches the page; manual works have no
   page at all. The pages run no scripts. Only works with at least one rating have a page, so bots can't
   make pages exist. `lib/` is blocked at the edge (Caddyfile) — its files are only included.
+  Work details (`lib/details.php`) are fetched server-side from the work's own source by its stored id
+  (AniList as a GraphQL variable, the rest from fixed URL patterns with the id URL-encoded), never from
+  anything in the request. All their text goes through `h()`; source HTML is stripped to plain text.
+  Image addresses are hotlinked only if they're plain `https://host/path` with no quotes, brackets or
+  spaces (`wpImage()`), so they can't break out of the `src`/`url('…')` they're printed in.
 - **SQL** — every query uses prepared statements; the only interpolated names are hardcoded column lists.
 - **Secret safety net** — an output buffer strips every configured API key and the DB password from
   every response, and RAWG pagination URLs (which embed the key) are removed.

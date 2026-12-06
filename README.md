@@ -290,7 +290,7 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `data/schema.sql` | Database schema (the full picture, for reading) |
 | `data/migrations/` | Numbered database changes (`001_baseline.sql` …), applied automatically — see "Database" |
 | `lib/db.php` · `lib/works.php` | Database connection + migration runner · our work ids, source ids, search-friendly titles (included by `proxy.php`, never served) |
-| `lib/workpage.php` · `lib/community.php` · `work.css` | Public work pages (`/anime/1234-…`, see "Work pages") · the community result per category · their styles |
+| `lib/workpage.php` · `lib/community.php` · `lib/details.php` · `work.css` | Public work pages (`/anime/1234-…`, see "Work pages") · the community result per category · the work's details from its source · their styles |
 | `lib/guide.php` | `GUIDE_VERSION`, the rating-guide version stored with every rating |
 | `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `lib/` (PHP includes), `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
 | `railpack.json` | Pins the PHP version for deployment |
@@ -350,6 +350,7 @@ Tables:
 - **`works`**: one row per title. **`id` is our own work id** — the work's identity, for its future public address (`/anime/1234-frieren-…`). A work is saved only when someone rates it. Its title comes from the source on the first rating, and `title_norm` holds a search-friendly copy (lower case, no Arabic diacritics, أ/إ/آ→ا, ة→ه, ى→ي; `normTitle()` in `lib/works.php`).
 - **`work_sources`**: every source id we know (`content_type` + `content_id`, as the site sends it) → our work id. Changing a source (RAWG → IGDB) or merging duplicates adds rows here; the work's id stays.
 - **`classifications`**: one row per person per title.
+- **`work_details`**: the work's details as read from its source (JSON, `lib/details.php`), for its page — see "Work pages".
 
 Each classification stores the 10 content levels, the 3 exception badges, the classifier's name, the classifier's own **/10 score** (`classifier_rating`), the **site language** it came from (`lang`, `ar`/`en`), orientation and action. It also stores the classifier's **own synopsis** (`synopsis`) together with a `custom_synopsis` flag — but **only when they wrote it** (manual mode, or they edited the auto-fetched one), so the sources' own text isn't duplicated. Each rating also records the **rating-guide version** it was made under (`guide_version`), set by the server from `GUIDE_VERSION` in `lib/guide.php`, never from the request. The `stats` endpoint exposes aggregates including `avg_score`, `by_lang`, `custom_synopses`, the current `guide_version`, `by_guide_version` and `schema_version`.
 
@@ -363,6 +364,14 @@ A page shows the **community result** (`lib/community.php`), labelled "Visitors'
 - no level picked by at least half, or a tie for first: **Disputed**, with the top two;
 - only ratings made under one guide version count together: the current one once it has 3, otherwise the newest older version that does (the page says so);
 - a badge (no music…) shows when more than half gave it.
+
+A page also shows the work's **details**, like any catalogue site (`lib/details.php`), read from the source the work was rated from:
+- **anime / manga** (AniList, else Kitsu): format, episodes + length or chapters + volumes, status, season, aired / published dates, studio or authors, based on, country, genres, cover + banner;
+- **movie / TV** (TMDB): release / air dates, runtime, seasons + episodes, status, director or creators, studios, country, genres, poster + backdrop;
+- **game** (RAWG): release date, platforms, developer, publisher, average playtime, genres; the cover from SteamGridDB like the card, RAWG's background as the banner;
+- **book** (Open Library): authors, first published, pages, subjects, cover.
+
+They're stored in `work_details` and read again after **7 days**; a failed or partial read is tried again after an hour, and an old copy is kept until a new one arrives. Images are **linked** from the source, never copied. On Arabic pages the synopsis is the source's own Arabic (TMDB) when it has one, else a machine translation (Google), marked "ترجمة آلية"; genres use the card's Arabic names.
 
 Each built page is kept in the temp dir for 60 s (and may be kept as long by the CDN). If the database is down, the last built copy is served however old it is (`X-Work-Page: stale`), and the database isn't retried for 30 s; a page never built gets a 503. **While the design is being worked on, `WORK_PAGES_INDEXABLE` is `false`:** the pages answer but send `noindex` and aren't linked or in the sitemap.
 

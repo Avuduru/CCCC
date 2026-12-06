@@ -15,6 +15,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/works.php';
 require_once __DIR__ . '/guide.php';
 require_once __DIR__ . '/community.php';
+require_once __DIR__ . '/details.php';
 
 const WORK_PAGE_TYPES = ['anime', 'manga', 'movie', 'tv', 'game', 'book'];
 const WORK_PAGE_TTL = 60;
@@ -129,9 +130,10 @@ function buildWorkPage(PDO $pdo, $id, $en)
     if (!$w || (int)$w['rater_count'] < 1 || !in_array($w['content_type'], WORK_PAGE_TYPES, true)) return false;
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
     if ($result['total'] < 1) return false;
+    $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
     return [
         'path'  => workPath($w['content_type'], $id, $w['title'], $en),
-        'html'  => renderWorkPage($w, $result, $en),
+        'html'  => renderWorkPage($w, $result, $details, $en),
         'built' => time(),
     ];
 }
@@ -155,6 +157,26 @@ function wpText($en)
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide', 'back' => '← Back to the tool',
+        'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating',
+        'facts' => ['format' => 'Format', 'episodes' => 'Episodes', 'duration' => 'Episode length', 'status' => 'Status',
+            'aired' => 'Aired', 'season' => 'Season', 'studios' => 'Studio', 'source' => 'Based on', 'chapters' => 'Chapters',
+            'volumes' => 'Volumes', 'published' => 'Published', 'authors' => 'Author', 'released' => 'Released', 'runtime' => 'Runtime',
+            'directors' => 'Director', 'countries' => 'Country', 'seasons' => 'Seasons', 'networks' => 'Network',
+            'creators' => 'Created by', 'platforms' => 'Platforms', 'developers' => 'Developer', 'publishers' => 'Publisher',
+            'playtime' => 'Average playtime', 'first_published' => 'First published', 'pages' => 'Pages'],
+        'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        'min' => '{n} min', 'hm' => '{h}h {m}m', 'hours' => 'about {n} hours', 'now' => 'now', 'sep' => ', ',
+        'codes' => [
+            'status' => ['FINISHED' => 'Finished', 'RELEASING' => 'Ongoing', 'NOT_YET_RELEASED' => 'Not yet released', 'CANCELLED' => 'Cancelled',
+                'HIATUS' => 'On hiatus', 'Returning Series' => 'Ongoing', 'Ended' => 'Ended', 'Canceled' => 'Cancelled', 'In Production' => 'In production',
+                'Planned' => 'Planned', 'Pilot' => 'Pilot'],
+            'format' => ['TV' => 'TV series', 'TV_SHORT' => 'TV short', 'MOVIE' => 'Movie', 'SPECIAL' => 'Special', 'OVA' => 'OVA', 'ONA' => 'ONA',
+                'MUSIC' => 'Music video', 'MANGA' => 'Manga', 'NOVEL' => 'Light novel', 'ONE_SHOT' => 'One-shot', 'MANHWA' => 'Manhwa', 'MANHUA' => 'Manhua', 'OEL' => 'OEL manga', 'DOUJIN' => 'Doujin'],
+            'season' => ['WINTER' => 'Winter', 'SPRING' => 'Spring', 'SUMMER' => 'Summer', 'FALL' => 'Fall'],
+            'source' => ['ORIGINAL' => 'Original', 'MANGA' => 'Manga', 'LIGHT_NOVEL' => 'Light novel', 'VISUAL_NOVEL' => 'Visual novel',
+                'VIDEO_GAME' => 'Video game', 'NOVEL' => 'Novel', 'WEB_NOVEL' => 'Web novel', 'DOUJINSHI' => 'Doujinshi', 'ANIME' => 'Anime',
+                'GAME' => 'Game', 'COMIC' => 'Comic', 'MULTIMEDIA_PROJECT' => 'Multimedia project', 'PICTURE_BOOK' => 'Picture book', 'LIVE_ACTION' => 'Live action', 'OTHER' => 'Other'],
+        ],
         'badge_names' => ['nomusic' => 'No music', 'noprofanity' => 'No profanity', 'noaffairs' => 'No dating/affairs'],
         'flag_names' => ['kufr' => 'Blasphemy', 'sex' => 'Sexual content', 'nudity' => 'Nudity', 'vices' => 'Vices',
             'magic' => 'Magic', 'lgbt' => 'LGBTQ+ themes', 'gore' => 'Disturbing', 'addiction' => 'Addictive design',
@@ -174,6 +196,26 @@ function wpText($en)
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide', 'back' => '→ العودة إلى الأداة',
+        'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى',
+        'facts' => ['format' => 'الشكل', 'episodes' => 'الحلقات', 'duration' => 'مدة الحلقة', 'status' => 'الحالة',
+            'aired' => 'العرض', 'season' => 'الموسم', 'studios' => 'الاستوديو', 'source' => 'مقتبس من', 'chapters' => 'الفصول',
+            'volumes' => 'المجلدات', 'published' => 'النشر', 'authors' => 'المؤلف', 'released' => 'تاريخ الصدور', 'runtime' => 'المدة',
+            'directors' => 'الإخراج', 'countries' => 'البلد', 'seasons' => 'المواسم', 'networks' => 'القناة',
+            'creators' => 'من إنشاء', 'platforms' => 'المنصات', 'developers' => 'المطوّر', 'publishers' => 'الناشر',
+            'playtime' => 'متوسط مدة اللعب', 'first_published' => 'أول نشر', 'pages' => 'الصفحات'],
+        'months' => ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+        'min' => '{n} دقيقة', 'hm' => '{h} س {m} د', 'hours' => 'نحو {n} ساعة', 'now' => 'الآن', 'sep' => '، ',
+        'codes' => [
+            'status' => ['FINISHED' => 'منتهٍ', 'RELEASING' => 'مستمر', 'NOT_YET_RELEASED' => 'لم يصدر بعد', 'CANCELLED' => 'ملغى',
+                'HIATUS' => 'متوقف مؤقتًا', 'Returning Series' => 'مستمر', 'Ended' => 'منتهٍ', 'Canceled' => 'ملغى', 'In Production' => 'قيد الإنتاج',
+                'Planned' => 'مخطط له', 'Pilot' => 'حلقة تجريبية'],
+            'format' => ['TV' => 'مسلسل تلفزيوني', 'TV_SHORT' => 'حلقات قصيرة', 'MOVIE' => 'فيلم', 'SPECIAL' => 'حلقة خاصة', 'OVA' => 'OVA', 'ONA' => 'ONA',
+                'MUSIC' => 'فيديو موسيقي', 'MANGA' => 'مانجا', 'NOVEL' => 'رواية خفيفة', 'ONE_SHOT' => 'قصة قصيرة', 'MANHWA' => 'مانهوا', 'MANHUA' => 'مانهوا صينية', 'OEL' => 'مانجا إنجليزية', 'DOUJIN' => 'دوجين'],
+            'season' => ['WINTER' => 'شتاء', 'SPRING' => 'ربيع', 'SUMMER' => 'صيف', 'FALL' => 'خريف'],
+            'source' => ['ORIGINAL' => 'عمل أصلي', 'MANGA' => 'مانجا', 'LIGHT_NOVEL' => 'رواية خفيفة', 'VISUAL_NOVEL' => 'رواية مرئية',
+                'VIDEO_GAME' => 'لعبة فيديو', 'NOVEL' => 'رواية', 'WEB_NOVEL' => 'رواية ويب', 'DOUJINSHI' => 'دوجينشي', 'ANIME' => 'أنمي',
+                'GAME' => 'لعبة', 'COMIC' => 'قصص مصورة', 'MULTIMEDIA_PROJECT' => 'مشروع متعدد الوسائط', 'PICTURE_BOOK' => 'كتاب مصور', 'LIVE_ACTION' => 'عمل حي', 'OTHER' => 'أخرى'],
+        ],
         'badge_names' => ['nomusic' => 'لا موسيقى', 'noprofanity' => 'لا ألفاظ نابية', 'noaffairs' => 'لا علاقات حب'],
         'flag_names' => ['kufr' => 'كفريات', 'sex' => 'جنس', 'nudity' => 'تعري', 'vices' => 'مفاسد', 'magic' => 'سحر',
             'lgbt' => 'شذوذ', 'gore' => 'صادم', 'addiction' => 'إدمانيات', 'lootbox' => 'قمار', 'p2w' => 'تبذير'],
@@ -225,9 +267,120 @@ function wpAsset($path)
     return is_file($file) ? $path . '?v=' . substr(hash_file('sha256', $file), 0, 10) : $path;
 }
 
+// ── Details: formatting ──────────────────────────────────────────────────────
+
+/** '2023-09-29' -> "29 سبتمبر 2023" / "Sep 29, 2023"; '2023-09' and '2023' too. */
+function wpDate($iso, array $t)
+{
+    if (!preg_match('/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/', (string)$iso, $m)) return (string)$iso;
+    $y = $m[1];
+    $mon = !empty($m[2]) ? ($t['months'][(int)$m[2] - 1] ?? '') : '';
+    $d = !empty($m[3]) ? (int)$m[3] : 0;
+    if (!$mon) return $y;
+    if ($t['lang'] === 'en') return $d ? "$mon $d, $y" : "$mon $y";
+    return $d ? "$d $mon $y" : "$mon $y";
+}
+
+/** The rows of the details table, in order: [label, value text]. Unknown or empty facts are skipped. */
+function wpFacts($type, array $f, array $t)
+{
+    $code = fn($group, $v) => $t['codes'][$group][$v] ?? (is_string($v) ? ucwords(strtolower(str_replace('_', ' ', $v))) : $v);
+    $list = fn($v) => implode($t['sep'], array_map('strval', (array)$v));
+    $range = function ($a, $b) use ($t) {
+        if (!$a) return null;
+        if (!$b || $b === $a) return wpDate($a, $t);
+        return wpDate($a, $t) . ' – ' . wpDate($b, $t);
+    };
+    $rows = [];
+    $add = function ($key, $value) use (&$rows, $t) {
+        if ($value !== null && $value !== '' && $value !== []) $rows[] = [$t['facts'][$key], (string)$value];
+    };
+    $min = fn($n) => $n ? wpFill($t['min'], ['n' => (int)$n]) : null;
+    switch ($type) {
+        case 'anime':
+            $add('format', isset($f['format']) ? $code('format', $f['format']) : null);
+            $add('episodes', $f['episodes'] ?? null);
+            $add('duration', $min($f['duration'] ?? null));
+            $add('status', isset($f['status']) ? $code('status', $f['status']) : null);
+            $add('aired', $range($f['start'] ?? null, $f['end'] ?? null));
+            if (!empty($f['season']) && preg_match('/^([A-Z]+) (\d{4})$/', $f['season'], $m)) $add('season', $code('season', $m[1]) . ' ' . $m[2]);
+            $add('studios', !empty($f['studios']) ? $list($f['studios']) : null);
+            $add('source', isset($f['source']) ? $code('source', $f['source']) : null);
+            break;
+        case 'manga':
+            $add('format', isset($f['format']) ? $code('format', $f['format']) : null);
+            $add('chapters', $f['chapters'] ?? null);
+            $add('volumes', $f['volumes'] ?? null);
+            $add('status', isset($f['status']) ? $code('status', $f['status']) : null);
+            $add('published', $range($f['start'] ?? null, $f['end'] ?? null));
+            $add('authors', !empty($f['authors']) ? $list($f['authors']) : null);
+            break;
+        case 'movie':
+            $add('released', !empty($f['released']) ? wpDate($f['released'], $t) : null);
+            $rt = (int)($f['runtime'] ?? 0);
+            $add('runtime', $rt ? ($rt >= 60 ? wpFill($t['hm'], ['h' => intdiv($rt, 60), 'm' => $rt % 60]) : $min($rt)) : null);
+            $add('directors', !empty($f['directors']) ? $list($f['directors']) : null);
+            $add('countries', !empty($f['countries']) ? $list($f['countries']) : null);
+            break;
+        case 'tv':
+            $add('aired', $range($f['first_air'] ?? null, $f['last_air'] ?? null));
+            $add('status', isset($f['tmdb_status']) ? $code('status', $f['tmdb_status']) : null);
+            $add('seasons', $f['seasons'] ?? null);
+            $add('episodes', $f['episodes'] ?? null);
+            $add('duration', $min($f['duration'] ?? null));
+            $add('networks', !empty($f['networks']) ? $list($f['networks']) : null);
+            $add('creators', !empty($f['creators']) ? $list($f['creators']) : null);
+            break;
+        case 'game':
+            $add('released', !empty($f['released']) ? wpDate($f['released'], $t) : null);
+            $add('platforms', !empty($f['platforms']) ? $list($f['platforms']) : null);
+            $add('developers', !empty($f['developers']) ? $list($f['developers']) : null);
+            $add('publishers', !empty($f['publishers']) ? $list($f['publishers']) : null);
+            $add('playtime', !empty($f['playtime']) ? wpFill($t['hours'], ['n' => (int)$f['playtime']]) : null);
+            break;
+        case 'book':
+            $add('authors', !empty($f['authors']) ? $list($f['authors']) : null);
+            $add('first_published', $f['first_published'] ?? null);
+            $add('pages', $f['pages'] ?? null);
+            break;
+    }
+    return $rows;
+}
+
+/** Genre names in Arabic, from the same table the tool uses (js/translations.js); unknown ones stay. */
+function wpGenre($name, $en)
+{
+    static $map = null;
+    if ($en) return $name;
+    if ($map === null) {
+        $map = [];
+        $js = @file_get_contents(__DIR__ . '/../js/translations.js') ?: '';
+        if (preg_match('/genreTranslations\s*=\s*\{(.*?)\n\};/s', $js, $m)) {
+            preg_match_all("/'([^']+)'\s*:\s*'([^']+)'/u", $m[1], $pairs, PREG_SET_ORDER);
+            foreach ($pairs as $p) $map[strtolower($p[1])] = $p[2];
+        }
+    }
+    return $map[strtolower($name)] ?? $name;
+}
+
+/** Only plain https image URLs go into the page (they end up in src= and in a CSS url()). */
+function wpImage($url)
+{
+    return is_string($url) && preg_match('#^https://[a-z0-9.-]+/[^\s"\'()<>\\\\]*$#i', $url) ? $url : null;
+}
+
+function wpParagraphs($text)
+{
+    $out = '';
+    foreach (preg_split("/\n\s*\n/", trim((string)$text)) as $p) {
+        if (trim($p) !== '') $out .= '<p>' . nl2br(h(trim($p)), false) . '</p>';
+    }
+    return $out;
+}
+
 // ── The page ─────────────────────────────────────────────────────────────────
 
-function renderWorkPage(array $w, array $r, $en)
+function renderWorkPage(array $w, array $r, $d, $en)
 {
     $t = wpText($en);
     $type = $w['content_type'];
@@ -237,8 +390,23 @@ function renderWorkPage(array $w, array $r, $en)
     $enPath = workPath($type, $id, $title, true);
     $self = $en ? $enPath : $arPath;
     $pageTitle = "$title {$t['title_suffix']}";
-    $desc = wpFill($t['desc'], ['title' => $title]);
     $source = wpSource($type, $w['content_id']);
+    if ($source && !empty($d['url'])) $source[1] = $d['url'];
+
+    $d = is_array($d) ? $d : emptyDetails();
+    $cover = wpImage($d['cover'] ?? null);
+    $banner = wpImage($d['banner'] ?? null);
+    $facts = wpFacts($type, $d['facts'] ?? [], $t);
+    $genres = array_map(fn($g) => wpGenre($g, $en), $d['genres'] ?? []);
+    // Synopsis: the page's language if we have it, else the other one (marked with its language)
+    $syn = $d['synopsis'] ?? [];
+    $synLang = $en ? (!empty($syn['en']) ? 'en' : (!empty($syn['ar']) ? 'ar' : null))
+                   : (!empty($syn['ar']) ? 'ar' : (!empty($syn['en']) ? 'en' : null));
+    $synText = $synLang ? $syn[$synLang] : '';
+    $synMachine = $synLang === 'ar' && !$en && !empty($syn['ar_machine']);
+    $desc = $synText !== '' ? mb_substr(preg_replace('/\s+/u', ' ', $synText), 0, 155) . (mb_strlen($synText) > 155 ? '…' : '')
+                            : wpFill($t['desc'], ['title' => $title]);
+    $year = !empty($d['year']) ? (int)$d['year'] : null;
 
     ob_start();
 ?>
@@ -262,8 +430,8 @@ function renderWorkPage(array $w, array $r, $en)
     <meta property="og:title" content="<?= h($pageTitle) ?>">
     <meta property="og:description" content="<?= h($desc) ?>">
     <meta property="og:url" content="<?= h(SITE_URL . $self) ?>">
-    <meta property="og:image" content="<?= SITE_URL ?>/assets/og/muhafid-<?= $t['lang'] ?>.jpg">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:image" content="<?= h($cover ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg') ?>">
+    <meta name="twitter:card" content="<?= $cover ? 'summary' : 'summary_large_image' ?>">
     <link rel="icon" type="image/png" href="<?= wpAsset('/assets/favicon.png') ?>">
     <link rel="preload" href="/assets/fonts/Handjet-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/assets/fonts/Handjet-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -296,59 +464,102 @@ function renderWorkPage(array $w, array $r, $en)
         </header>
 
         <main class="wp">
-            <p class="wp-type"><?= h($t['types'][$type]) ?></p>
-            <h1 dir="auto"><?= h($title) ?></h1>
-            <p class="wp-count"><span class="wp-who"><?= h($t['visitors']) ?></span> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></p>
-
-<?php if ($r['version'] === null): ?>
-            <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
-<?php else: ?>
-<?php if (!$r['current']): ?>
-            <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
+            <section class="wp-hero<?= $banner ? ' wp-has-banner' : '' ?>"<?= $banner ? ' style="--wp-banner: url(\'' . h($banner) . '\')"' : '' ?>>
+<?php if ($cover): ?>
+                <img class="wp-cover" src="<?= h($cover) ?>" alt="<?= h($title) ?>" width="230" height="345">
 <?php endif; ?>
-            <section class="wp-sec">
-                <h2><?= h($t['content']) ?></h2>
-                <ul class="wp-flags">
-<?php foreach ($r['flags'] as $f => $res): ?>
-<?php   $lvl = $res['state'] === 'agreed' ? $res['level'] : null; ?>
-                    <li class="wp-flag wp-<?= $res['state'] === 'agreed' ? 'l' . $res['level'] : 'disputed' ?>">
-                        <img src="<?= h(wpIcon($f, $lvl ?: null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
-                        <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
-<?php   if ($res['state'] === 'agreed'): ?>
-                        <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
-                        <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span>
-<?php   else: ?>
-                        <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
-                        <span class="wp-flag-pct"><?= h($t['levels'][$res['top'][0]['level']]) ?> <?= $res['top'][0]['pct'] ?>% <?= h($t['or']) ?> <?= h($t['levels'][$res['top'][1]['level']]) ?> <?= $res['top'][1]['pct'] ?>%</span>
+                <div class="wp-headtext">
+                    <p class="wp-type"><?= h($t['types'][$type]) ?><?= $year ? ' · ' . $year : '' ?></p>
+                    <h1 dir="auto"><?= h($title) ?></h1>
+<?php if (!empty($d['alt'])): ?>
+                    <p class="wp-alt" dir="auto"><?= h(implode(' · ', array_slice($d['alt'], 0, 2))) ?></p>
+<?php endif; ?>
+                    <p class="wp-count"><span class="wp-who"><?= h($t['visitors']) ?></span> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></p>
+                    <p class="wp-actions">
+                        <a class="wp-cta" href="<?= $t['home'] ?>"><?= h($t['cta']) ?></a>
+                        <a class="wp-guide" href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a>
+                    </p>
+                </div>
+            </section>
+
+            <div class="wp-cols">
+<?php if ($facts || $genres): ?>
+                <aside class="wp-info">
+<?php   if ($facts): ?>
+                    <h2><?= h($t['details']) ?></h2>
+                    <dl class="wp-facts">
+<?php     foreach ($facts as [$label, $value]): ?>
+                        <div><dt><?= h($label) ?></dt><dd dir="auto"><?= h($value) ?></dd></div>
+<?php     endforeach; ?>
+                    </dl>
 <?php   endif; ?>
-                    </li>
-<?php endforeach; ?>
-                </ul>
-            </section>
-            <section class="wp-sec">
-                <h2><?= h($t['exceptions']) ?></h2>
-<?php $given = array_filter($r['badges'], fn($b) => $b['given']); ?>
-<?php if ($given): ?>
-                <ul class="wp-badges">
-<?php   foreach ($given as $b => $res): ?>
-                    <li class="wp-badge"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="56" height="56" loading="lazy"><span><?= h($t['badge_names'][$b]) ?></span><span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span></li>
-<?php   endforeach; ?>
-                </ul>
-<?php else: ?>
-                <p class="wp-muted"><?= h($t['none_badges']) ?></p>
-<?php endif; ?>
-            </section>
+<?php   if ($genres): ?>
+                    <h2><?= h($t['genres']) ?></h2>
+                    <ul class="wp-genres">
+<?php     foreach ($genres as $g): ?>
+                        <li dir="auto"><?= h($g) ?></li>
+<?php     endforeach; ?>
+                    </ul>
+<?php   endif; ?>
+                </aside>
 <?php endif; ?>
 
-            <p class="wp-actions">
-                <a class="wp-cta" href="<?= $t['home'] ?>"><?= h($t['cta']) ?></a>
-                <a class="wp-guide" href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a>
-            </p>
+                <div class="wp-main">
+<?php if ($synText !== ''): ?>
+                    <section class="wp-sec wp-synopsis">
+                        <h2><?= h($t['synopsis']) ?><?php if ($synMachine): ?> <small class="wp-machine"><?= h($t['machine']) ?></small><?php endif; ?></h2>
+                        <div lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
+                    </section>
+<?php endif; ?>
+
+                    <section class="wp-sec">
+                        <h2><?= h($t['rating_head']) ?> <small class="wp-machine"><?= h($t['visitors']) ?></small></h2>
+<?php if ($r['version'] === null): ?>
+                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
+<?php else: ?>
+<?php   if (!$r['current']): ?>
+                        <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
+<?php   endif; ?>
+                        <h3><?= h($t['content']) ?></h3>
+                        <ul class="wp-flags">
+<?php   foreach ($r['flags'] as $f => $res): ?>
+<?php     $lvl = $res['state'] === 'agreed' ? $res['level'] : null; ?>
+                            <li class="wp-flag wp-<?= $res['state'] === 'agreed' ? 'l' . $res['level'] : 'disputed' ?>">
+                                <img src="<?= h(wpIcon($f, $lvl ?: null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
+                                <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
+<?php     if ($res['state'] === 'agreed'): ?>
+                                <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
+                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span>
+<?php     else: ?>
+                                <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
+                                <span class="wp-flag-pct"><?= h($t['levels'][$res['top'][0]['level']]) ?> <?= $res['top'][0]['pct'] ?>% <?= h($t['or']) ?> <?= h($t['levels'][$res['top'][1]['level']]) ?> <?= $res['top'][1]['pct'] ?>%</span>
+<?php     endif; ?>
+                            </li>
+<?php   endforeach; ?>
+                        </ul>
+                        <h3><?= h($t['exceptions']) ?></h3>
+<?php   $given = array_filter($r['badges'], fn($b) => $b['given']); ?>
+<?php   if ($given): ?>
+                        <ul class="wp-badges">
+<?php     foreach ($given as $b => $res): ?>
+                            <li class="wp-badge"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="56" height="56" loading="lazy"><span><?= h($t['badge_names'][$b]) ?></span><span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span></li>
+<?php     endforeach; ?>
+                        </ul>
+<?php   else: ?>
+                        <p class="wp-muted"><?= h($t['none_badges']) ?></p>
+<?php   endif; ?>
+<?php endif; ?>
+                    </section>
+                </div>
+            </div>
         </main>
 
         <footer class="wp-foot">
 <?php if ($source): ?>
             <p><?= wpFill(h($t['source']), ['src' => '<a href="' . h($source[1]) . '" target="_blank" rel="noopener">' . h($source[0]) . '</a>']) ?></p>
+<?php endif; ?>
+<?php if ($cover && str_starts_with($cover, 'https://cdn2.steamgriddb.com/')): ?>
+            <p><?= wpFill(h($t['cover_by']), ['src' => '<a href="https://www.steamgriddb.com" target="_blank" rel="noopener">SteamGridDB</a>']) ?></p>
 <?php endif; ?>
 <?php if ($source && $source[0] === 'TMDB'): ?>
             <p><?= h($t['tmdb']) ?></p>

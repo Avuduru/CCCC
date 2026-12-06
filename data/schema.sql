@@ -114,3 +114,16 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
     name        VARCHAR(200) NOT NULL,
     applied_at  DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- Table 5: work_details
+-- A work's details for its public page, fetched from its source and refreshed weekly
+-- (lib/details.php; JSON). Image URLs only, never images.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS work_details (
+    work_id     INT UNSIGNED PRIMARY KEY,
+    data        MEDIUMTEXT NOT NULL,
+    fetched_at  DATETIME NOT NULL,
+    FOREIGN KEY (work_id) REFERENCES works(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

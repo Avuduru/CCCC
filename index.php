@@ -189,6 +189,11 @@ if ($file !== '' && file_exists($file . '.html')) {
 // Public work pages: /anime/1234-frieren-… and /en/anime/1234-… (lib/workpage.php).
 // Runs only for paths that look like one, so the other pages never load the database code.
 $wpPath = ltrim((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+// The library and "My filter": /library…, /my-filter and their /en copies (lib/library.php).
+if (preg_match('#^(en/)?(library|my-filter)(/|$)#', $wpPath)) {
+    require_once __DIR__ . '/lib/library.php';
+    if (serveLibrary($wpPath)) exit;
+}
 if (preg_match('#^(en/)?[a-z]+/\d#', $wpPath)) {
     require_once __DIR__ . '/lib/workpage.php';
     if (serveWorkPage($wpPath)) exit;

@@ -291,6 +291,7 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `data/migrations/` | Numbered database changes (`001_baseline.sql` …), applied automatically — see "Database" |
 | `lib/db.php` · `lib/works.php` | Database connection + migration runner · our work ids, source ids, search-friendly titles (included by `proxy.php`, never served) |
 | `lib/workpage.php` · `lib/community.php` · `lib/details.php` · `work.css` | Public work pages (`/anime/1234-…`, see "Work pages") · the community result per category · the work's details from its source · their styles |
+| `lib/library.php` · `library.css` · `js/fit.js` · `js/myfilter.js` | The library (`/library`) and My filter (`/my-filter`), see "Library and My filter" · the frame they share with the work pages (top links, phone tab bar) · marking works against the visitor's filter · the filter page |
 | `lib/guide.php` | `GUIDE_VERSION`, the rating-guide version stored with every rating |
 | `Caddyfile` | Web server config: blocks `.git`, dotfiles, `data/`, `lib/` (PHP includes), `tools/`, `lang/` and config files; redirects `www` to the bare domain; long cache for `?v=` files, revalidation for pages |
 | `railpack.json` | Pins the PHP version for deployment |
@@ -374,6 +375,15 @@ A page also shows the work's **details**, like any catalogue site (`lib/details.
 They're stored in `work_details` and read again after **7 days**; a failed or partial read is tried again after an hour, and an old copy is kept until a new one arrives. Images are **linked** from the source, never copied. On Arabic pages the synopsis is the source's own Arabic (TMDB) when it has one, else a machine translation (Google), marked "ترجمة آلية"; genres use the card's Arabic names.
 
 Each built page is kept in the temp dir for 60 s (and may be kept as long by the CDN). If the database is down, the last built copy is served however old it is (`X-Work-Page: stale`), and the database isn't retried for 30 s; a page never built gets a 503. **While the design is being worked on, `WORK_PAGES_INDEXABLE` is `false`:** the pages answer but send `noindex` and aren't linked or in the sitemap.
+
+### Library and My filter
+
+- **`/library`** (and `/en/library`): every rated work, built on the server like the work pages. Shelves for *most rated*, *all clear* (visitors agree on "not in it" for every category) and *rated recently*; type pages `/library/<type>`, `/library/top`, `/library/clean` (by number of ratings, 48 a page, `?page=N`); and a search in the rated works' titles (`/library?q=…`). Works with fewer than 3 ratings say "needs more ratings".
+- **`/my-filter`**: the visitor picks the categories they avoid, and whether a *passing* appearance counts too. It's kept in their browser only (`localStorage` key `cccc-avoid`); nothing is sent, and there's no account.
+- **The marks** (`js/fit.js`): each card and the work page carry the community result as `data-fit="sex:0 magic:1 gore:0/3"` (`wpFitAttr()`; `a/b` = disputed, its top two levels). Against the filter a work is **suits you** (none of what they avoid at a level that counts), **contains X**, or **unsure** (visitors disagree on X and only one of the top two answers counts). Core and recurring always count, passing only for a strict filter. The work page shows the verdict at the top of its rating; the library has an "only what suits me" switch. Without a filter, or without JavaScript, the pages work as before, without the marks.
+- Covers come from `work_details`. A work shown before its details were ever read gets a coloured title tile, and after the page is sent the server reads the details of up to 3 such works (at most once a minute site-wide; FrankenPHP/FastCGI only), so covers fill in over time.
+- Same caching and fallback as the work pages (60 s, stale copy when the database is down; searches aren't cached on the server). `noindex` while `WORK_PAGES_INDEXABLE` is `false`, and the tool doesn't link to them yet.
+- Phones get a tab bar at the bottom of these pages (Library · Search · Make a card · My filter); on wider screens the same links sit in the top bar.
 
 ### Changing the rating guide (changelog)
 

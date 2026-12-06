@@ -1,14 +1,6 @@
-/* Public work pages (/anime/1234-…), built by lib/workpage.php. Uses style.v3.css's tokens and topbar.
+/* Public work pages (/anime/1234-…), built by lib/workpage.php. Loaded after library.css (the page frame).
    Desktop: hero box, details beside the main column. Phone (≤640px) is its own layout: edge-to-edge
    backdrop, chips for the key facts, the button pinned to the bottom. */
-.wp-body { margin: 0; background: var(--ink-1); color: var(--text-0); font-family: var(--font-ar); }
-.wp-shell { max-width: 1080px; margin: 0 auto; padding: 16px 16px 56px; }
-.wp-logo { display: inline-flex; }
-.wp-logo img { height: 32px; width: auto; object-fit: contain; }
-.wp-nav { display: flex; align-items: center; gap: 18px; }
-.wp-back { color: var(--acc); text-decoration: none; font-size: 17px; font-weight: 600; white-space: nowrap; }
-.wp-lang { color: var(--text-1); text-decoration: none; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
-.wp-back:hover, .wp-lang:hover { color: var(--acc); text-decoration: underline; }
 
 /* ── Hero ── */
 .wp-hero { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 1fr auto auto;
@@ -104,7 +96,7 @@
 .wp-foot p { margin: 0 0 6px; }
 .wp-foot a { color: var(--text-1); }
 
-[dir="ltr"] .wp-body, [dir="ltr"] .wp-back, [dir="ltr"] .wp-cta, [dir="ltr"] .wp-type, [dir="ltr"] .wp-more,
+[dir="ltr"] .wp-body, [dir="ltr"] .wp-cta, [dir="ltr"] .wp-type, [dir="ltr"] .wp-more,
 [dir="ltr"] .wp-chips li, [dir="ltr"] .wp-help, [dir="ltr"] .wp-clear { font-family: var(--font-body); }
 [dir="ltr"] .wp h1, [dir="ltr"] .wp h2, [dir="ltr"] .wp h3, [dir="ltr"] .wp-flag-name,
 [dir="ltr"] .wp-flag-level, [dir="ltr"] .wp-facts dt, [dir="ltr"] .wp-genres li { font-family: var(--font-body); letter-spacing: -0.01em; }
@@ -119,13 +111,7 @@
 
 /* ── Phone: its own layout ── */
 @media (max-width: 640px) {
-    .wp-body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-    .wp-shell { padding: 0 16px 24px; }
-    .wp-body .topbar { position: relative; z-index: 6; flex-direction: row; align-items: center; padding: 10px 0;
-        border: 0; background: none; box-shadow: none; }
-    .wp-body .topbar::before, .topbar .brand-meta { display: none; }
-    .wp-logo img { height: 26px; }
-    .wp-back { font-size: 16px; }
+    .wp-body { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }   /* tab bar + the button above it */
 
     /* backdrop runs edge to edge behind the top bar and fades into the page */
     .wp-hero { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px;
@@ -145,11 +131,9 @@
     .wp-keyline { grid-column: 1 / -1; margin-top: 16px; }
     .wp-keyline li { font-size: 13px; padding: 4px 11px; background: var(--ink-3); border-color: var(--line); }
 
-    /* the button stays at the bottom of the screen */
-    .wp-actions { position: fixed; inset: auto 0 0 0; z-index: 20; margin: 0;
-        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(13, 15, 20, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
-    .wp-cta { display: block; padding: 13px 16px; font-size: 20px; border-radius: 8px; }
+    /* the button floats just above the tab bar */
+    .wp-actions { position: fixed; inset: auto 12px calc(72px + env(safe-area-inset-bottom)) 12px; z-index: 20; margin: 0; }
+    .wp-cta { display: block; padding: 13px 16px; font-size: 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
 
     .wp-cols { margin-top: 26px; }
     .wp-sec { margin-top: 30px; }

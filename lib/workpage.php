@@ -159,7 +159,8 @@ function wpText($en)
         'source' => 'Work details: {src}', 'tmdb' => 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
-        'home' => '/en', 'guide_url' => '/en/guide', 'back' => '← Back to the tool',
+        'home' => '/en', 'guide_url' => '/en/guide',
+        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide'],
         'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating', 'read_more' => 'Read more', 'read_less' => 'Show less',
         'facts' => ['format' => 'Format', 'episodes' => 'Episodes', 'duration' => 'Episode length', 'status' => 'Status',
             'aired' => 'Aired', 'season' => 'Season', 'studios' => 'Studio', 'source' => 'Based on', 'chapters' => 'Chapters',
@@ -202,7 +203,8 @@ function wpText($en)
         'source' => 'بيانات العمل من: {src}', 'tmdb' => 'يستخدم الموقع بيانات TMDB، دون أن يكون معتمدًا منها.',
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
-        'home' => '/', 'guide_url' => '/guide', 'back' => '→ العودة إلى الأداة',
+        'home' => '/', 'guide_url' => '/guide',
+        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل'],
         'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى', 'read_more' => 'اقرأ المزيد', 'read_less' => 'عرض أقل',
         'facts' => ['format' => 'الشكل', 'episodes' => 'الحلقات', 'duration' => 'مدة الحلقة', 'status' => 'الحالة',
             'aired' => 'العرض', 'season' => 'الموسم', 'studios' => 'الاستوديو', 'source' => 'مقتبس من', 'chapters' => 'الفصول',
@@ -441,6 +443,125 @@ function wpKeyline($type, array $f, array $facts, array $t)
     return $out;
 }
 
+/**
+ * The community result in the short form js/fit.js reads (data-fit="…"): "sex:0 magic:1 gore:0/3".
+ * id:level when agreed (0 = not in it), id:a/b for a disputed one (its top two levels). "" = no result yet.
+ */
+function wpFitAttr(array $r)
+{
+    if ($r['version'] === null) return '';
+    $out = [];
+    foreach ($r['flags'] as $f => $res) {
+        $out[] = $f . ':' . ($res['state'] === 'agreed' ? $res['level'] : $res['top'][0]['level'] . '/' . $res['top'][1]['level']);
+    }
+    return implode(' ', $out);
+}
+
+// ── Page frame (work pages, library, my filter) ─────────────────────────────
+
+const WP_TAB_ICONS = [
+    'library' => '<path d="M4 5h4v15H4zM10 5h4v15h-4zM16.5 6l3.5-1 3 14-3.5 1z"/>',
+    'search'  => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    'card'    => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>',
+    'filter'  => '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+];
+
+/**
+ * The page around the content: head, top bar (desktop links), and on phones a tab bar at the bottom.
+ * $o: en, title, desc, ar / enp (the page's Arabic and English paths), og (image), card (twitter card),
+ *     css / js (extra local files), active (library | search | filter | ''), robots (bool: may index).
+ * Returns [top, bottom]; the content goes between them.
+ */
+function wpShell(array $o)
+{
+    $en = $o['en'];
+    $t = wpText($en);
+    $self = $en ? $o['enp'] : $o['ar'];
+    $p = $en ? '/en' : '';
+    $nav = $t['nav'];
+    $active = $o['active'] ?? '';
+    $cur = fn($k) => $k === $active ? ' aria-current="page"' : '';
+    $tabs = ['library' => "$p/library", 'search' => "$p/library?search=1", 'card' => $t['home'], 'filter' => "$p/my-filter"];
+
+    ob_start();
+?>
+<!DOCTYPE html>
+<html lang="<?= $t['lang'] ?>" dir="<?= $t['dir'] ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title><?= h($o['title']) ?></title>
+    <meta name="description" content="<?= h($o['desc']) ?>">
+<?php if (empty($o['robots'])): ?>
+    <meta name="robots" content="noindex">
+<?php endif; ?>
+    <link rel="canonical" href="<?= h(SITE_URL . $self) ?>">
+    <link rel="alternate" hreflang="ar" href="<?= h(SITE_URL . $o['ar']) ?>">
+    <link rel="alternate" hreflang="en" href="<?= h(SITE_URL . $o['enp']) ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= h(SITE_URL . $o['ar']) ?>">
+    <meta name="theme-color" content="#0e1014">
+    <meta property="og:site_name" content="<?= h($t['site']) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?= h($o['title']) ?>">
+    <meta property="og:description" content="<?= h($o['desc']) ?>">
+    <meta property="og:url" content="<?= h(SITE_URL . $self) ?>">
+    <meta property="og:image" content="<?= h($o['og'] ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg') ?>">
+    <meta name="twitter:card" content="<?= h($o['card'] ?? 'summary_large_image') ?>">
+    <link rel="icon" type="image/png" href="<?= wpAsset('/assets/favicon.png') ?>">
+    <link rel="preload" href="/assets/fonts/Handjet-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/assets/fonts/Handjet-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=<?= $en ? 'IBM+Plex+Sans' : 'IBM+Plex+Sans+Arabic' ?>:wght@400;500;600&display=fallback" rel="stylesheet">
+    <link rel="stylesheet" href="<?= wpAsset('/style.v3.css') ?>">
+<?php if ($en): ?>
+    <link rel="stylesheet" href="<?= wpAsset('/ltr.css') ?>">
+<?php endif; ?>
+    <link rel="stylesheet" href="<?= wpAsset('/library.css') ?>">
+<?php foreach ($o['css'] ?? [] as $css): ?>
+    <link rel="stylesheet" href="<?= wpAsset($css) ?>">
+<?php endforeach; ?>
+<?php foreach ($o['js'] ?? [] as $js): ?>
+    <script type="module" src="<?= wpAsset($js) ?>"></script>
+<?php endforeach; ?>
+</head>
+<body class="wp-body">
+    <div class="wp-shell">
+        <header class="topbar">
+            <div class="topbar-brand">
+                <a href="<?= $p ?>/library" class="wp-logo"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
+                <div class="brand-meta">
+<?php if ($en): ?>
+                    <div class="brand-en" lang="ar" dir="rtl">التصنيف المحافظ للمحتوى الإبداعي</div>
+                    <div class="brand-ar">Conservative Classification of Creative Content</div>
+<?php else: ?>
+                    <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
+                    <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
+<?php endif; ?>
+                </div>
+            </div>
+            <nav class="wp-nav" aria-label="<?= h($nav['label']) ?>">
+                <a class="wp-navlink" href="<?= $p ?>/library"<?= $cur('library') ?>><?= h($nav['library']) ?></a>
+                <a class="wp-navlink" href="<?= $p ?>/my-filter"<?= $cur('filter') ?>><?= h($nav['filter']) ?></a>
+                <a class="wp-navlink" href="<?= $t['guide_url'] ?>"><?= h($nav['guide']) ?></a>
+                <a class="wp-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a>
+                <a class="wp-navcta" href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
+            </nav>
+        </header>
+<?php
+    $top = ob_get_clean();
+    ob_start();
+?>
+    </div>
+    <nav class="tabbar" aria-label="<?= h($nav['label']) ?>">
+<?php foreach ($tabs as $k => $href): ?>
+        <a href="<?= h($href) ?>"<?= $cur($k) ?>><svg aria-hidden="true" viewBox="0 0 24 24"><?= WP_TAB_ICONS[$k] ?></svg><?= h($nav[$k]) ?></a>
+<?php endforeach; ?>
+    </nav>
+</body>
+</html>
+<?php
+    return [$top, ob_get_clean()];
+}
+
 // ── The page ─────────────────────────────────────────────────────────────────
 
 function renderWorkPage(array $w, array $r, $d, $en)
@@ -474,61 +595,14 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
 
+    [$top, $bottom] = wpShell([
+        'en' => $en, 'title' => $pageTitle, 'desc' => $desc, 'ar' => $arPath, 'enp' => $enPath,
+        'og' => $cover ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg', 'card' => $cover ? 'summary' : 'summary_large_image',
+        'css' => ['/work.css'], 'js' => ['/js/fit.js'], 'active' => 'library', 'robots' => WORK_PAGES_INDEXABLE,
+    ]);
     ob_start();
+    echo $top;
 ?>
-<!DOCTYPE html>
-<html lang="<?= $t['lang'] ?>" dir="<?= $t['dir'] ?>">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title><?= h($pageTitle) ?></title>
-    <meta name="description" content="<?= h($desc) ?>">
-<?php if (!WORK_PAGES_INDEXABLE): ?>
-    <meta name="robots" content="noindex">
-<?php endif; ?>
-    <link rel="canonical" href="<?= h(SITE_URL . $self) ?>">
-    <link rel="alternate" hreflang="ar" href="<?= h(SITE_URL . $arPath) ?>">
-    <link rel="alternate" hreflang="en" href="<?= h(SITE_URL . $enPath) ?>">
-    <link rel="alternate" hreflang="x-default" href="<?= h(SITE_URL . $arPath) ?>">
-    <meta name="theme-color" content="#0e1014">
-    <meta property="og:site_name" content="<?= h($t['site']) ?>">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="<?= h($pageTitle) ?>">
-    <meta property="og:description" content="<?= h($desc) ?>">
-    <meta property="og:url" content="<?= h(SITE_URL . $self) ?>">
-    <meta property="og:image" content="<?= h($cover ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg') ?>">
-    <meta name="twitter:card" content="<?= $cover ? 'summary' : 'summary_large_image' ?>">
-    <link rel="icon" type="image/png" href="<?= wpAsset('/assets/favicon.png') ?>">
-    <link rel="preload" href="/assets/fonts/Handjet-Bold.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="/assets/fonts/Handjet-Regular.ttf" as="font" type="font/ttf" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=<?= $en ? 'IBM+Plex+Sans' : 'IBM+Plex+Sans+Arabic' ?>:wght@400;500;600&display=fallback" rel="stylesheet">
-    <link rel="stylesheet" href="<?= wpAsset('/style.v3.css') ?>">
-<?php if ($en): ?>
-    <link rel="stylesheet" href="<?= wpAsset('/ltr.css') ?>">
-<?php endif; ?>
-    <link rel="stylesheet" href="<?= wpAsset('/work.css') ?>">
-</head>
-<body class="wp-body">
-    <div class="wp-shell">
-        <header class="topbar">
-            <div class="topbar-brand">
-                <a href="<?= $t['home'] ?>" class="wp-logo"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
-                <div class="brand-meta">
-<?php if ($en): ?>
-                    <div class="brand-en" lang="ar" dir="rtl">التصنيف المحافظ للمحتوى الإبداعي</div>
-                    <div class="brand-ar">Conservative Classification of Creative Content</div>
-<?php else: ?>
-                    <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
-                    <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
-<?php endif; ?>
-                </div>
-            </div>
-            <nav class="wp-nav">
-                <a class="wp-lang" href="<?= h($en ? $arPath : $enPath) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a>
-                <a class="wp-back" href="<?= $t['home'] ?>"><?= $t['back'] ?></a>
-            </nav>
-        </header>
-
         <main class="wp">
             <section class="wp-hero<?= $backdrop ? ' wp-has-banner' : '' ?><?= $banner ? '' : ' wp-blur' ?><?= $cover ? '' : ' wp-nocover' ?>"<?= $backdrop ? ' style="--wp-banner: url(\'' . h($backdrop) . '\')"' : '' ?>>
 <?php if ($cover): ?>
@@ -559,6 +633,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php if ($r['version'] === null): ?>
                         <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['total'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php else: ?>
+                        <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
 <?php   if (!$r['current']): ?>
                         <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
 <?php   endif; ?>
@@ -663,9 +738,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
             <p><?= h($t['tmdb']) ?></p>
 <?php endif; ?>
         </footer>
-    </div>
-</body>
-</html>
 <?php
+    echo $bottom;
     return ob_get_clean();
 }

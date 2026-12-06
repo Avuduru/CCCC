@@ -56,7 +56,7 @@ SIGNALS = [('save-failed', 'Saving ratings', 2), ('export-failed', 'Card export'
 # only our own script names (js-error-<file>-<line>) and 3-digit HTTP codes are shown, the rest is "other".
 # Adding a file under js/? Add its name here too, or its errors show as "other" (still counted).
 OWN_SCRIPTS = {'page', 'analytics', 'api', 'app', 'card', 'config', 'constants', 'export', 'i18n', 'interact',
-               'phone', 'state', 'translations', 'ui', 'utils', 'encode', 'meta', 'mozjpeg_enc', 'count.v5'}
+               'phone', 'state', 'translations', 'ui', 'utils', 'encode', 'meta', 'mozjpeg_enc', 'count.v5', 'fit', 'myfilter'}
 
 
 def error_spot(tag):

@@ -3,7 +3,7 @@
 // and kept in work_details for a week (data/migrations/005). Images are never stored: the page links
 // to the source's image server. Included by lib/workpage.php; never served (Caddyfile blocks /lib).
 //
-// Stored shape (DETAILS_VERSION 1), all optional except the keys listed in emptyDetails():
+// Stored shape (DETAILS_VERSION 2), all optional except the keys listed in emptyDetails():
 //   cover, banner      image URLs at the source
 //   alt                other titles (native, romaji, original)
 //   year               first year (int)
@@ -15,7 +15,7 @@
 //   url                the work's page at the source
 //   partial            true when part of it couldn't be fetched (retried within the hour)
 
-const DETAILS_VERSION = 1;
+const DETAILS_VERSION = 2;   // 2: source notes cut from synopses
 const DETAILS_TTL = 7 * 86400;        // refetch after a week
 const DETAILS_RETRY = 3600;           // a failed first fetch is retried after an hour
 
@@ -129,7 +129,9 @@ function detCleanText($s)
     $s = preg_replace('/\[([^\]]+)\]\((?:[^)]+)\)/', '$1', $s);
     $s = preg_replace('/\[([^\]]+)\]\[\d+\]/', '$1', $s);
     $s = preg_replace('/^\s*\[\d+\]:.*$/m', '', $s);
-    $s = preg_replace('/\n?\s*\((?:Source|Written by)[^)]*\)\s*$/i', '', trim($s));
+    // Cut the credit line and anything after it (AniList/MAL put "(Source: …)" then "Notes: …"), and note blocks
+    $s = preg_split('/\n?[ \t]*\((?:Source|Written by)\b[^)]*\)/i', trim($s))[0];
+    $s = preg_split('/\n[ \t]*(?:Notes?|Note\s*\d*)\s*:/i', $s)[0];
     $s = preg_replace("/[ \t]+\n/", "\n", $s);
     return trim(preg_replace("/\n{3,}/", "\n\n", $s));
 }
@@ -281,17 +283,20 @@ function detOpenLibrary($key)
 {
     // Open Library is often slow to accept a connection (same 6 s / 10 s as the site's book search)
     $w = detHttp("https://openlibrary.org$key.json", [], null, 10, 6);
-    if (!$w || empty($w['title'])) return null;
+    if (!$w || empty($w['title'])) $w = null;
     // Authors' names, first year and page count come from the search index in one call
     // (the work record only has author keys, and often no date)
     $q = detHttp('https://openlibrary.org/search.json?q=' . rawurlencode("key:$key")
-        . '&fields=key,first_publish_year,author_name,number_of_pages_median&limit=1', [], null, 10, 6);
+        . '&fields=key,first_publish_year,author_name,number_of_pages_median,cover_i&limit=1', [], null, 10, 6);
     $doc = $q['docs'][0] ?? [];
-    $partial = $q === null;   // search index didn't answer: no authors/year this time
+    // Either half may be slow; keep what came and try the rest again within the hour
+    if ($w === null && !$doc) return null;
+    $partial = $q === null || $w === null;
+    $w = $w ?? [];
     $desc = $w['description'] ?? '';
     if (is_array($desc)) $desc = $desc['value'] ?? '';
     $cover = null;
-    foreach ($w['covers'] ?? [] as $c) if ((int)$c > 0) { $cover = 'https://covers.openlibrary.org/b/id/' . (int)$c . '-L.jpg'; break; }
+    foreach (array_merge($w['covers'] ?? [], [$doc['cover_i'] ?? 0]) as $c) if ((int)$c > 0) { $cover = 'https://covers.openlibrary.org/b/id/' . (int)$c . '-L.jpg'; break; }
     $year = !empty($doc['first_publish_year']) ? (int)$doc['first_publish_year']
           : (preg_match('/\b(\d{4})\b/', (string)($w['first_publish_date'] ?? ''), $m) ? (int)$m[1] : null);
     return [

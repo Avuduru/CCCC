@@ -157,7 +157,7 @@ function wpText($en)
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide', 'back' => '← Back to the tool',
-        'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating',
+        'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating', 'read_more' => 'Read more', 'read_less' => 'Show less',
         'facts' => ['format' => 'Format', 'episodes' => 'Episodes', 'duration' => 'Episode length', 'status' => 'Status',
             'aired' => 'Aired', 'season' => 'Season', 'studios' => 'Studio', 'source' => 'Based on', 'chapters' => 'Chapters',
             'volumes' => 'Volumes', 'published' => 'Published', 'authors' => 'Author', 'released' => 'Released', 'runtime' => 'Runtime',
@@ -196,7 +196,7 @@ function wpText($en)
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide', 'back' => '→ العودة إلى الأداة',
-        'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى',
+        'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى', 'read_more' => 'اقرأ المزيد', 'read_less' => 'عرض أقل',
         'facts' => ['format' => 'الشكل', 'episodes' => 'الحلقات', 'duration' => 'مدة الحلقة', 'status' => 'الحالة',
             'aired' => 'العرض', 'season' => 'الموسم', 'studios' => 'الاستوديو', 'source' => 'مقتبس من', 'chapters' => 'الفصول',
             'volumes' => 'المجلدات', 'published' => 'النشر', 'authors' => 'المؤلف', 'released' => 'تاريخ الصدور', 'runtime' => 'المدة',
@@ -293,7 +293,7 @@ function wpFacts($type, array $f, array $t)
     };
     $rows = [];
     $add = function ($key, $value) use (&$rows, $t) {
-        if ($value !== null && $value !== '' && $value !== []) $rows[] = [$t['facts'][$key], (string)$value];
+        if ($value !== null && $value !== '' && $value !== []) $rows[] = [$t['facts'][$key], (string)$value, $key];
     };
     $min = fn($n) => $n ? wpFill($t['min'], ['n' => (int)$n]) : null;
     switch ($type) {
@@ -378,6 +378,19 @@ function wpParagraphs($text)
     return $out;
 }
 
+/** Up to 3 short facts for the hero line under the title (values that read fine without a label). */
+function wpKeyline($type, array $facts)
+{
+    $want = ['anime' => ['format', 'season', 'studios'], 'manga' => ['format', 'status', 'authors'],
+             'movie' => ['runtime', 'directors'], 'tv' => ['status', 'networks'],
+             'game' => ['developers', 'playtime'], 'book' => ['authors']][$type] ?? [];
+    $by = [];
+    foreach ($facts as $row) $by[$row[2]] = $row[1];
+    $out = [];
+    foreach ($want as $k) if (isset($by[$k]) && mb_strlen($by[$k]) <= 48) $out[] = $by[$k];
+    return $out;
+}
+
 // ── The page ─────────────────────────────────────────────────────────────────
 
 function renderWorkPage(array $w, array $r, $d, $en)
@@ -407,6 +420,8 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $desc = $synText !== '' ? mb_substr(preg_replace('/\s+/u', ' ', $synText), 0, 155) . (mb_strlen($synText) > 155 ? '…' : '')
                             : wpFill($t['desc'], ['title' => $title]);
     $year = !empty($d['year']) ? (int)$d['year'] : null;
+    $keyline = wpKeyline($type, $facts);
+    $synLong = mb_strlen($synText) > 420;
 
     ob_start();
 ?>
@@ -464,7 +479,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
         </header>
 
         <main class="wp">
-            <section class="wp-hero<?= $banner ? ' wp-has-banner' : '' ?>"<?= $banner ? ' style="--wp-banner: url(\'' . h($banner) . '\')"' : '' ?>>
+            <section class="wp-hero<?= $banner ? ' wp-has-banner' : '' ?><?= $cover ? '' : ' wp-nocover' ?>"<?= $banner ? ' style="--wp-banner: url(\'' . h($banner) . '\')"' : '' ?>>
 <?php if ($cover): ?>
                 <img class="wp-cover" src="<?= h($cover) ?>" alt="<?= h($title) ?>" width="230" height="345">
 <?php endif; ?>
@@ -474,12 +489,15 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php if (!empty($d['alt'])): ?>
                     <p class="wp-alt" dir="auto"><?= h(implode(' · ', array_slice($d['alt'], 0, 2))) ?></p>
 <?php endif; ?>
+<?php if ($keyline): ?>
+                    <p class="wp-keyline"><?php foreach ($keyline as $k): ?><span><bdi><?= h($k) ?></bdi></span><?php endforeach; ?></p>
+<?php endif; ?>
                     <p class="wp-count"><span class="wp-who"><?= h($t['visitors']) ?></span> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></p>
-                    <p class="wp-actions">
-                        <a class="wp-cta" href="<?= $t['home'] ?>"><?= h($t['cta']) ?></a>
-                        <a class="wp-guide" href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a>
-                    </p>
                 </div>
+                <p class="wp-actions">
+                    <a class="wp-cta" href="<?= $t['home'] ?>"><?= h($t['cta']) ?></a>
+                    <a class="wp-guide" href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a>
+                </p>
             </section>
 
             <div class="wp-cols">
@@ -489,7 +507,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                     <h2><?= h($t['details']) ?></h2>
                     <dl class="wp-facts">
 <?php     foreach ($facts as [$label, $value]): ?>
-                        <div><dt><?= h($label) ?></dt><dd dir="auto"><?= h($value) ?></dd></div>
+                        <div><dt><?= h($label) ?></dt><dd><bdi><?= h($value) ?></bdi></dd></div>
 <?php     endforeach; ?>
                     </dl>
 <?php   endif; ?>
@@ -505,12 +523,6 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php endif; ?>
 
                 <div class="wp-main">
-<?php if ($synText !== ''): ?>
-                    <section class="wp-sec wp-synopsis">
-                        <h2><?= h($t['synopsis']) ?><?php if ($synMachine): ?> <small class="wp-machine"><?= h($t['machine']) ?></small><?php endif; ?></h2>
-                        <div lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
-                    </section>
-<?php endif; ?>
 
                     <section class="wp-sec">
                         <h2><?= h($t['rating_head']) ?> <small class="wp-machine"><?= h($t['visitors']) ?></small></h2>
@@ -550,6 +562,19 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php   endif; ?>
 <?php endif; ?>
                     </section>
+
+<?php if ($synText !== ''): ?>
+                    <section class="wp-sec wp-synopsis">
+                        <h2><?= h($t['synopsis']) ?><?php if ($synMachine): ?> <small class="wp-machine"><?= h($t['machine']) ?></small><?php endif; ?></h2>
+<?php   if ($synLong): ?>
+                        <input type="checkbox" id="wp-more" class="wp-more-box">
+<?php   endif; ?>
+                        <div class="wp-syn<?= $synLong ? ' wp-clamp' : '' ?>" lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
+<?php   if ($synLong): ?>
+                        <label for="wp-more" class="wp-more"><span class="wp-more-open"><?= h($t['read_more']) ?></span><span class="wp-more-close"><?= h($t['read_less']) ?></span></label>
+<?php   endif; ?>
+                    </section>
+<?php endif; ?>
                 </div>
             </div>
         </main>

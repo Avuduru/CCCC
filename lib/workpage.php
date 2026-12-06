@@ -187,7 +187,7 @@ function wpText($en)
         'visitors' => "Visitors' rating", 'ratings' => 'Ratings: {n}',
         'content' => 'Content', 'exceptions' => 'Free of',
         'agree' => '{pct}% agree', 'disputed' => 'Disputed', 'or' => 'or',
-        'more' => 'Needs more ratings: {n} of {min} so far.',
+        'more' => 'Needs more ratings: {n} of {min} so far under the current guide.',
         'empty_note' => 'Not counted: {e} that left every category empty (most are cards made without rating).',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
@@ -241,7 +241,7 @@ function wpText($en)
         'visitors' => 'تقييم الزوار', 'ratings' => 'عدد التقييمات: {n}',
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
         'agree' => 'اتفق {pct}%', 'disputed' => 'مختلف عليه', 'or' => 'أو',
-        'more' => 'يحتاج إلى تقييمات أكثر: {n} من {min} حتى الآن.',
+        'more' => 'يحتاج إلى تقييمات أكثر: {n} من {min} حتى الآن وفق الدليل الحالي.',
         'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة (أغلبها بطاقات صُنعت دون تقييم).',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
@@ -763,7 +763,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <p class="wp-note wp-note-empty"><?= h(wpFill($t['empty_note'], ['e' => $r['empty']])) ?></p>
 <?php endif; ?>
 <?php if ($r['version'] === null): ?>
-                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['counted'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
+                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['current_n'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php else: ?>
                         <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
 <?php   if (!$r['current']): ?>

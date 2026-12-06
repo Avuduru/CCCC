@@ -34,6 +34,7 @@ function communityResult(PDO $pdo, $workId, $isGame, $currentVersion)
  *   total     all ratings of the work
  *   empty     of those, how many left every category at none (not counted)
  *   counted   total - empty
+ *   current_n counted ratings made under the current guide (the "needs more ratings: n of 3" line)
  *   version   the guide version counted (null: none has enough ratings yet)
  *   votes     ratings counted (of that version)
  *   current   true when that version is the current guide
@@ -64,7 +65,8 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
             if ($v < $currentVersion && count($vr) >= COMMUNITY_MIN_VOTES) { $version = $v; break; }
         }
     }
-    $out = ['total' => count($rows), 'empty' => $empty, 'counted' => count($rows) - $empty, 'version' => $version, 'votes' => 0,
+    $out = ['total' => count($rows), 'empty' => $empty, 'counted' => count($rows) - $empty,
+            'current_n' => count($byVersion[$currentVersion] ?? []), 'version' => $version, 'votes' => 0,
             'current' => $version === $currentVersion, 'flags' => [], 'badges' => []];
     if ($version === null) return $out;
 

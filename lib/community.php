@@ -20,9 +20,10 @@
 //  - only ratings made under one guide version are counted together: the current one once it has a
 //    full result, else the newest older version that has one, else the current one's preliminary
 //    result (the page says which).
-//  - not yet (the "new-season rule"): a rating made before a new season came out still counts as
-//    finished for the whole work. Planned: it keeps its marks, but its "not in it" and badges stop
-//    counting (needs each season's start date from the source).
+//  - a rating made before a new season came out still counts in full. Instead the page says so when
+//    most ratings predate new content (lib/workpage.php wpSince), and the tool offers «أكملته» only for
+//    works that aren't still coming out (owner, 12-08). A stricter rule (those ratings' "not in it" and
+//    badges stop counting) was designed and tested but not built: handoff.md "NEW-SEASON RULE".
 // The raw answers are stored, so these rules can change without losing anything.
 // Counts only: no names, no single ratings leave this file.
 

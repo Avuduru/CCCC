@@ -14,6 +14,9 @@
 //   synopsis           ['en' => …, 'ar' => …] plain text; 'ar_machine' => true when we translated it
 //   url                the work's page at the source
 //   partial            true when part of it couldn't be fetched (retried within the hour)
+//   seasons_aired      TMDB tv only: [[season number, 'Y-m-d' start], …] of the seasons that started airing
+//                      (TMDB also lists planned seasons with planned dates); read by lib/workpage.php
+//                      (wpNewContent). Missing in copies stored before it: no note until the weekly refresh.
 
 const DETAILS_VERSION = 2;   // 2: source notes cut from synopses
 const DETAILS_TTL = 7 * 86400;        // refetch after a week
@@ -241,7 +244,20 @@ function detTmdb($type, $id)
         'genres' => $names($m['genres'] ?? []),
         'synopsis' => array_filter(['en' => trim($m['overview'] ?? ''), 'ar' => trim($ar)]),
         'url' => "https://www.themoviedb.org/$type/$id",
-    ];
+    ] + ($type === 'tv' ? ['seasons_aired' => detSeasonsAired($m)] : []);
+}
+
+/** TMDB tv: the seasons (not "Specials") that started airing: a start date on or before the latest aired episode. */
+function detSeasonsAired(array $m)
+{
+    $last = $m['last_air_date'] ?? '';
+    $out = [];
+    foreach ($m['seasons'] ?? [] as $s) {
+        $n = (int)($s['season_number'] ?? 0);
+        $d = (string)($s['air_date'] ?? '');
+        if ($n >= 1 && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && $last !== '' && $d <= $last) $out[] = [$n, $d];
+    }
+    return $out;
 }
 
 function detRawg($slug, $title)

@@ -161,6 +161,7 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
     if ($result['total'] < 1) return false;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
+    $result['since'] = wpSince($pdo, $id, $w['content_type'], $details, $result);
     // The tool's search (anime/manga) returns AniList ids: link with one when the work has it, so the
     // tool can pick the work (older ratings are under mal:/kitsu: ids, which it can't match)
     $w['link_id'] = $w['content_id'];
@@ -174,6 +175,48 @@ function buildWorkPage(PDO $pdo, $id, $en)
         'html'  => renderWorkPage($w, $result, $details, $en),
         'built' => time(),
     ];
+}
+
+/**
+ * The latest time new content of a work came out, from its stored details: a new season of a series
+ * (TMDB; season 2 on), or the end of a series/anime/manga that was still coming out. ['date' => 'Y-m-d',
+ * 'season' => N] | ['date' => 'Y-m-d', 'end' => true] | null (none known; movies, books, games).
+ */
+function wpNewContent($type, $details)
+{
+    $f = $details['facts'] ?? [];
+    $ev = [];
+    if ($type === 'tv') {
+        foreach ($details['seasons_aired'] ?? [] as [$n, $d]) if ($n >= 2) $ev[] = ['date' => $d, 'season' => $n];
+        if (in_array($f['tmdb_status'] ?? '', ['Ended', 'Canceled'], true) && !empty($f['last_air'])) $ev[] = ['date' => $f['last_air'], 'end' => true];
+    } elseif ($type === 'anime' || $type === 'manga') {
+        $end = (string)($f['end'] ?? '');   // 'Y-m-d', 'Y-m' or 'Y': the period's last day
+        if (in_array($f['status'] ?? '', ['FINISHED', 'CANCELLED'], true) && preg_match('/^\d{4}(-\d{2})?(-\d{2})?$/', $end)) {
+            $ev[] = ['date' => strlen($end) === 10 ? $end : (strlen($end) === 7 ? date('Y-m-t', strtotime("$end-01")) : "$end-12-31"), 'end' => true];
+        }
+    }
+    if (!$ev) return null;
+    usort($ev, fn($a, $b) => strcmp($b['date'], $a['date']));
+    return $ev[0];
+}
+
+/**
+ * The note next to «لا يحتوي» when most of the counted ratings were made on or before the day new content
+ * came out (they couldn't see it): wpNewContent's answer, or null. Nothing is recounted; the reader is told.
+ */
+function wpSince(PDO $pdo, $workId, $type, $details, array $r)
+{
+    if ($r['version'] === null || !($ev = wpNewContent($type, $details))) return null;
+    try {
+        $s = $pdo->prepare("SELECT COUNT(*) AS n, COALESCE(SUM(updated_at < ? + INTERVAL 1 DAY), 0) AS b
+                            FROM classifications WHERE work_id = ? AND COALESCE(guide_version, 1) = ?");
+        $s->execute([$ev['date'], $workId, $r['version']]);
+        $c = $s->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log('CCCC since note: ' . $e->getMessage());
+        return null;
+    }
+    return (int)$c['b'] * 2 > (int)$c['n'] ? $ev : null;
 }
 
 // ── Page text ────────────────────────────────────────────────────────────────
@@ -191,6 +234,7 @@ function wpText($en)
         'empty_note' => 'Not counted: {e} that left every category empty.',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
+        'since_season' => 'from ratings up to season {n}', 'since_end' => 'from ratings made before it was complete',
         'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
         'count' => ['episodes' => ['episode', 'episodes'], 'chapters' => ['chapter', 'chapters'], 'volumes' => ['volume', 'volumes'],
                     'seasons' => ['season', 'seasons'], 'pages' => ['page', 'pages']],
@@ -246,6 +290,7 @@ function wpText($en)
         'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة.',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
+        'since_season' => 'حسب تقييمات حتى الموسم {n}', 'since_end' => 'حسب تقييمات قبل اكتماله',
         'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
         'count' => ['episodes' => ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة'], 'chapters' => ['فصل واحد', 'فصلان', 'فصول', 'فصلًا'],
                     'volumes' => ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا'], 'seasons' => ['موسم واحد', 'موسمان', 'مواسم', 'موسمًا'],
@@ -786,6 +831,9 @@ function renderWorkPage(array $w, array $r, $d, $en)
         $rank = fn($res) => $res['state'] === 'agreed' ? $res['level'] : 9;
         uasort($present, fn($a, $b) => $rank($a) <=> $rank($b));
         $given = array_filter($r['badges'], fn($b) => $b['given']);
+        // Most ratings predate new content: said once, next to the first "isn't in it" part shown
+        $since = empty($r['since']) ? '' : ' <span class="wp-since">· ' . h(isset($r['since']['season'])
+            ? wpFill($t['since_season'], ['n' => $r['since']['season'] - 1]) : $t['since_end']) . '</span>';
 ?>
 <?php   if ($present): ?>
                         <ul class="wp-flags">
@@ -806,10 +854,10 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php     endforeach; ?>
                         </ul>
 <?php   elseif (!$r['prelim']): ?>
-                        <p class="wp-clear"><?= h($t['all_clear']) ?></p>
+                        <p class="wp-clear"><?= h($t['all_clear']) ?><?= $since ?></p><?php $since = ''; ?>
 <?php   endif; ?>
 <?php   if ($absent && $present): ?>
-                        <h3><?= h($t['absent']) ?></h3>
+                        <h3><?= h($t['absent']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-absent">
 <?php     foreach ($absent as $f => $res): ?>
                             <li title="<?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
@@ -817,7 +865,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         </ul>
 <?php   endif; ?>
 <?php   if ($given): ?>
-                        <h3><?= h($t['exceptions']) ?></h3>
+                        <h3><?= h($t['exceptions']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-badges">
 <?php     foreach ($given as $b => $res): ?>
                             <li title="<?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?>"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="28" height="28" loading="lazy"><?= h($t['badge_names'][$b]) ?></li>

@@ -145,15 +145,22 @@ export function renderControls() {
     const finishRow = extraRow('finish-row', toggles, 'before');
     if (finishRow) {
         if (state.finished !== null) finishRow.classList.remove('needs-answer');
-        // "Ongoing" only where a work keeps coming out: series, anime, manga (and manual, which can be any of them)
-        const canOngoing = ['tv', 'anime', 'manga', 'manual'].includes(state.type);
+        // "Ongoing" only where a work keeps coming out: series, anime, manga (and manual, which can be any of them).
+        // When the source says the work still comes out, there's nothing to finish yet (no «أكملته»); when it
+        // says it ended, it isn't ongoing (no «العمل مستمر»). Unknown: all three.
+        const canOngoing = ['tv', 'anime', 'manga', 'manual'].includes(state.type) && state.airing !== false;
+        const canYes = !(canOngoing && state.airing === true);
         if (!canOngoing && state.finished === 'ongoing') state.finished = null;
+        if (!canYes && state.finished === true) state.finished = null;
         const f = state.finished;
+        // Still coming out: the question becomes "are you caught up?" (yes = ongoing, saved and shown as such)
+        const airing = !canYes;
+        const q = t(airing ? 'finish.q.airing' : 'finish.q');
         const btn = (v, val, label, cls) => `<button type="button" data-finished="${v}" class="${f === val ? 'active ' + cls : ''}" aria-pressed="${f === val}">${label}</button>`;
-        finishRow.innerHTML = `<div class="finish-line"><span class="finish-q">${t('finish.q')}</span>
-            <div class="finish-seg" role="group" aria-label="${t('finish.q')}">
-              ${btn('yes', true, t('finish.yes'), '')}${canOngoing ? btn('ongoing', 'ongoing', t('finish.ongoing'), 'ongoing') : ''}${btn('no', false, t('finish.no'), 'no')}
-            </div></div>` + (canOngoing ? `<p class="finish-hint">${t('finish.hint')}</p>` : '')
+        finishRow.innerHTML = `<div class="finish-line"><span class="finish-q">${q}</span>
+            <div class="finish-seg" role="group" aria-label="${q}">
+              ${canYes ? btn('yes', true, t('finish.yes'), '') : ''}${canOngoing ? btn('ongoing', 'ongoing', t(airing ? 'finish.yes' : 'finish.ongoing'), 'ongoing') : ''}${btn('no', false, t('finish.no'), 'no')}
+            </div></div>` + (canOngoing && !airing ? `<p class="finish-hint">${t('finish.hint')}</p>` : '')
             + (f === false ? `<p class="finish-note">${t('finish.note.no')}</p>` : f === 'ongoing' ? `<p class="finish-note ongoing">${t('finish.note.ongoing')}</p>` : '')
             + `<p class="finish-required">${t('finish.required')}</p>`;
     }
@@ -525,6 +532,22 @@ export function showSearchResults(data, type) {
     container.classList.remove('hidden');
 }
 
+// TMDB tv status -> still comes out (true) / ended (false) / unknown (null); see workAiring in proxy.php
+function tmdbAiring(status) {
+    if (['Returning Series', 'In Production', 'Planned', 'Pilot'].includes(status)) return true;
+    if (['Ended', 'Canceled'].includes(status)) return false;
+    return null;
+}
+
+// The picked work's airing state (state.airing); redraws the finish row when it changes
+function setAiring(v) {
+    v = v === true || v === false ? v : null;
+    if (state.airing === v) return;
+    state.airing = v;
+    renderControls();
+    updatePreview();
+}
+
 // The id a search result is saved under (the same one work pages link back with)
 export function resultId(item, type) {
     if (type === 'anime' || type === 'manga') {
@@ -543,6 +566,7 @@ function selectItem(item, type) {
     state.meta.stats = '';
     state.meta.wide = '';
     state.meta.synopsisEdited = false;   // a freshly picked work starts with the auto-fetched synopsis
+    setAiring(type === 'anime' || type === 'manga' ? item.airing : null);   // tv: once its details arrive
     const proxied = (u) => u ? `proxy.php?query=${encodeURIComponent(u)}&type=image_proxy` : '';
 
 
@@ -570,6 +594,7 @@ function selectItem(item, type) {
                 } else if (type === 'tv' && data.number_of_episodes) {
                     state.meta.stats = formatArabicPlural(data.number_of_episodes, 'episode');
                 }
+                if (type === 'tv' && state.meta.id === String(item.id)) setAiring(tmdbAiring(data.status));
                 updateDisplayedInfo();
             }).catch(e => console.error(e));
 

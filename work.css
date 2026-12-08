@@ -130,6 +130,8 @@ html.sheet-open { overflow: hidden; }
     border-radius: 999px; background: var(--ink-2); font-size: 16px; color: var(--text-1); }
 [dir="rtl"] .wp-chips li { padding: 4px 6px 4px 12px; }
 .wp-absent img { width: 24px; height: 24px; object-fit: contain; opacity: .45; }
+/* «حسب تقييمات حتى الموسم 4»: most ratings predate new content (lib/workpage.php wpSince) */
+.wp-since { color: #6fb4ff; font-weight: 400; font-size: .85em; }
 .wp-badges li { color: var(--text-0); border-color: color-mix(in srgb, #3fbf5a 35%, var(--line)); background: color-mix(in srgb, #3fbf5a 8%, var(--ink-2)); }
 .wp-badges img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
 

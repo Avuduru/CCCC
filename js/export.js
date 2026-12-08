@@ -93,7 +93,10 @@ function logClassification(action) {
                 custom_synopsis: customSyn,
                 synopsis: synopsis,                       // only when the classifier wrote it
                 orientation: state.orientation,
-                action: action
+                action: action,
+                // "Did you finish it?" and "the work is free of every category" (lib/community.php)
+                finished: state.finished === 'ongoing' ? 'ongoing' : state.finished === true ? 'yes' : state.finished === false ? 'no' : null,
+                clean_confirmed: !!state.checkedClean
             })
         }).then(r => {
             // Health signal (anonymous count, see analytics.js): a server error means saving is broken;

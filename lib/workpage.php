@@ -121,7 +121,7 @@ function serveWorkPage($path)
 /**
  * After a rating is saved (proxy.php ?type=log): the work's page and how the rating compares with
  * the visitors' result. ['page' => path, 'match' => ['agree' => k, 'of' => n, 'votes' => v] | null].
- * match is null until the current guide has COMMUNITY_MIN_VOTES ratings of the work. Also drops the
+ * match is null until the current guide has a full result for the work. Also drops the
  * work's cached pages, so the link shows the new rating at once (the CDN may keep its copy ≤ 60 s).
  */
 function workSavedNote(PDO $pdo, $workId, $type, callable $mine, $en)
@@ -138,7 +138,7 @@ function workSavedNote(PDO $pdo, $workId, $type, callable $mine, $en)
 
     $match = null;
     $r = communityResult($pdo, $workId, $type === 'game', GUIDE_VERSION);
-    if ($r['version'] === GUIDE_VERSION) {
+    if ($r['version'] === GUIDE_VERSION && !$r['prelim']) {
         $agree = 0;
         foreach ($r['flags'] as $f => $res) {
             if ($res['state'] === 'agreed' && $res['level'] === $mine($f)) $agree++;
@@ -187,8 +187,8 @@ function wpText($en)
         'visitors' => "Visitors' rating", 'ratings' => 'Ratings: {n}',
         'content' => 'Content', 'exceptions' => 'Free of',
         'agree' => '{pct}% agree', 'disputed' => 'Disputed', 'or' => 'or',
-        'more' => 'Needs more ratings: {n} of {min} so far under the current guide.',
-        'empty_note' => 'Not counted: {e} that left every category empty (most are cards made without rating).',
+        'more' => 'Needs more ratings from people who finished it: {n} of {min} so far under the current guide.',
+        'empty_note' => 'Not counted: {e} that left every category empty.',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
         'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
@@ -203,7 +203,8 @@ function wpText($en)
         'tabs' => ['rating' => 'Content', 'story' => 'Story', 'details' => 'Details'],
         'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
         'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
-        'close' => 'Close', 'disputed_help' => 'No level got half of the ratings, so it stays disputed until more visitors rate it.',
+        'close' => 'Close', 'disputed_help' => 'The ratings don\'t agree on it, so it stays disputed until more visitors rate it.',
+        'partial' => 'This level comes only from people who didn\'t finish it.',
         'level_help' => [
             1 => ['The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.', 'You cannot finish the game without encountering this content.'],
             2 => ['You can skip the content and still follow the story, but frequent skipping disrupts the experience.', 'You can finish the game while avoiding this content, but doing so makes it harder and changes the experience.'],
@@ -233,7 +234,7 @@ function wpText($en)
         'badge_names' => ['nomusic' => 'No music', 'noprofanity' => 'No profanity', 'noaffairs' => 'No dating/affairs'],
         'flag_names' => ['kufr' => 'Blasphemy', 'sex' => 'Sexual content', 'nudity' => 'Nudity', 'vices' => 'Vices',
             'magic' => 'Magic', 'lgbt' => 'LGBTQ+ themes', 'gore' => 'Disturbing', 'addiction' => 'Addictive design',
-            'lootbox' => 'Gambling', 'p2w' => 'Pay-to-win'],
+            'lootbox' => 'Gambling', 'p2w' => 'Squandering'],
     ] : [
         'lang' => 'ar', 'dir' => 'rtl', 'site' => 'محافظ', 'other' => 'English',
         'types' => ['anime' => 'أنمي', 'manga' => 'مانجا', 'movie' => 'فيلم', 'tv' => 'مسلسل', 'game' => 'لعبة', 'book' => 'كتاب'],
@@ -241,8 +242,8 @@ function wpText($en)
         'visitors' => 'تقييم الزوار', 'ratings' => 'عدد التقييمات: {n}',
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
         'agree' => 'اتفق {pct}%', 'disputed' => 'مختلف عليه', 'or' => 'أو',
-        'more' => 'يحتاج إلى تقييمات أكثر: {n} من {min} حتى الآن وفق الدليل الحالي.',
-        'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة (أغلبها بطاقات صُنعت دون تقييم).',
+        'more' => 'يحتاج إلى تقييمات أكثر ممن أكملوه: {n} من {min} حتى الآن وفق الدليل الحالي.',
+        'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة.',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
         'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
@@ -258,7 +259,8 @@ function wpText($en)
         'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
         'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
         'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
-        'close' => 'إغلاق', 'disputed_help' => 'لم تنل أي درجة نصف التقييمات، فيبقى مختلفًا عليه حتى يقيّمه زوار أكثر.',
+        'close' => 'إغلاق', 'disputed_help' => 'اختلفت التقييمات فيه، فيبقى مختلفًا عليه حتى يقيّمه زوار أكثر.',
+        'partial' => 'هذه الدرجة ممن لم يكملوه فقط.',
         'level_help' => [
             1 => ['يتكرر المحتوى ويشكّل جزءًا أساسيًا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد.', 'لا يمكن إتمام اللعبة دون المرور بهذا المحتوى.'],
             2 => ['يمكن تخطي المحتوى دون التأثير على فهم القصة، لكن تكرار التخطي يقطع تسلسلها.', 'يمكن إتمام اللعبة مع تجنب هذا المحتوى، لكن تجنبه يزيد صعوبتها ويغيّر التجربة.'],
@@ -530,9 +532,9 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
                             <div class="wp-sheet-head">
                                 <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
                                 <div>
-                                    <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?>"><?= h($agreed ? $t['levels'][$res['level']] : $t['disputed']) ?></span></h2>
+                                    <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-dash' : '' ?>"><?= h($agreed ? $t['levels'][$res['level']] : $t['disputed']) ?></span></h2>
 <?php if ($agreed): ?>
-                                    <p><?= h(wpFill($t['agreed_of'], ['k' => $c[$res['level']], 'n' => $votes])) ?></p>
+                                    <p><?= h(wpFill($t['agreed_of'], ['k' => $c[$res['level']], 'n' => $res['of'] ?? $votes])) ?></p>
 <?php endif; ?>
                                 </div>
                                 <form method="dialog"><button class="wp-sheet-x" aria-label="<?= h($t['close']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
@@ -544,6 +546,9 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
 <?php endforeach; ?>
                             </ul>
                             <div class="wp-meaning">
+<?php if (!empty($res['partial'])): ?>
+                                <p class="wp-partial-note"><?= h($t['partial']) ?></p>
+<?php endif; ?>
 <?php if ($agreed): ?>
                                 <h3><?= h(wpFill($t['level_q'], ['level' => $t['levels'][$res['level']]])) ?></h3>
                                 <p><?= h($t['level_help'][$res['level']][$isGame ? 1 : 0]) ?></p>
@@ -564,7 +569,8 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
 
 /**
  * The community result in the short form js/fit.js reads (data-fit="…"): "sex:0 magic:1 gore:0/3".
- * id:level when agreed (0 = not in it), id:a/b for a disputed one (its top two levels). "" = no result yet.
+ * id:level when agreed (0 = not in it), id:a/b for a disputed one (its top two levels), id:? not known yet
+ * (a preliminary result). "" = no result yet.
  */
 function wpFitAttr(array $r)
 {
@@ -573,6 +579,8 @@ function wpFitAttr(array $r)
     foreach ($r['flags'] as $f => $res) {
         $out[] = $f . ':' . ($res['state'] === 'agreed' ? $res['level'] : $res['top'][0]['level'] . '/' . $res['top'][1]['level']);
     }
+    // A preliminary result only lists what was seen: the rest isn't known yet ("?")
+    if ($r['prelim']) foreach ($r['ids'] as $f) if (!isset($r['flags'][$f])) $out[] = "$f:?";
     return implode(' ', $out);
 }
 
@@ -768,6 +776,8 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
 <?php   if (!$r['current']): ?>
                         <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
+<?php   elseif ($r['prelim']): ?>
+                        <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['current_n'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php   endif; ?>
 <?php
         // What's in it (core → passing, disputed last) as rows; what isn't as small chips
@@ -781,7 +791,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <ul class="wp-flags">
 <?php     foreach ($present as $f => $res): ?>
 <?php       $agreed = $res['state'] === 'agreed'; ?>
-                            <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
+                            <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
                                 <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
 <?php       if ($agreed): ?>
@@ -795,7 +805,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                             </button></li>
 <?php     endforeach; ?>
                         </ul>
-<?php   else: ?>
+<?php   elseif (!$r['prelim']): ?>
                         <p class="wp-clear"><?= h($t['all_clear']) ?></p>
 <?php   endif; ?>
 <?php   if ($absent && $present): ?>

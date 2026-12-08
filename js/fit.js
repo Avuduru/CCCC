@@ -2,7 +2,8 @@
 // sent anywhere). The library and the work pages mark each work against it:
 //   suits you / contains X / unsure (visitors disagree on X).
 // The pages carry each work's community result as data-fit="sex:0 magic:1 gore:0/3"
-// (lib/workpage.php wpFitAttr): id:level when visitors agree (0 = not in it), id:a/b when disputed.
+// (lib/workpage.php wpFitAttr): id:level when visitors agree (0 = not in it), id:a/b when disputed,
+// id:? when not known yet.
 // Without a filter (or without storage) the pages work as before, just without the marks.
 import { t, EN } from './i18n.js';
 import { CATEGORIES } from './constants.js';
@@ -35,7 +36,7 @@ function parseFit(s) {
     for (const part of (s || '').trim().split(/\s+/)) {
         const [id, v] = part.split(':');
         if (!CAT_IDS.includes(id) || v === undefined) continue;
-        out[id] = v.includes('/') ? v.split('/').map(Number) : Number(v);
+        out[id] = v === '?' ? '?' : v.includes('/') ? v.split('/').map(Number) : Number(v);
     }
     return out;
 }
@@ -51,6 +52,7 @@ export function judge(fitAttr, f) {
     for (const id of f.avoid) {
         const v = levels[id];
         if (v === undefined) continue;   // not rated for this work (game-only category on a film)
+        if (v === '?') { maybe.push(id); continue; }   // not known yet (too few raters finished it)
         if (Array.isArray(v)) {
             const n = v.filter(counts).length;
             if (n === 2) no.push(id); else if (n === 1) maybe.push(id);

@@ -322,7 +322,7 @@ def about_rules():
         ('<span class="cl-tag">سحر</span>',
          '<span class="cl-tag">Magic</span>', 1),
         ('<span class="cl-tag">شذوذ</span>',
-         '<span class="cl-tag">LGBTQ+ themes</span>', 1),
+         '<span class="cl-tag">LGBTQ+ themes</span>', 2),
         ('<span class="cl-tag">إدمانيات</span>',
          '<span class="cl-tag">Addictive design</span>', 1),
         ('<span class="cl-tag">تبذير</span>',
@@ -331,6 +331,8 @@ def about_rules():
          '<span class="cl-tag">Gambling</span>', 1),
         ('<span class="cl-tag">صياغة</span>',
          '<span class="cl-tag">Wording</span>', 1),
+        ('<span class="cl-txt">مثال «عابر» كان تنكرا في زي الجنس الآخر، وهذا يناقض قاعدة أن التنكر لغاية في القصة لا يُحتسب. صار المثال: شخصية تتشبه بالجنس الآخر للضحك في مشهد واحد.</span>',
+         "<span class=\"cl-txt\">The Passing example was a cross-dressing disguise, which contradicted the rule that a disguise the plot needs doesn't count. It's now a character cross-dressing for laughs in one scene.</span>", 1),
         ("<span class=\"cl-txt\">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span>",
          "<span class=\"cl-txt\">Items under \"Doesn't count\" that belong to another category now say so (\"→ count under Vices\"), and the category name opens it. No category's meaning changed.</span>", 1),
         ("<span class=\"cl-txt\">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله.</span>",
@@ -339,8 +341,8 @@ def about_rules():
          "<span class=\"cl-txt\">Now measured with the skip test: skip it and there's nothing left to follow (Core), you'd skip it a lot (Recurring), or only a few times (Passing). Added a scale for game mechanics, and rules for one long stretch, a single scene, and mentions.</span>", 1),
         ("<span class=\"cl-txt\">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله.</span>",
          "<span class=\"cl-txt\">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do.</span>", 1),
-        ("<span class=\"cl-txt\">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب، ومنه قراءة الأفكار. ولا تدخل فيه القوى الخارقة وحدها ولا ألعاب الخفة.</span>",
-         "<span class=\"cl-txt\">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen, including mind reading. Superpowers alone and sleight of hand don't count.</span>", 1),
+        ("<span class=\"cl-txt\">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب. ولا تدخل فيه القوى الخارقة وحدها، ومنها قراءة الأفكار، ولا ألعاب الخفة.</span>",
+         "<span class=\"cl-txt\">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen. Superpowers alone, mind reading among them, and sleight of hand don't count.</span>", 1),
         ("<span class=\"cl-txt\">يقتصر على العلاقة الجنسية وأشكالها. وانتقل اللمس والتحرش والنكات الجنسية إلى «مفاسد».</span>",
          "<span class=\"cl-txt\">Now only intercourse and its forms. Touching, harassment and sexual jokes moved to Vices.</span>", 1),
         ("<span class=\"cl-txt\">حُدِّد ما يُحتسب للنساء، وأُضيفت الملابس الضيقة التي تُظهر شكل الجسد، والأجساد غير البشرية بملامح الجسد المستورة.</span>",
@@ -426,6 +428,7 @@ def guide_rules():
     pairs += V3.pairs() + V3.page_pairs() + V3.jump_pairs(V3.pairs())
     pairs += V3.cat_quiz_pairs()
     pairs += [(V3.CAT_QUIZ_HEAD[0].format(name=ar), V3.CAT_QUIZ_HEAD[1].format(name=en)) for ar, en, _i, _k in FLAG_NAMES]
+    pairs += [(a.format(name=ar), e.format(name=en)) for a, e in V3.CAT_QUIZ_END for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(ar, en) for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(n, e) for n, e, _a, _b in V3.BADGES]
     long_, short = [], []

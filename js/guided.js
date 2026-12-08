@@ -32,10 +32,15 @@ const EX = {  // short "counts / doesn't count" examples per category, from the 
 const GROUP = { kufr: 'محاذير عقدية', magic: 'محاذير عقدية', addiction: 'آليات الألعاب', lootbox: 'آليات الألعاب', p2w: 'آليات الألعاب' };
 const LV = { 1: 'أساسي', 2: 'متكرر', 3: 'عابر' };
 const KEY = 'cccc-rate-mode';
+// Two designs to compare (prototype only, «للتجربة» switch): 'one' = a screen per question;
+// 'list' = all categories on one screen, then a level question for each «نعم», then the badges on one screen
+const VKEY = 'cccc-gd-variant';
 
 let mode = 'guided';
 try { mode = localStorage.getItem(KEY) || 'guided'; } catch (e) { /* private mode */ }
-const G = { key: null, cur: null, hist: [], seen: {}, badge: {}, editing: false };
+let variant = 'one';
+try { variant = localStorage.getItem(VKEY) || 'one'; } catch (e) { /* private mode */ }
+const G = { key: null, cur: null, hist: [], seen: {}, badge: {}, editing: false, open: new Set(), focus: null };
 
 const isGame = () => state.type === 'game';
 const verb = () => ({ game: 'لعبته', manga: 'قرأته', book: 'قرأته', manual: 'شاهدته أو قرأته' })[state.type] || 'شاهدته';
@@ -60,8 +65,14 @@ function badgeQs() {
 }
 function plan() {
     const p = [{ k: 'fin' }];
-    cats().forEach(c => { p.push({ k: 'seen', c: c.id }); if (G.seen[c.id] && G.seen[c.id] !== 'no') p.push({ k: 'lv', c: c.id }); });
-    if (state.finished !== false) badgeQs().forEach(b => p.push({ k: 'bd', b: b.id }));
+    if (variant === 'list') {
+        p.push({ k: 'list' });
+        cats().forEach(c => { if (G.seen[c.id] && G.seen[c.id] !== 'no') p.push({ k: 'lv', c: c.id }); });
+        if (state.finished !== false) p.push({ k: 'bds' });
+    } else {
+        cats().forEach(c => { p.push({ k: 'seen', c: c.id }); if (G.seen[c.id] && G.seen[c.id] !== 'no') p.push({ k: 'lv', c: c.id }); });
+        if (state.finished !== false) badgeQs().forEach(b => p.push({ k: 'bd', b: b.id }));
+    }
     p.push({ k: 'sum' });
     return p;
 }
@@ -69,7 +80,13 @@ const same = (x, y) => x && y && x.k === y.k && x.c === y.c && x.b === y.b;
 function go(s) { if (G.cur) G.hist.push(G.cur); G.cur = s; draw(true); }
 function advance() {
     const p = plan(); let n = p[p.findIndex(s => same(s, G.cur)) + 1] || { k: 'sum' };
-    if (G.editing && !(G.cur.k === 'seen' && n.k === 'lv')) n = { k: 'sum' };
+    if (variant === 'list' && G.editing) {
+        // Editing from the summary: after the list, only the levels still missing; otherwise back to it
+        if (G.cur.k === 'list' || G.cur.k === 'lv') {
+            while (n.k === 'lv' && parseInt(state.ratings[n.c], 10) > 0) n = p[p.indexOf(n) + 1] || { k: 'sum' };
+            if (n.k !== 'lv') n = { k: 'sum' };
+        } else n = { k: 'sum' };
+    } else if (G.editing && !(G.cur.k === 'seen' && n.k === 'lv')) n = { k: 'sum' };
     if (n.k === 'sum') G.editing = false;
     go(n);
 }
@@ -100,6 +117,15 @@ export function renderGuided() {
         });
         box = document.createElement('div'); box.id = 'guided'; box.className = 'gd';
         sw.after(box);
+        const pv = document.createElement('div');
+        pv.className = 'gd-proto';
+        pv.innerHTML = '<span>للتجربة:</span><button type="button" data-var="one">سؤال لكل شاشة</button><button type="button" data-var="list">قائمة</button>';
+        sw.before(pv);
+        pv.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-var]'); if (!b || b.dataset.var === variant) return;
+            variant = b.dataset.var; try { localStorage.setItem(VKEY, variant); } catch (er) { /* ignore */ }
+            G.hist = []; G.cur = { k: 'fin' }; G.editing = false; draw(true);
+        });
     }
     const key = state.type + '|' + (state.meta.id || '');
     if (key !== G.key) {   // a new work: start over, from whatever the panel already holds
@@ -115,12 +141,13 @@ function draw(moved) {
     if (!sec || !box) return;
     sec.classList.toggle('gd-on', mode === 'guided');
     sec.querySelectorAll('.gd-mode button').forEach(b => b.classList.toggle('active', b.dataset.m === mode));
+    sec.querySelectorAll('.gd-proto button').forEach(b => b.classList.toggle('active', b.dataset.var === variant));
     if (mode !== 'guided') return;
     if (isIntro()) { box.innerHTML = '<p class="gd-empty">ابحث عن عمل واختره، ثم نسألك عنه خطوة بخطوة، وتمتلئ البطاقة مع كل جواب.</p>'; return; }
 
     const p = plan(); const i = p.findIndex(s => same(s, G.cur)); const cur = G.cur;
     const top = `<div class="gd-top">${G.hist.length ? '<button type="button" class="gd-back">→ رجوع</button>' : ''}
-        <span class="gd-step">${cur.k === 'sum' ? 'الملخص' : `${i + 1} من ${p.length}`}</span>
+        <span class="gd-step">${stepLabel(p, i, cur)}</span>
         <span class="gd-bar"><i style="width:${Math.round(((i + 1) / p.length) * 100)}%"></i></span></div>`;
     let h = '';
     const opt = (v, label, sub, lv, sel) => `<button type="button" class="gd-opt${sel ? ' sel' : ''}" data-v="${v}"><b>${label}${lv ? `<span class="gd-lv lv${lv}">${LV[lv]}</span>` : ''}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
@@ -170,6 +197,38 @@ function draw(moved) {
           <p class="gd-q">${b.q}</p><p class="gd-note">${b.note}</p><div class="gd-opts">
           ${opt('yes', 'نعم', '', 0, a === 'yes')}${opt('no', 'لا، ولا مرة', 'تُضاف الشارة', 0, a === 'no')}${opt('unsure', b.unsure, 'لا تُضاف: لا تضف الشارة إلا إذا كنت متأكدا', 0, a === 'unsure')}</div>`;
     }
+    if (cur.k === 'list') {
+        const left = cats().filter(c => !G.seen[c.id]).length;
+        h += `<div class="gd-hd"><div><small>الفئات</small><strong>ما الذي في ما ${verb()}؟</strong></div></div>
+          <p class="gd-note">لكل فئة: نعم أو لا. «لست متأكدا» نعدّها «نعم»: الأفضل أن تحذّر.</p><div class="gd-list">`;
+        cats().forEach(c => {
+            const s = G.seen[c.id]; const [y, n] = EX[c.id]; const v = parseInt(state.ratings[c.id], 10) || 0;
+            h += `<div class="gd-row${s ? ' ans' : ''}${G.focus === c.id ? ' focus' : ''}" data-c="${c.id}">
+              <div class="gd-rh"><img src="assets/icons/${c.icon}.png?v=2" alt=""><b>${c.label}</b>${v && s !== 'no' ? `<span class="gd-lv lv${v}">${LV[v]}</span>` : ''}</div>
+              <div class="gd-seg">${[['yes', 'نعم'], ['no', 'لا'], ['unsure', 'لست متأكدا']].map(([a, l]) => `<button type="button" data-a="${a}"${s === a ? ' class="sel"' : ''}>${l}</button>`).join('')}</div>
+              <p class="gd-eg">مثلا: ${y[0]}</p>
+              <details class="gd-more"${G.open.has(c.id) ? ' open' : ''}><summary>المزيد</summary>
+                <div class="gd-ex"><div class="y"><span>يُحتسب مثلا</span><ul>${y.map(x => `<li>${x}</li>`).join('')}</ul></div>
+                <div class="n"><span>لا يُحتسب</span><ul>${n.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+                <a href="#" class="gd-rules" data-l="${c.label}">قواعد «${c.label}» كاملة</a></details>
+            </div>`;
+        });
+        h += `</div><button type="button" class="gd-go gd-next"${left ? ' disabled' : ''}>${left ? `أجب عن ${left === 1 ? 'فئة واحدة باقية' : left === 2 ? 'الفئتين الباقيتين' : `الفئات الباقية (${left})`}` : 'التالي ←'}</button>`;
+    }
+    if (cur.k === 'bds') {
+        const left = badgeQs().filter(b => !G.badge[b.id]).length;
+        h += `<div class="gd-hd"><div><small>الشارات</small><strong>ما الذي يخلو منه؟</strong></div></div>
+          <p class="gd-note">تُضاف الشارة إذا كان الجواب «لا، ولا مرة». لا تضفها إلا إذا كنت متأكدا.</p><div class="gd-list">`;
+        badgeQs().forEach(b => {
+            const item = CATEGORIES.Mustathniyat.find(x => x.id === b.id); const a = G.badge[b.id];
+            h += `<div class="gd-row gd-brow${a ? ' ans' : ''}" data-b="${b.id}">
+              <div class="gd-rh"><img class="gd-bi" src="${iconSrc(item, 0)}" alt=""><b>${item.label}</b></div>
+              <p class="gd-bq">${b.q}</p><p class="gd-eg">${b.note}</p>
+              <div class="gd-seg gd-seg3">${[['yes', 'نعم'], ['no', 'لا، ولا مرة'], ['unsure', b.unsure]].map(([v, l]) => `<button type="button" data-a="${v}"${a === v ? ' class="sel"' : ''}>${l}</button>`).join('')}</div>
+            </div>`;
+        });
+        h += `</div><button type="button" class="gd-go gd-next"${left ? ' disabled' : ''}>${left ? `أجب عن ${left === 1 ? 'شارة واحدة باقية' : `الشارات الباقية (${left})`}` : 'التالي ←'}</button>`;
+    }
     if (cur.k === 'sum') {
         const marked = cats().filter(c => parseInt(state.ratings[c.id], 10) > 0);
         const f = state.finished;
@@ -190,7 +249,7 @@ function draw(moved) {
         h += `</div><button type="button" class="gd-go" data-go="card">التالي: البطاقة ←</button>`;
     }
     if (cur.k !== 'sum') h += '<button type="button" class="gd-skip">انتقل إلى الملخص ←</button>';
-    box.innerHTML = top + `<div class="gd-body">${h}</div>`;
+    box.innerHTML = top + `<div class="gd-body${moved ? ' gd-anim' : ''}">${h}</div>`;
     wire(box);
     if (moved) {
         // Phones pin the card and, under it, the step bar: keep the step's top just below both.
@@ -199,7 +258,9 @@ function draw(moved) {
         const stage = phone && document.querySelector('.stage'); const bar = phone && document.querySelector('.st-steps');
         const off = stage ? stage.offsetHeight + (bar ? bar.offsetHeight : 0) + 8 : 12;
         const r = box.getBoundingClientRect();
-        if (r.top < off || r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - off, behavior: 'smooth' });
+        const row = G.focus && box.querySelector('.gd-row.focus');   // editing one category of the list: go to its row
+        if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        else if (r.top < off || r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - off, behavior: 'smooth' });
     }
 }
 
@@ -209,11 +270,35 @@ function wire(box) {
     if (back) back.onclick = () => { G.cur = G.hist.pop(); G.editing = false; draw(true); };
     const skip = box.querySelector('.gd-skip');
     if (skip) skip.onclick = () => { G.editing = false; go({ k: 'sum' }); };
-    const rules = box.querySelector('.gd-rules');
+    const rules = box.querySelector('.gd-hint .gd-rules');
     if (rules) rules.onclick = (e) => { e.preventDefault(); openRules(rules.dataset.l); };
     box.querySelectorAll('.gd-sr').forEach(b => b.onclick = () => {
-        G.editing = true; go({ k: b.dataset.go, c: b.dataset.c, b: b.dataset.b });
+        G.editing = true;
+        if (variant === 'list' && b.dataset.go !== 'fin') {
+            G.focus = b.dataset.c || null;
+            return go({ k: b.dataset.go === 'bd' ? 'bds' : 'list' });
+        }
+        go({ k: b.dataset.go, c: b.dataset.c, b: b.dataset.b });
     });
+    // The list screens: answers fill in place (no move); «التالي» once every row is answered
+    box.querySelectorAll('.gd-row .gd-seg button').forEach(btn => btn.onclick = () => {
+        const row = btn.closest('.gd-row'); const a = btn.dataset.a;
+        if (row.dataset.c) {
+            G.seen[row.dataset.c] = a;
+            if (a === 'no') state.ratings[row.dataset.c] = 0;
+            if (cats().every(c => G.seen[c.id] === 'no') && state.finished !== false) state.checkedClean = true;
+        } else {
+            G.badge[row.dataset.b] = a; state.badges[row.dataset.b] = a === 'no';
+        }
+        G.focus = null;
+        commit();
+    });
+    box.querySelectorAll('.gd-more').forEach(d => d.ontoggle = () => {
+        const c = d.closest('.gd-row').dataset.c; if (d.open) G.open.add(c); else G.open.delete(c);
+    });
+    box.querySelectorAll('.gd-row .gd-rules').forEach(a => a.onclick = (e) => { e.preventDefault(); openRules(a.dataset.l); });
+    const next = box.querySelector('.gd-next');
+    if (next) next.onclick = () => { if (!next.disabled) advance(); };
     box.querySelectorAll('.gd-opt').forEach(b => b.onclick = () => {
         b.classList.add('sel');
         const v = b.dataset.v;
@@ -234,6 +319,17 @@ function wire(box) {
         if (all && state.finished !== false) state.checkedClean = true;
         setTimeout(() => { advance(); commit(); }, 140);
     });
+}
+
+// The progress label: «3 من 15» (one question a screen) or the part you're in (list)
+function stepLabel(p, i, cur) {
+    if (cur.k === 'sum') return 'الملخص';
+    if (variant !== 'list') return `${i + 1} من ${p.length}`;
+    if (cur.k === 'lv') {
+        const lv = p.filter(s => s.k === 'lv');
+        return `الدرجة ${lv.findIndex(s => same(s, cur)) + 1} من ${lv.length}`;
+    }
+    return { fin: 'هل أكملته؟', list: 'الفئات', bds: 'الشارات' }[cur.k] || '';
 }
 
 // Opens the guide pop-up at this category's tile, with its "counts / doesn't" open

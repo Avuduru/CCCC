@@ -21,9 +21,10 @@
 .gd-step { white-space: nowrap; }
 .gd-bar { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .gd-bar i { display: block; height: 100%; background: var(--acc); transition: width .25s; }
-.gd-body { padding: 12px; animation: gdIn .2s ease; }
+.gd-body { padding: 12px; }
+.gd-body.gd-anim { animation: gdIn .2s ease; }
 @keyframes gdIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .gd-body { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gd-body.gd-anim { animation: none; } }
 .gd-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .gd-hd img { width: 40px; height: 36px; object-fit: contain; flex: none; }
 .gd-hd img.gd-bi { background: #eef0f5; border-radius: 4px; padding: 3px; width: 36px; }
@@ -172,3 +173,37 @@
 /* Phones: the question box fills the screen under the pinned card + step bar, so the page can
    always scroll a question's top to just under them (a short page couldn't, and the answers stayed below) */
 @media (max-width: 640px) { .st-on-rate .ratings-section.gd-on .gd { min-height: calc(100dvh - var(--stage-h, 0px) - 70px); } }
+
+/* ── «للتجربة» switch + the list design (PROTOTYPE) ── */
+.gd-proto { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 5px 8px; border: 1px dashed var(--accent-orange); border-radius: 4px; font: 600 14px var(--font-ar); color: var(--accent-orange); }
+.gd-proto button { font: 600 14px var(--font-ar); padding: 3px 10px; border: 1px solid var(--line-bright); border-radius: 3px; background: var(--ink-3); color: var(--text-1); cursor: pointer; }
+.gd-proto button.active { border-color: var(--accent-orange); color: var(--text-0); background: var(--ink-4); }
+.ratings-section:not(.gd-on) .gd-proto { display: none; }
+.gd-list { display: grid; gap: 6px; }
+.gd-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 10px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; }
+.gd-row.ans { border-color: var(--line-bright); }
+.gd-row.focus { border-color: var(--acc); }
+.gd-rh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gd-rh img { width: 30px; height: 28px; object-fit: contain; flex: none; }
+.gd-rh img.gd-bi { background: #eef0f5; border-radius: 4px; padding: 2px; width: 28px; }
+.gd-rh b { font-size: 20px; white-space: nowrap; }
+.gd-rh .gd-lv { margin-inline-start: 2px; }
+.gd-seg { display: flex; border: 1px solid var(--line-bright); border-radius: 4px; overflow: hidden; }
+.gd-seg button { min-width: 50px; font: 700 16px var(--font-ar); padding: 6px 10px; border: 0; background: var(--ink-3); color: var(--text-1); cursor: pointer; white-space: nowrap; }
+.gd-seg button + button { border-inline-start: 1px solid var(--line-bright); }
+.gd-seg button.sel { background: var(--acc); color: var(--ink-0); }
+.gd-seg button[data-a="no"].sel { background: #3a4150; color: var(--text-0); }
+.gd-eg { grid-column: 1 / -1; margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--text-1); }
+.gd-more { grid-column: 1 / -1; font-size: 14.5px; }
+.gd-more summary { cursor: pointer; color: var(--acc); font-size: 14px; width: max-content; }
+.gd-more .gd-ex { margin: 6px 0; }
+.gd-more .gd-rules { color: var(--acc); font-size: 14px; }
+.gd-brow { grid-template-columns: 1fr; }
+.gd-bq { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.gd-seg3 { width: 100%; } .gd-seg3 button { flex: 1; }
+.gd-next:disabled { background: var(--ink-3); color: var(--text-2); border-color: var(--line-bright); cursor: default; }
+@media (hover: hover) { .gd-seg button:not(.sel):hover { color: var(--text-0); background: var(--ink-4); } .gd-proto button:hover { color: var(--text-0); } }
+@media (max-width: 640px) {
+  .gd-seg button { font-size: 16px; padding: 8px 9px; }
+  .gd-next { position: sticky; bottom: 8px; box-shadow: 0 -6px 14px rgba(0,0,0,.45); }
+}

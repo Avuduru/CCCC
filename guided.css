@@ -30,7 +30,7 @@
 .gd-hd img.gd-bi { background: #eef0f5; border-radius: 4px; padding: 3px; width: 36px; }
 .gd-hd small { display: block; font-size: 13px; color: var(--text-2); }
 .gd-hd strong { display: block; font-size: 28px; line-height: 1; }
-.gd-q { margin: 0 0 10px; font-size: 20px; font-weight: 700; line-height: 1.35; }
+.gd-q { text-wrap: balance; margin: 0 0 10px; font-size: 20px; font-weight: 700; line-height: 1.35; }
 .gd-note { margin: 0 0 10px; padding: 8px 10px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; font-size: 15.5px; line-height: 1.45; color: var(--text-1); }
 .gd-note.gd-flash { border-color: var(--accent-red); color: var(--text-0); }
 .gd-ex { display: grid; gap: 6px; margin-bottom: 8px; }
@@ -199,7 +199,7 @@
 .gd-more .gd-ex { margin: 6px 0; }
 .gd-more .gd-rules { color: var(--acc); font-size: 14px; }
 .gd-brow { grid-template-columns: 1fr; }
-.gd-bq { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.gd-bq { text-wrap: balance; margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
 .gd-seg3 { width: 100%; } .gd-seg3 button { flex: 1; }
 .gd-next:disabled { background: var(--ink-3); color: var(--text-2); border-color: var(--line-bright); cursor: default; }
 @media (hover: hover) { .gd-seg button:not(.sel):hover { color: var(--text-0); background: var(--ink-4); } .gd-proto button:hover { color: var(--text-0); } }

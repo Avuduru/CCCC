@@ -118,6 +118,9 @@ function paint(moved) {
     if (!hasWork()) stage = 'work';
     document.body.classList.remove('st-on-work', 'st-on-rate', 'st-on-card');
     document.body.classList.add('st-on', 'st-on-' + stage);
+    document.body.classList.toggle('st-manual', state.type === 'manual');   // nothing to pick: the form has its own «التالي»
+    const sub = document.querySelector('.st-intro .st-sub');
+    if (sub) sub.textContent = state.type === 'manual' ? 'اكتب بيانات العمل بنفسك، ثم صنّفه.' : 'اختر النوع، ثم ابحث عن العمل باسمه.';
     const at = STAGES.findIndex(([s]) => s === stage);
     aside.querySelectorAll('.st-steps button').forEach((b, i) => {
         b.classList.toggle('on', i === at);

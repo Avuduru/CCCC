@@ -207,3 +207,6 @@
   .gd-seg button { font-size: 16px; padding: 8px 9px; }
   .gd-next { position: sticky; bottom: 8px; box-shadow: 0 -6px 14px rgba(0,0,0,.45); }
 }
+
+/* يدوي: no «اخترت» box (nothing was picked; the form below has its own «التالي») */
+.st-manual .st-picked { display: none !important; }

@@ -55,568 +55,283 @@
         window.addEventListener('resize', updateAppScale);
         window.addEventListener('DOMContentLoaded', updateAppScale);
         updateAppScale();
+        document.documentElement.classList.add('js');
     </script>
 
     <style>
-        /* ============================================
-           GUIDE — CODEX / HUD REDESIGN
-           ============================================ */
-        :root {
-            --g-bg:        var(--bg, #0e1014);
-            --g-ink-0:     var(--ink-0, #14181f);
-            --g-ink-1:     var(--ink-1, #1a1f28);
-            --g-ink-2:     var(--ink-2, #232a35);
-            --g-line:      var(--line, rgba(255,255,255,0.09));
-            --g-line-2:    var(--line-2, rgba(255,255,255,0.15));
-            --g-text-0:    var(--text-0, #e9edf2);
-            --g-text-1:    var(--text-1, #a4adb8);
-            --g-text-2:    var(--text-2, #6a7280);
-            --g-acc:       var(--acc, #c8ff5e);
-            --g-acc-glow:  var(--acc-glow, rgba(200,255,94,0.55));
-            --g-purple:    var(--theme-purple, #b07cff);
-            --g-red:       var(--accent-red, #ff5a5a);
-            --g-teal:      var(--mech-teal, #34d0b8);
-            --g-grade-1:   var(--grade-red, #ff5a5a);
-            --g-grade-2:   var(--grade-orange, #ffa552);
-            --g-grade-3:   var(--grade-yellow, #ffd84a);
-            --font-pixel:  'Silkscreen', 'JetBrains Mono', monospace;
-        }
-
-        html, body { scroll-behavior: smooth; min-height: 100vh; }
-
-        /* ── Shell ─────────────────────────────── */
-        .guide-shell {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            padding: 18px 22px 64px;
-            max-width: 1680px;
-            margin: 0 auto;
-            position: relative;
-            zoom: var(--app-zoom, 1);
-        }
-        /* Faint global CRT scanlines */
-        .guide-shell::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            background-image: repeating-linear-gradient(
-                0deg,
-                transparent 0,
-                transparent 2px,
-                rgba(255,255,255,0.012) 2px,
-                rgba(255,255,255,0.012) 3px
-            );
-            z-index: 0;
-        }
-        .guide-shell > * { position: relative; z-index: 1; }
-
-        /* ── Topbar back link ── */
-        .guide-back {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--g-text-1);
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            text-decoration: none;
-            transition: color 0.15s;
-        }
-        .guide-back:hover { color: var(--g-acc); }
+        /* Guide page (GUIDE.v3 layout). Site tokens come from style.v3.css. Logical sides only
+           (inline-start/end), so the English page mirrors without extra rules. */
+        html { scroll-behavior: smooth; }
+        body { background: var(--ink-1); }
+        .guide-topbar-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
+        .guide-back { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px;
+            color: var(--text-1); letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; }
+        .guide-back:hover { color: var(--acc); }
         .guide-nav { display: flex; align-items: center; gap: 22px; }
-        .guide-back:hover .status-dot { box-shadow: 0 0 12px var(--g-acc-glow), 0 0 0 3px rgba(200,255,94,0.2); }
 
-        /* ============================================
-           PAGE HEADER
-           ============================================ */
-        .guide-page-header {
-            padding: 56px 0 36px;
-            border-bottom: 1px solid var(--g-line);
-            display: grid;
-            grid-template-columns: 1fr auto;
-            align-items: end;
-            gap: 32px;
-        }
-        .guide-page-header .header-left .kicker {
-            display: inline-flex;
-            margin-bottom: 18px;
-        }
-        .guide-page-header h1 {
-            margin: 0;
-            font-size: 64px;
-            font-family: var(--font-ar);
-            font-weight: 700;
-            color: var(--g-text-0);
-            line-height: 0.95;
-            letter-spacing: -0.5px;
-        }
-        .header-bar-readout {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--g-text-2);
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-            padding-bottom: 4px;
-        }
-        .header-bar-readout .pixel-bar {
-            display: inline-flex;
-            gap: 2px;
-        }
-        .header-bar-readout .pixel-bar span {
-            width: 8px;
-            height: 14px;
-            background: var(--g-acc);
-            box-shadow: 0 0 6px var(--g-acc-glow);
-        }
-        .header-bar-readout .pixel-bar span:nth-child(n+8) {
-            background: var(--g-line-2);
-            box-shadow: none;
-        }
-        .header-bar-readout .meta-row {
-            display: flex;
-            gap: 14px;
-            align-items: center;
-        }
-        .header-bar-readout .meta-row .pulse {
-            width: 6px; height: 6px;
-            background: var(--g-acc);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--g-acc-glow);
-            animation: pulse 1.6s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.35; }
-        }
+        /* One spacing scale for the whole page */
+        .g-page { --gap: 16px; --pad: 22px; --r: 16px; max-width: 1180px; margin: 0 auto; padding: 0 28px 72px; }
+        .g-hero { padding: 44px 0 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 40px; }
+        .g-hero .kicker { grid-column: 1 / -1; margin-bottom: 6px; }
+        .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 58px; line-height: 1; color: var(--text-0); }
+        .g-intro { margin: 10px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17.5px; line-height: 1.75; color: var(--text-1); }
+        .g-intro a { color: var(--acc); text-underline-offset: 4px; }
+        .g-ver { margin: 0 0 6px; }
+        .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc);
+            text-decoration: none; padding: 5px 11px; border-radius: 999px; background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.25); }
 
-        /* ============================================
-           SECTION CHROME
-           ============================================ */
-        .guide-section {
-            padding: 48px 0 56px;
-            border-bottom: 1px solid var(--g-line);
-            position: relative;
-        }
-        .guide-section:last-child { border-bottom: none; padding-bottom: 24px; }
+        /* Section links, pinned while scrolling */
+        .g-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+            padding: 10px 0; background: rgba(13,15,20,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+        .g-nav::-webkit-scrollbar { display: none; }
+        .g-nav a { flex: none; padding: 7px 15px; border-radius: 999px; font-family: var(--font-body); font-size: 15px;
+            color: var(--text-1); text-decoration: none; transition: background .15s, color .15s; }
+        .g-nav a:hover { color: var(--text-0); }
+        .g-nav a.on { background: var(--ink-3); color: var(--text-0); box-shadow: inset 0 0 0 1px var(--line-bright); }
 
-        .section-head-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 28px;
-            gap: 24px;
-        }
-        .section-title-block {
-            display: flex;
-            align-items: baseline;
-            gap: 18px;
-        }
-        .section-title-block .section-num {
-            font-family: var(--font-pixel);
-            font-size: 14px;
-            color: var(--g-acc);
-            letter-spacing: 2px;
-            padding: 6px 10px;
-            border: 1px solid var(--g-acc);
-            box-shadow: 0 0 12px rgba(200,255,94,0.18), inset 0 0 12px rgba(200,255,94,0.05);
-            line-height: 1;
-            border-radius: 0;
-        }
-        .section-title-block h3 {
-            margin: 0;
-            font-family: var(--font-ar);
-            font-size: 38px;
-            font-weight: 700;
-            color: var(--g-text-0);
-            line-height: 1;
-        }
-        .section-head-row .section-trail {
-            flex: 1;
-            height: 1px;
-            background: repeating-linear-gradient(
-                90deg,
-                var(--g-line-2) 0,
-                var(--g-line-2) 4px,
-                transparent 4px,
-                transparent 8px
-            );
-            margin: 0 16px;
-        }
-        .section-readout {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--g-text-2);
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-        .section-readout strong {
-            color: var(--g-text-1);
-            font-weight: 500;
-        }
+        .g-sec { padding-top: 60px; scroll-margin-top: 60px; }
+        .g-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .g-num { font-family: var(--font-mono); font-size: 12px; color: var(--acc); background: var(--acc-deep);
+            border: 1px solid rgba(200,255,94,0.25); padding: 4px 8px; border-radius: 6px; }
+        .g-head h2 { margin: 0; font-family: var(--font-ar); font-size: 42px; line-height: 1; color: var(--text-0); }
+        .g-lead { margin: 0 0 20px; max-width: 780px; font-family: var(--font-body); font-size: 16.5px; line-height: 1.8; color: var(--text-1); }
+        .g-t, .g-sec p { font-family: var(--font-body); }
+        /* "Special cases": titles only, each opens with a tap */
+        .g-special { margin-top: calc(var(--gap) + 6px); }
+        .g-special-t { margin: 0 0 10px; font-family: var(--font-ar); font-size: 23px; color: var(--text-0); }
+        .g-special-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
+        .g-special details { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s; }
+        .g-special details[open] { border-color: var(--line-bright); }
+        .g-special summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 11px 16px; font-family: var(--font-ar); font-size: 21px; line-height: 1.2; color: var(--text-0); }
+        .g-special summary::-webkit-details-marker { display: none; }
+        .g-special summary::after { content: '+'; flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+            background: var(--ink-3); color: var(--acc); font-family: var(--font-mono); font-size: 17px; line-height: 1; }
+        .g-special details[open] summary::after { content: '−'; }
+        .g-special summary:hover { color: var(--acc); }
+        .g-special summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 12px; }
+        .g-special details p { margin: 0; padding: 0 16px 14px; font-family: var(--font-body); font-size: 15px; line-height: 1.8; color: var(--text-1); }
+        .g-sec h3, .g-sec h4 { font-weight: 700; }
+        .g-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); }
 
-        /* ============================================
-           SECTION 01 — CODEX GRID
-           ============================================ */
-        .codex-legend {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-        }
-        .codex-legend .legend-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-family: var(--font-ar);
-            font-size: 16px;
-            font-weight: 600;
-            letter-spacing: 0;
-            padding: 10px 18px 10px 20px;
-            border-radius: 2px;
-            border: 1px solid;
-        }
-        .codex-legend .legend-chip::before {
-            content: '';
-            width: 7px; height: 7px;
-            border-radius: 50%;
-        }
-        .legend-chip.lc-theme  { color: var(--g-purple); background: rgba(176,124,255,0.07); border-color: rgba(176,124,255,0.30); }
-        .legend-chip.lc-theme::before  { background: var(--g-purple); box-shadow: 0 0 8px rgba(176,124,255,0.7); }
-        .legend-chip.lc-warning { color: var(--g-red); background: rgba(255,90,90,0.07); border-color: rgba(255,90,90,0.28); }
-        .legend-chip.lc-warning::before { background: var(--g-red); box-shadow: 0 0 8px rgba(255,90,90,0.65); }
-        .legend-chip.lc-mech   { color: var(--g-teal); background: rgba(52,208,184,0.07); border-color: rgba(52,208,184,0.28); }
-        .legend-chip.lc-mech::before   { background: var(--g-teal); box-shadow: 0 0 8px rgba(52,208,184,0.65); }
-        .legend-chip .count { color: var(--g-text-2); margin-left: 4px; font-weight: 400; }
+        /* 01 How to rate */
+        .g-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+        .g-step { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px var(--pad) 20px; }
+        .g-step-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .g-step-n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+            background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3); color: var(--acc); font-family: var(--font-mono); font-size: 15px; }
+        .g-step h3 { margin: 0; font-family: var(--font-ar); font-size: 26px; line-height: 1.1; color: var(--text-0); }
+        .g-step .g-t { margin: 0; font-size: 15px; line-height: 1.75; color: var(--text-1); }
+        .g-golden { margin-top: var(--gap); padding: 22px var(--pad) var(--pad); border-radius: 18px; border: 1px solid rgba(200,255,94,0.22);
+            background: linear-gradient(160deg, rgba(46,58,20,0.55), rgba(20,23,30,0.9) 60%); }
+        .g-golden-l { margin: 0 0 6px; text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--acc); }
+        .g-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+        .g-side { display: flex; flex-direction: column; gap: 10px; }
+        .g-side-h { margin: 0 0 2px; text-align: center; font-family: var(--font-ar) !important; font-size: 30px; line-height: 1.3; color: var(--text-0); }
+        .g-side.warn .g-side-h { color: #ffb874; }
+        .g-case { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px;
+            border-radius: 12px; background: var(--ink-1); border-inline-start: 4px solid var(--text-3); }
+        .g-case.warn { border-inline-start-color: var(--accent-orange); }
+        .g-if { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--text-1); }
+        .g-then { flex: none; font-family: var(--font-ar); font-size: 23px; font-weight: 700; color: var(--text-0); }
+        .g-case.warn .g-then { color: #ffb874; }
 
-        .codex-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+        /* 02 Levels */
+        .g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .g-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 16px; border-radius: 12px;
+            border: 1px solid var(--line); background: var(--ink-2); color: var(--text-1); cursor: pointer; text-align: start; font: inherit; }
+        .g-tab b { font-family: var(--font-ar); font-size: 21px; line-height: 1.1; }
+        .g-tab small { font-family: var(--font-body); font-size: 12px; color: var(--text-2); }
+        .g-tab:hover { border-color: var(--line-bright); }
+        .g-tab[aria-selected="true"] { border-color: rgba(200,255,94,0.5); background: var(--acc-deep); color: var(--text-0); }
+        .g-tab[aria-selected="true"] small { color: var(--text-1); }
+        .g-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+        .g-level { --lv: var(--accent-red); --lvt: #ff8585; background: var(--ink-2); border: 1px solid var(--line);
+            border-top: 4px solid var(--lv); border-radius: var(--r); padding: 18px var(--pad) 20px; }
+        .g-level.lv2 { --lv: var(--accent-orange); --lvt: #ffb874; }
+        .g-level.lv3 { --lv: var(--accent-yellow); --lvt: #ffe68a; }
+        .g-level-top { display: flex; align-items: center; gap: 10px; }
+        .g-badge { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--lv);
+            color: #0e1014; font-family: var(--font-en); font-size: 15px; }
+        .g-level h3 { margin: 0; font-family: var(--font-ar); font-size: 30px; line-height: 1; color: var(--lvt); }
+        .g-skip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 16px 0 14px; }
+        .g-skip i { height: 18px; border-radius: 4px; background: var(--ink-4); }
+        .g-skip i.on { background: var(--lv); box-shadow: 0 0 10px color-mix(in srgb, var(--lv) 35%, transparent); }
+        .g-lvtext p { margin: 0; font-size: 15.5px; line-height: 1.8; color: var(--text-0); }
+        /* five rules: two wide cards, then three */
 
-        .codex-tile {
-            position: relative;
-            background: var(--g-ink-1);
-            border: 1px solid var(--g-line);
-            padding: 22px 26px 22px 22px;
-            display: grid;
-            grid-template-columns: 114px 1fr;
-            gap: 20px;
-            align-items: center;
-            transition: border-color 0.15s, transform 0.15s, background 0.15s;
-            overflow: hidden;
-        }
-        .codex-tile::before {
-            content: '';
-            position: absolute;
-            top: 0; bottom: 0; left: 0;
-            width: 4px;
-            background: currentColor;
-            box-shadow: 0 0 16px currentColor;
-            opacity: 0.85;
-        }
-        .codex-tile::after {
-            content: '';
-            position: absolute;
-            top: 0; right: 0;
-            width: 14px; height: 14px;
-            background: linear-gradient(225deg, var(--g-bg) 50%, transparent 50%);
-        }
-        .codex-tile:hover { background: var(--g-ink-2); transform: translateY(-1px); }
-        .codex-tile.cat-theme   { color: var(--g-purple); }
-        .codex-tile.cat-warning { color: var(--g-red); }
-        .codex-tile.cat-mech    { color: var(--g-teal); }
-        .codex-tile:hover.cat-theme   { border-color: rgba(176,124,255,0.40); }
-        .codex-tile:hover.cat-warning { border-color: rgba(255,90,90,0.40); }
-        .codex-tile:hover.cat-mech    { border-color: rgba(52,208,184,0.40); }
+        /* 03 Content flags: a grid of tiles, each opens a panel */
+        .g-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .g-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+            border: 1px solid var(--line); background: var(--ink-2); color: var(--text-1); font-family: var(--font-body); font-size: 14px; }
+        .g-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
+        .g-chip.theme::before { background: var(--theme-purple); }
+        .g-chip.moral::before { background: var(--accent-red); }
+        .g-chip.mech::before { background: var(--mech-teal); }
+        .g-chip:hover { border-color: var(--line-bright); }
+        .g-chip[aria-pressed="true"] { background: var(--ink-3); color: var(--text-0); border-color: var(--line-bright); }
+        .g-flags { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        .g-flag { --g: var(--accent-red); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px 14px;
+            border-radius: var(--r); background: var(--ink-2); border: 1px solid var(--line); border-bottom: 3px solid var(--g);
+            cursor: pointer; font: inherit; color: inherit; transition: transform .15s, border-color .15s, background .15s; }
+        .g-flag.cat-theme, .g-detail.cat-theme { --g: var(--theme-purple); }
+        .g-flag.cat-mech, .g-detail.cat-mech { --g: var(--mech-teal); }
+        .g-detail { --g: var(--accent-red); }
+        .g-flag:hover, .g-flag:focus-visible { transform: translateY(-2px); border-color: var(--g); background: var(--ink-3); }
+        .g-flag img { width: 76px; height: 76px; object-fit: contain; }
+        .g-flag-name { font-family: var(--font-ar); font-size: 25px; line-height: 1; color: var(--text-0); }
+        .g-flag-tag { font-family: var(--font-body); font-size: 12px; color: var(--g); }
+        .g-flag.is-out { display: none; }
 
-        .codex-tile-icon {
-            width: 114px; height: 114px;
-            display: grid;
-            place-items: center;
-            position: relative;
-        }
-        .codex-tile-icon img { width: 94px; height: 94px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5)); }
+        /* Category panel. Without JS the panels simply follow the grid. */
+        .g-detail { margin-top: var(--gap); background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad);
+            border-top: 3px solid var(--g); }
+        .g-detail-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+        .g-detail-head img { width: 64px; height: 64px; object-fit: contain; }
+        .g-detail-head h3 { margin: 4px 0 0; font-family: var(--font-ar); font-size: 40px; line-height: 1; color: var(--text-0); }
+        .g-detail-head .g-flag-tag { font-size: 13px; }
+        .g-close { margin-inline-start: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-bright);
+            background: var(--ink-3); color: var(--text-0); font-size: 22px; line-height: 1; cursor: pointer; display: none; }
+        .g-close:hover { border-color: var(--text-2); }
+        .g-def { margin: 0 0 18px; max-width: 820px; font-size: 17px; line-height: 1.85; color: var(--text-0); }
+        .g-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+        .g-aside { display: flex; flex-direction: column; gap: 12px; }
+        .g-aside .g-note { margin: 0 !important; }
+        .g-yes, .g-no, .g-ex { background: var(--ink-1); border: 1px solid var(--line-dim); border-radius: 14px; padding: 16px 18px; }
+        .g-cols h4, .g-ex h4 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-family: var(--font-ar); font-size: 22px; }
+        .g-yes h4 { color: var(--acc); }
+        .g-no h4 { color: var(--text-1); }
+        .g-ex h4 { color: var(--text-0); }
+        .g-yes ul, .g-no ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px;
+            font-family: var(--font-body); font-size: 15px; line-height: 1.7; color: var(--text-1); }
+        .g-yes li, .g-no li { position: relative; padding-inline-start: 26px; }
+        .g-yes li { color: var(--text-0); }
+        .g-yes li::before, .g-no li::before { position: absolute; inset-inline-start: 0; top: 0.3em; width: 17px; height: 17px; border-radius: 50%;
+            display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; line-height: 1; }
+        .g-yes li::before { content: '✓'; color: var(--acc); background: var(--acc-deep); }
+        .g-no li::before { content: '✕'; color: var(--text-1); background: var(--ink-4); }
+        .g-note { margin: 12px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: rgba(46,58,20,0.5);
+            border-inline-start: 3px solid var(--acc); font-size: 15px !important; line-height: 1.7; color: var(--text-0) !important; }
+        .g-ex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+            font-family: var(--font-body); font-size: 14.5px; line-height: 1.7; color: var(--text-1); }
+        .g-ex li { display: flex; align-items: baseline; gap: 10px; }
+        .g-ex .lv { flex: none; min-width: 58px; display: inline-block; text-align: center; font-family: var(--font-ar); font-size: 17px; line-height: 1.3; padding: 1px 10px;
+            border-radius: 6px; color: #0e1014; }
+        .g-ex .lv1 { background: var(--accent-red); }
+        .g-ex .lv2 { background: var(--accent-orange); }
+        .g-ex .lv3 { background: var(--accent-yellow); }
+        .g-detail-nav { display: none; }
 
-        .codex-tile-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-        .codex-tile-text .tile-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            font-size: 9px;
-            font-weight: 500;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: currentColor;
-            opacity: 0.85;
-        }
-        .codex-tile-text .tile-tag .tag-id { font-family: var(--font-pixel); color: var(--g-text-2); opacity: 0.7; }
-        .codex-tile-text strong {
-            font-family: var(--font-ar);
-            font-weight: 700;
-            font-size: 32px;
-            color: var(--g-text-0);
-            line-height: 1.05;
-            letter-spacing: -0.3px;
-        }
-        .codex-tile-text p {
-            margin: 0;
-            font-size: 15px;
-            line-height: 1.7;
-            color: var(--g-text-1);
-            font-family: var(--font-body);
-            font-weight: 400;
-        }
+        /* With JS: one panel at a time, in a centred window (a bottom sheet on phones), prev/next pinned at its foot */
+        .js .g-drawer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 28px;
+            visibility: hidden; transition: visibility 0s linear .2s; }
+        .js .g-drawer.open { visibility: visible; transition-delay: 0s; }
+        .js .g-drawer-back { position: absolute; inset: 0; background: rgba(4,5,8,0.7); backdrop-filter: blur(4px); opacity: 0; transition: opacity .2s; }
+        .js .g-drawer.open .g-drawer-back { opacity: 1; }
+        .js .g-drawer-panel { position: relative; width: min(980px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column;
+            background: var(--ink-1); border: 1px solid var(--line-bright); border-radius: 22px; overflow: hidden;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.7); opacity: 0; transform: translateY(14px) scale(0.98); transition: opacity .2s, transform .2s; }
+        .js .g-drawer.open .g-drawer-panel { opacity: 1; transform: none; }
+        .js .g-drawer-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .js .g-detail { display: none; margin: 0; padding: 0 28px 26px; background: none; border: 0; border-radius: 0; }
+        .js .g-detail.on { display: block; }
+        .js .g-detail-head { position: sticky; top: 0; z-index: 2; margin: 0 -28px 16px; padding: 20px 28px 16px;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--g) 16%, var(--ink-1)), var(--ink-1));
+            border-bottom: 1px solid var(--line); border-top: 3px solid var(--g); }
+        .js .g-close { display: grid; place-items: center; }
+        .js .g-detail-nav { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--ink-2); }
+        .g-detail-nav button { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px;
+            border: 1px solid var(--line); background: var(--ink-1); color: var(--text-0); cursor: pointer; text-align: start; }
+        .g-detail-nav button:last-child { justify-content: flex-end; text-align: end; }
+        .g-detail-nav button:hover { border-color: var(--line-bright); background: var(--ink-3); }
+        .g-go { display: flex; flex-direction: column; }
+        .g-go small { font-family: var(--font-body); font-size: 11.5px; color: var(--text-2); }
+        .g-go b { font-family: var(--font-ar); font-size: 21px; line-height: 1.1; font-weight: 700; }
+        /* "previous" points to the start, "next" to the end */
+        .g-arrow { font-family: var(--font-mono); font-size: 16px; color: var(--text-2); }
+        .g-arrow::before { content: '→'; }
+        .g-arrow.next::before { content: '←'; }
+        [dir="ltr"] .g-arrow::before { content: '←'; }
+        [dir="ltr"] .g-arrow.next::before { content: '→'; }
+        body.g-lock { overflow: hidden; }
 
-        /* ============================================
-           SECTION 02 — STATUS MODIFIERS
-           ============================================ */
-        .exc-panel {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 32px;
-            background: var(--g-ink-1);
-            border: 1px solid var(--g-line);
-            padding: 40px 36px;
-            position: relative;
-        }
-        .exc-panel::before,
-        .exc-panel::after {
-            content: '';
-            position: absolute;
-            width: 14px; height: 14px;
-            border: 1px solid var(--g-acc);
-            opacity: 0.6;
-        }
-        .exc-panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
-        .exc-panel::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+        /* 04 Badges */
+        .g-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+        .g-badgecard { display: flex; flex-direction: column; gap: 12px; background: var(--ink-2); border: 1px solid var(--line);
+            border-radius: var(--r); padding: 20px var(--pad) var(--pad); }
+        .g-badgecard img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 2px 12px rgba(200,255,94,0.18)); }
+        .g-badgecard h3 { margin: 0 0 6px; font-family: var(--font-ar); font-size: 26px; color: var(--acc); }
+        .g-badgecard .g-t { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-1); }
 
-        .exc-text-side {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
-            max-width: 760px;
-            text-align: center;
-        }
-        .exc-text-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 1.6px;
-            text-transform: uppercase;
-            color: var(--g-acc);
-        }
-        .exc-text-label::before { content: '◢'; color: var(--g-acc); font-size: 9px; }
-        .exc-panel .exceptions-desc {
-            margin: 0;
-            font-family: var(--font-body);
-            font-size: 20px;
-            line-height: 1.8;
-            color: var(--g-text-0);
-            font-weight: 400;
-            letter-spacing: -0.1px;
-        }
-        .exc-panel .exceptions-desc strong { color: var(--g-acc); font-weight: 700; }
+        /* 05 Quiz */
+        .g-quiz { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+        .g-q { display: flex; flex-direction: column; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px var(--pad) 20px; }
+        .g-q-n { font-family: var(--font-mono); font-size: 12px; color: var(--acc); }
+        .g-q-text { flex: 1; margin: 6px 0 14px; font-size: 16px; line-height: 1.8; color: var(--text-0); }
+        .g-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+        .g-opt { padding: 7px 18px; border-radius: 999px; border: 1px solid var(--line-bright); background: var(--ink-1); cursor: pointer;
+            color: var(--text-0); font-family: var(--font-ar); font-size: 20px; line-height: 1.2; }
+        .g-opt:hover:not(:disabled) { border-color: var(--acc); }
+        .g-opt:disabled { cursor: default; opacity: 0.5; }
+        .g-opt.right { opacity: 1; border-color: #7fd99a; background: rgba(127,217,154,0.15); }
+        .g-opt.wrong { opacity: 1; border-color: var(--accent-red); background: rgba(255,90,90,0.12); }
+        .g-why { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--ink-1); font-size: 14.5px; line-height: 1.75; color: var(--text-1); }
+        .g-why b { color: var(--text-0); }
+        .g-score { margin-top: var(--gap); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 16px var(--pad); border-radius: var(--r); background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3);
+            font-family: var(--font-ar); font-size: 28px; color: var(--text-0); }
+        .g-score[hidden] { display: none; }
+        .g-retry { padding: 8px 18px; border-radius: 999px; border: 0; background: var(--acc); color: #0e1014;
+            font-family: var(--font-ar); font-size: 19px; font-weight: 700; cursor: pointer; }
 
-        .exc-icons-side {
-            display: flex;
-            flex-direction: row;
-            justify-content: center;
-            gap: 48px;
+        .guide-footnote { margin-top: 64px; text-align: center; font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.4px; color: var(--text-2); }
+
+        @media (max-width: 1000px) {
+            .g-flags { grid-template-columns: repeat(3, 1fr); }
+            .g-levels, .g-badges, .g-quiz { grid-template-columns: 1fr; }
+            .g-badgecard { flex-direction: row; align-items: flex-start; gap: 18px; }
+            .g-badgecard img { width: 72px; height: 72px; flex: none; }
         }
-        .exc-modifier {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        @media (max-width: 760px) {
+            .g-page { --pad: 18px; padding: 0 16px 56px; }
+            .g-steps, .g-sides, .g-cols, .g-special-list { grid-template-columns: 1fr; }
+            .guide-topbar-wrap { padding: 12px 12px 0; }
+            .g-hero { padding: 28px 0 16px; grid-template-columns: 1fr; }
+            .g-hero h1 { font-size: 42px; }
+            .g-intro { font-size: 16.5px; }
+            .g-head h2 { font-size: 34px; }
+            .g-side-h { font-size: 24px; }
+            .g-side.hold { margin-top: 8px; }
+            .g-case { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 16px; }
+            .g-then { font-size: 21px; }
+            .g-sec { padding-top: 44px; }
         }
-        .exc-modifier img {
-            width: 140px; height: 140px;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 14px rgba(200,255,94,0.22));
+        @media (max-width: 560px) {
+            .g-flags { grid-template-columns: repeat(2, 1fr); }
+            .g-flag img { width: 64px; height: 64px; }
+            .g-tab { flex: 1 1 100%; }
+            .js .g-drawer { padding: 0; place-items: end stretch; }
+            .js .g-drawer-panel { width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0; border-width: 1px 0 0;
+                transform: translateY(40px); }
+            .js .g-detail { padding: 0 18px 20px; }
+            .js .g-detail-head { margin: 0 -18px 14px; padding: 18px 18px 14px; }
+            .g-detail-head img { width: 52px; height: 52px; }
+            .g-detail-head h3 { font-size: 32px; }
+            .js .g-detail-nav { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+            .g-go b { font-size: 19px; }
+            .g-badgecard img { width: 60px; height: 60px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .g-flag, .js .g-drawer-panel, .js .g-drawer-back { transition: none; }
         }
 
-        /* ============================================
-           SECTION 03 — TIER LADDER
-           ============================================ */
-        .ladder-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: var(--g-text-2);
-            margin-bottom: 14px;
-        }
-        .ladder-meta .axis { display: flex; align-items: center; gap: 12px; }
-        .ladder-meta .axis .axis-bar {
-            display: inline-block;
-            width: 120px; height: 4px;
-            background: linear-gradient(to right, var(--g-grade-3) 0%, var(--g-grade-2) 50%, var(--g-grade-1) 100%);
-        }
-
-        .ladder {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-        }
-
-        .tier {
-            background: var(--g-ink-1);
-            border: 1px solid var(--g-line);
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-        }
-        .tier::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            background: currentColor;
-            box-shadow: 0 0 14px currentColor;
-        }
-        .tier.tier-1 { color: var(--g-grade-1); }
-        .tier.tier-2 { color: var(--g-grade-2); }
-        .tier.tier-3 { color: var(--g-grade-3); }
-
-        .tier-head {
-            padding: 26px 28px 22px;
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            grid-template-rows: auto auto;
-            grid-template-areas: "badge title meta" "badge bars  bars";
-            gap: 4px 18px;
-            align-items: center;
-            border-bottom: 1px solid var(--g-line);
-        }
-        .tier-badge {
-            grid-area: badge;
-            width: 64px; height: 64px;
-            display: grid;
-            place-items: center;
-            font-family: var(--font-pixel);
-            font-size: 28px;
-            font-weight: 700;
-            position: relative;
-            box-shadow: 0 0 0 1px currentColor, 0 0 22px color-mix(in oklab, currentColor 60%, transparent);
-        }
-        .tier.tier-1 .tier-badge { background: var(--g-grade-1); color: #0e1014; }
-        .tier.tier-2 .tier-badge { background: var(--g-grade-2); color: #0e1014; }
-        .tier.tier-3 .tier-badge { background: var(--g-grade-3); color: #0e1014; }
-        .tier-badge::after {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            background:
-                linear-gradient(45deg,  transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) top    left  / 8px 8px no-repeat,
-                linear-gradient(-45deg, transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) top    right / 8px 8px no-repeat,
-                linear-gradient(135deg, transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) bottom left  / 8px 8px no-repeat,
-                linear-gradient(-135deg,transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) bottom right / 8px 8px no-repeat;
-            pointer-events: none;
-            opacity: 0.5;
-        }
-        .tier-title { grid-area: title; font-family: var(--font-ar); font-size: 26px; font-weight: 700; color: var(--g-text-0); line-height: 1; }
-        .tier-meta  { grid-area: meta; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: currentColor; padding: 5px 10px; border: 1px solid currentColor; opacity: 0.9; }
-        .tier-bars  { grid-area: bars; display: inline-flex; gap: 3px; margin-top: 8px; }
-        .tier-bars span { width: 14px; height: 6px; background: var(--g-line-2); }
-        .tier-1 .tier-bars span:nth-child(-n+5) { background: var(--g-grade-1); box-shadow: 0 0 6px var(--g-grade-1); }
-        .tier-2 .tier-bars span:nth-child(-n+3) { background: var(--g-grade-2); box-shadow: 0 0 6px var(--g-grade-2); }
-        .tier-3 .tier-bars span:nth-child(-n+1) { background: var(--g-grade-3); box-shadow: 0 0 6px var(--g-grade-3); }
-
-        .tier-body { display: flex; flex-direction: column; flex: 1; }
-        .tier-row {
-            padding: 20px 28px;
-            border-bottom: 1px solid var(--g-line);
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 16px 20px;
-            align-items: start;
-        }
-        .tier-row:last-child { border-bottom: none; }
-        .tier-row-label {
-            font-family: var(--font-ar);
-            font-size: 17px;
-            letter-spacing: 0;
-            color: var(--g-text-2);
-            padding-top: 2px;
-            white-space: nowrap;
-        }
-        .tier-row-label::before { content: '//'; font-family: var(--font-mono); font-size: 13px; color: currentColor; margin-right: 8px; opacity: 0.7; }
-        .tier-row p { margin: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.75; color: var(--g-text-1); font-weight: 400; }
-
-        /* ============================================
-           FOOTER
-           ============================================ */
-        .guide-footnote {
-            margin-top: 32px;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: var(--g-text-2);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            justify-content: center;
-        }
-        .guide-footnote .dot { width: 4px; height: 4px; background: var(--g-text-2); border-radius: 50%; }
-        .guide-footnote .term { color: var(--g-acc); }
-        .guide-footnote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-        .guide-footnote a:hover { color: var(--g-acc); }
-
-        /* ============================================
-           RESPONSIVE
-           ============================================ */
-        @media (max-width: 1280px) {
-            .codex-grid { grid-template-columns: repeat(2, 1fr); }
-            .ladder { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 980px) {
-            .exc-panel { grid-template-columns: 1fr; }
-            .exc-text-side { border-left: none; padding-left: 0; border-bottom: 1px dashed var(--g-line-2); padding-bottom: 18px; }
-        }
-        @media (max-width: 768px) {
-            .guide-shell { padding: 14px 16px 40px; }
-            .guide-page-header { grid-template-columns: 1fr; }
-            .header-bar-readout { align-items: flex-start; }
-            .guide-page-header h1 { font-size: 42px; }
-            .section-title-block h3 { font-size: 26px; }
-            .codex-grid { grid-template-columns: 1fr; }
-            .codex-tile { grid-template-columns: 88px 1fr; padding: 18px; }
-            .codex-tile-icon { width: 88px; height: 88px; }
-            .codex-tile-icon img { width: 70px; height: 70px; }
-            .tier-row { grid-template-columns: 1fr; gap: 6px; }
-            /* The three "free of" badges: 3 × 140px + gaps didn't fit a phone (sideways scroll at ≤360px) */
-            .exc-panel { padding: 28px 16px; }
-            .exc-icons-side { gap: 12px; flex-wrap: wrap; }
-            .exc-modifier img { width: clamp(60px, calc((100vw - 120px) / 3), 140px); height: auto; aspect-ratio: 1; }
-        }
     </style>
     <link rel="stylesheet" href="/ltr.css">
 </head>
 
 <body>
-<div class="guide-shell">
-
-    <!-- ── TOPBAR (UNCHANGED) ── -->
-    <div class="guide-topbar-wrap">
+<div class="guide-topbar-wrap">
     <header class="topbar">
         <div class="topbar-brand">
             <a href="/en" style="display: inline-flex;"><img src="/assets/LOGO.png" alt="CCCC Logo" class="brand-logo" style="height: 32px; width: auto; object-fit: contain;"></a>
@@ -632,278 +347,649 @@
             <span>Rating guide</span>
             <span class="status-sep">/</span>
             <span>← Back to the tool</span>
-            <span class="status-sep">/</span>
-            <span class="status-url">muhafid.com</span>
         </a>
         </div>
     </header>
-    </div>
+</div>
 
-    <!-- ── PAGE HEADER ── -->
-    <div class="guide-page-header">
-        <div class="header-left">
-            <span class="kicker"><span class="kicker-dot"></span>Guide</span>
-            <h1>Rating guide</h1>
-            <p class="guide-intro" style="margin: 18px 0 0; max-width: 640px; font-family: var(--font-body); font-size: 17px; line-height: 1.7; color: var(--text-1);">CCCC is a tool for rating creative works by what they contain, not by age. <a href="/en/about" style="color: var(--acc); white-space: nowrap;">About the project</a></p>
-        </div>
-        <div class="header-bar-readout">
-            <div class="pixel-bar" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span>
+<main class="g-page">
+    <header class="g-hero">
+        <span class="kicker"><span class="kicker-dot"></span>Guide</span>
+        <h1>Rating guide</h1>
+        <p class="g-intro">CCCC is a tool for rating creative works by what they contain, not by age. <a href="/en/about">About the project</a></p>
+        <p class="g-ver"><a href="/en/about#changelog" title="Changelog">GUIDE.v3</a></p>
+    </header>
+
+    <nav class="g-nav" aria-label="Guide sections">
+        <a href="#how">How to rate</a><a href="#levels">Levels</a><a href="#flags">Content flags</a><a href="#badges">Exceptions</a><a href="#quiz">Test yourself</a>
+    </nav>
+
+    <!-- ── SECTION 00: How to rate ── -->
+    <section class="g-sec" id="how" aria-labelledby="how-t">
+        <div class="g-head"><span class="g-num">01</span><h2 id="how-t">How to rate</h2></div>
+        <ol class="g-steps">
+        <li class="g-step"><div class="g-step-top"><span class="g-step-n">1</span><h3>Note what you saw</h3></div><p class="g-t">Every category starts at "None". Change only what you saw, heard or read in the work.</p></li>
+        <li class="g-step"><div class="g-step-top"><span class="g-step-n">2</span><h3>Pick the level</h3></div><p class="g-t">The level means how much of the work the content takes up, not how strong it is.</p></li>
+        <li class="g-step"><div class="g-step-top"><span class="g-step-n">3</span><h3>Add the badges</h3></div><p class="g-t">Give a badge only if you're sure the work is completely free of what it names.</p></li>
+        </ol>
+        <div class="g-golden">
+            <p class="g-golden-l">If you're not sure:</p>
+            <div class="g-sides">
+            <div class="g-side warn">
+                <p class="g-side-h">Saw it? Better to warn.</p>
+                <div class="g-case warn"><span class="g-if">Not sure it belongs in the category?</span><span class="g-then">Give it a level</span></div>
+                <div class="g-case warn"><span class="g-if">Not sure which level?</span><span class="g-then">Pick the more present one</span></div>
             </div>
-            <div class="meta-row">
-                <span class="pulse"></span>
-                <span>DOC // GUIDE.v2</span>
-                <span>·</span>
-                <span>3 SECTIONS</span>
-                <span>·</span>
-                <span>READY</span>
+            <div class="g-side hold">
+                <p class="g-side-h">Didn't see it? Don't guess.</p>
+                <div class="g-case hold"><span class="g-if">Don't remember it, or didn't watch that part?</span><span class="g-then">Leave it at "None"</span></div>
+                <div class="g-case hold"><span class="g-if">Not sure the work is free of it?</span><span class="g-then">Don't add the badge</span></div>
+            </div>
             </div>
         </div>
-    </div>
+<div class="g-special">
+            <h3 class="g-special-t">Special cases</h3>
+            <div class="g-special-list">
+            <details><summary>Series or season</summary><p>Rate the work as it appears in search: the whole series if it shows as one entry, or the season alone if it has its own entry.</p></details>
+            <details><summary>If you didn't finish it</summary><p>Rate only what you saw, measuring the level as if it were the whole work; give no badges, and answer "No" to "Did you finish it?"; your rating then shows as preliminary.</p></details>
+            <details><summary>An edited version</summary><p>Rate the version you watched. If something was cut from it (as in some dubs), answer "No" to "Did you finish it?", because the original may have things you didn't see.</p></details>
+            <details><summary>If you fast-forward a scene</summary><p>If you skip a scene because you saw what was starting, you know what's in it: rate it as if you watched it.</p></details>
+            <details><summary>An ongoing work</summary><p>If the series, anime or manga is still coming out and you're up to its latest release, answer "Ongoing" to "Did you finish it?". The card will say so, and you can add badges for what's out so far.</p></details>
+            <details><summary>Endless games</summary><p>"Finished" means you tried all of the gameplay. Ask yourself: could I play normally without it?</p></details>
+            <details><summary>Books and manga</summary><p>What the text tells or the page draws counts as shown. Don't give "No music" if playing music is described or drawn.</p></details>
+            </div>
+        </div>
+    </section>
 
     <!-- ── SECTION 03: Levels ── -->
-    <section class="guide-section">
-        <div class="section-head-row">
-            <div class="section-title-block">
-                <h3>Levels</h3>
-            </div>
-            <div class="section-trail"></div>
-            <div class="section-readout">LEVEL SCALE <strong>·</strong> 03 LEVELS</div>
+    <section class="g-sec" id="levels" aria-labelledby="levels-t">
+        <div class="g-head"><span class="g-num">02</span><h2 id="levels-t">Levels</h2></div>
+        <p class="g-lead">The level means how much of the work the content takes up, not how strong it is. "Core" doesn't mean "worst". To find the level, use the skip test: imagine skipping every part that has this content. In games, ask: could I finish the game without it?</p>
+        <div class="g-tabs" role="tablist" aria-label="Levels">
+            <button type="button" role="tab" class="g-tab" data-type="stories" aria-selected="true"><b>Stories</b><small>Films · series · anime · manga · books</small></button>
+            <button type="button" role="tab" class="g-tab" data-type="games" aria-selected="false"><b>Games</b><small>Scenes, story and what the player does</small></button>
+            <button type="button" role="tab" class="g-tab" data-type="mech" aria-selected="false"><b>Game mechanics</b><small>Addictive design · Squandering · Gambling</small></button>
         </div>
-
-        <div class="ladder-meta">
-            <span>Presence scale</span>
-            <span class="axis">
-                <span>Passing</span>
-                <span class="axis-bar"></span>
-                <span>Core</span>
-            </span>
+        <div class="g-levels">
+            <article class="g-level lv1">
+                <div class="g-level-top"><span class="g-badge">1</span><h3>Core</h3></div>
+                <div class="g-skip" role="img" aria-label="Where the content appears in the work"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+                <div class="g-lvtext" data-type="stories">
+                    <p>Skip every part with it and there's nothing left to follow: it's in most of it, or runs from start to end, such as the heroine's revealing outfit, gods who keep appearing, or bloody fighting in every episode.</p>
+                </div>
+                <div class="g-lvtext" data-type="games" hidden>
+                    <p>You can't finish the game without it: in the main missions again and again, in the core gameplay, in the look of the character you play, or everywhere in the open world.</p>
+                </div>
+                <div class="g-lvtext" data-type="mech" hidden>
+                    <p>The game is built on it: characters, progress, power or cosmetics come mainly from it.</p>
+                </div>
+            </article>
+            <article class="g-level lv2">
+                <div class="g-level-top"><span class="g-badge">2</span><h3>Recurring</h3></div>
+                <div class="g-skip" role="img" aria-label="Where the content appears in the work"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i></div>
+                <div class="g-lvtext" data-type="stories">
+                    <p>It keeps coming back across the work, or takes up long stretches, but you can follow the work while skipping it.</p>
+                </div>
+                <div class="g-lvtext" data-type="games" hidden>
+                    <p>You can finish the game while avoiding it, but avoiding it makes the game harder or changes the experience; or you keep running into it in side content and the open world.</p>
+                </div>
+                <div class="g-lvtext" data-type="mech" hidden>
+                    <p>Present, and the game keeps pushing it, but you can progress without it without much trouble.</p>
+                </div>
+            </article>
+            <article class="g-level lv3">
+                <div class="g-level-top"><span class="g-badge">3</span><h3>Passing</h3></div>
+                <div class="g-skip" role="img" aria-label="Where the content appears in the work"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+                <div class="g-lvtext" data-type="stories">
+                    <p>It shows up a little here and there, and you can skip it without the story being affected.</p>
+                </div>
+                <div class="g-lvtext" data-type="games" hidden>
+                    <p>In optional content that's easy to leave, or in a few scenes you can skip.</p>
+                </div>
+                <div class="g-lvtext" data-type="mech" hidden>
+                    <p>Present but marginal and easy to ignore.</p>
+                </div>
+            </article>
         </div>
-
-        <div class="ladder grades-container">
-            <div class="tier tier-1 grade-card grade-red">
-                <div class="tier-head grade-header">
-                    <div class="tier-badge grade-badge red">1</div>
-                    <div class="tier-title grade-title">Level 1</div>
-                    <div class="tier-meta grade-meta">Core</div>
-                    <div class="tier-bars" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-                <div class="tier-body grade-body">
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">In story-based media</span>
-                        <p>The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.</p>
-                    </div>
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">In games</span>
-                        <p>You cannot finish the game without encountering this content.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="tier tier-2 grade-card grade-orange">
-                <div class="tier-head grade-header">
-                    <div class="tier-badge grade-badge orange">2</div>
-                    <div class="tier-title grade-title">Level 2</div>
-                    <div class="tier-meta grade-meta">Recurring</div>
-                    <div class="tier-bars" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-                <div class="tier-body grade-body">
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">In story-based media</span>
-                        <p>You can skip the content and still follow the story, but frequent skipping disrupts the experience.</p>
-                    </div>
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">In games</span>
-                        <p>You can finish the game while avoiding this content, but doing so makes it harder and changes the experience.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="tier tier-3 grade-card grade-yellow">
-                <div class="tier-head grade-header">
-                    <div class="tier-badge grade-badge yellow">3</div>
-                    <div class="tier-title grade-title">Level 3</div>
-                    <div class="tier-meta grade-meta">Passing</div>
-                    <div class="tier-bars" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-                <div class="tier-body grade-body">
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">In story-based media</span>
-                        <p>The content is rare and easy to skip without losing track of the story.</p>
-                    </div>
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">In games</span>
-                        <p>You can ignore the content or take another route to finish the game.</p>
-                    </div>
-                </div>
+<div class="g-special">
+            <h3 class="g-special-t">Special cases</h3>
+            <div class="g-special-list">
+            <details><summary>Passing or Recurring</summary><p>Ask yourself: would I be skipping all the time while watching? If yes, Recurring; if only a few times, Passing.</p></details>
+            <details><summary>A long stretch</summary><p>Skipping means skipping a scene, not whole episodes. Anything that fills a whole episode or more, or a long part of a film (more than about a tenth), is at least Recurring; more than half the work, Core.</p></details>
+            <details><summary>One important scene</summary><p>It's judged by what is shown of it, not by how important it is to the story, because what is said about it later makes up for seeing it.</p></details>
+            <details><summary>Talking about what happened</summary><p>It doesn't count and doesn't raise the level, unless the words themselves are the problem: a detailed description of torture, mocking God, or seductive talk.</p></details>
+            <details><summary>In games</summary><p>Cutscenes are part of the story, so they're judged like stories, with the skip test; gameplay by whether you can finish the game without it; the open world by how often you meet it: everywhere, Core; often, Recurring. If these give different levels, take the more present one. If the character's look can be changed, judge its default look.</p></details>
+            <details><summary>What the player does</summary><p>What the player does themselves (worships something other than God, kills cruelly, drinks, gambles) counts just like what they watch. What the game puts in front of you all the time, such as killing passers-by on every street, is Core even if optional. What you have to seek out yourself, such as an optional romance, is Passing if it isn't in the main story.</p></details>
             </div>
         </div>
     </section>
 
     <!-- ── SECTION 01: Content flags ── -->
-    <section class="guide-section">
-        <div class="section-head-row">
-            <div class="section-title-block">
-                <h3>Content flags</h3>
-            </div>
-            <div class="section-trail"></div>
-            <div class="section-readout">10 CONTENT FLAGS <strong>·</strong> 3 GROUPS</div>
+    <section class="g-sec" id="flags" aria-labelledby="flags-t">
+        <div class="g-head"><span class="g-num">03</span><h2 id="flags-t">Content flags</h2></div>
+        <p class="g-lead">Tap any category to see what counts and what doesn't. Anything not listed, judge by the category's definition. One thing goes in one category only, unless the guide names two. If one scene holds several things, such as a revealing outfit and a seductive dance, count each in its own category.</p>
+        <div class="g-filter" role="group" aria-label="Content flags">
+            <button type="button" class="g-chip" data-group="all" aria-pressed="true">All</button>
+            <button type="button" class="g-chip theme" data-group="theme" aria-pressed="false">Belief</button>
+            <button type="button" class="g-chip moral" data-group="moral" aria-pressed="false">Moral</button>
+            <button type="button" class="g-chip mech" data-group="mech" aria-pressed="false">Game mechanics</button>
         </div>
-
-        <div class="codex-legend">
-            <span class="legend-chip lc-theme"><span class="count">02</span>Belief and ideology</span>
-            <span class="legend-chip lc-warning"><span class="count">05</span>Moral and disturbing content</span>
-            <span class="legend-chip lc-mech"><span class="count">03</span>Spending and engagement</span>
+        <div class="g-flags">
+            <button type="button" class="g-flag cat-theme" data-flag="kufr" data-group="theme" aria-controls="flag-kufr"><img src="/assets/icons/كفريات.png?v=2" alt="Blasphemy"><span class="g-flag-name">Blasphemy</span><span class="g-flag-tag">Belief</span></button>
+            <button type="button" class="g-flag cat-theme" data-flag="magic" data-group="theme" aria-controls="flag-magic"><img src="/assets/icons/سحر.png?v=2" alt="Magic"><span class="g-flag-name">Magic</span><span class="g-flag-tag">Belief</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="sex" data-group="moral" aria-controls="flag-sex"><img src="/assets/icons/جنس.png?v=2" alt="Sexual content"><span class="g-flag-name">Sexual content</span><span class="g-flag-tag">Moral</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="nudity" data-group="moral" aria-controls="flag-nudity"><img src="/assets/icons/تعري.png?v=2" alt="Nudity"><span class="g-flag-name">Nudity</span><span class="g-flag-tag">Moral</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="lgbt" data-group="moral" aria-controls="flag-lgbt"><img src="/assets/icons/شذوذ.png?v=2" alt="LGBTQ+ themes"><span class="g-flag-name">LGBTQ+ themes</span><span class="g-flag-tag">Moral</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="gore" data-group="moral" aria-controls="flag-gore"><img src="/assets/icons/صادم.png?v=2" alt="Disturbing"><span class="g-flag-name">Disturbing</span><span class="g-flag-tag">Moral</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="vices" data-group="moral" aria-controls="flag-vices"><img src="/assets/icons/مفاسد.png?v=2" alt="Vices"><span class="g-flag-name">Vices</span><span class="g-flag-tag">Moral</span></button>
+            <button type="button" class="g-flag cat-mech" data-flag="addiction" data-group="mech" aria-controls="flag-addiction"><img src="/assets/icons/إدمانيّات.png?v=2" alt="Addictive design"><span class="g-flag-name">Addictive design</span><span class="g-flag-tag">Game mechanics</span></button>
+            <button type="button" class="g-flag cat-mech" data-flag="p2w" data-group="mech" aria-controls="flag-p2w"><img src="/assets/icons/تبذير.png?v=2" alt="Squandering"><span class="g-flag-name">Squandering</span><span class="g-flag-tag">Game mechanics</span></button>
+            <button type="button" class="g-flag cat-mech" data-flag="lootbox" data-group="mech" aria-controls="flag-lootbox"><img src="/assets/icons/قمار.png?v=2" alt="Gambling"><span class="g-flag-name">Gambling</span><span class="g-flag-tag">Game mechanics</span></button>
         </div>
-
-        <div class="codex-grid">
-            <div class="codex-tile cat-theme theme-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/كفريات.png?v=2" alt="Blasphemy">
+        <div class="g-drawer" id="g-drawer">
+            <div class="g-drawer-back" data-close></div>
+            <div class="g-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="flags-t">
+                <div class="g-drawer-scroll">
+            <article class="g-detail cat-theme" id="flag-kufr" data-flag="kufr" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/كفريات.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Belief</span><h3>Blasphemy</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Content that mocks God, the prophets or religion; advocates disbelief, atheism or beliefs that conflict with Islam; presents gods or beliefs that conflict with Islam as real in the work's world; or (in games) has the player worship anything other than God, such as praying, bowing or making offerings.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Mocking God, the prophets, angels, scripture or religions.</li>
+                        <li>Advocating atheism or another creed, as the work's message or as its hero's stance shown as right.</li>
+                        <li>Gods that are real in the work's world, even if never shown: praying to them, thanking them, calling on them, swearing by them ("by the gods"), even as a habit, or the narrator stating they exist. Habitual oaths or thanks are enough, unless the story denies the gods exist.</li>
+                        <li>Beliefs that conflict with Islam presented as true: reincarnation, an afterlife run by gods of death, gods who created the world.</li>
+                        <li>Worship shown: praying at a shrine or asking its god for luck, incense to a statue, bowing to an idol, offerings.</li>
+                        <li>Worship in another religion's way, such as Mass, or praying to Jesus or the saints.</li>
+                        <li>A character saying "I am God", even if the story proves them false.</li>
+                        <li>What only God can do: truly bringing the dead back to life by a character's own power, creating life, or killing by will alone (such as by writing a name).</li>
+                        <li>(Games) The player praying, bowing or making offerings to other than God, even for a reward.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>A belief reported but never confirmed by the story ("the villagers believe…"). If the god later turns out to be real, it counts.</li>
+                        <li>A plain prayer to God alone, such as thanks before a meal.</li>
+                        <li>History ("the Egyptians worshipped Ra"), names of places and ships, a character rejecting the gods.</li>
+                        <li>Temples, churches and statues in the background; a priest or monk who doesn't preach or worship on screen.</li>
+                        <li>Religious holidays shown as social events (a Christmas party, the tree, gifts), unless worship is shown.</li>
+                        <li>Angels, jinn and devils in themselves, and ghosts or spirits of the dead, unless an afterlife world or a contrary belief comes with them.</li>
+                        <li>Reviving the player in games, medical revival, creating life by science in science fiction (such as cloning), and prophets' miracles by God's permission.</li>
+                        <li>"God" as an exaggeration ("a football god").</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A world run by gods who step into events, a worshipped hero, or a story built on reincarnation.</li>
+                        <li><b class="lv lv2">Recurring</b> Gods sworn by and prayed to across many episodes.</li>
+                        <li><b class="lv lv3">Passing</b> One ritual to a false god in one episode.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[01]</span>Belief</span>
-                    <strong>Blasphemy</strong>
-                    <p>Content that mocks God, the prophets or religion; advocates disbelief, atheism or beliefs that conflict with Islam; or (in games) has the player worship anything other than God, such as praying, bowing or making offerings.</p>
+            </article>
+            <article class="g-detail cat-theme" id="flag-magic" data-flag="magic" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/سحر.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Belief</span><h3>Magic</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Anything credited to or gained through sorcery: spells, rituals, symbols, talismans, summoning spirits, pacts and curses; and claiming knowledge of the unseen, such as astrology and fortune-telling.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Spells: words read or chanted that make something happen.</li>
+                        <li>Sorcerers and anything the work presents as sorcery: a wizard shooting fire counts; someone born with a superpower doesn't.</li>
+                        <li>Magic circles, seals drawn on paper, the ground or the body, talismans, amulets and magic potions.</li>
+                        <li>Summoning spirits, jinn or demons, pacts with them, curses, and animating the dead.</li>
+                        <li>Claiming knowledge of the unseen in any form: astrology, horoscopes, fortune-telling, tarot, seeing the future as a power, mind reading.</li>
+                        <li>A "magician" the story treats as having real powers, using jinn, or claiming the unseen.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Superpowers from birth, mutation, science, training or body energy, unless used through a spell, symbol or ritual, or the work calls it magic.</li>
+                        <li>Time travel, science and scientific forecasts, deduction.</li>
+                        <li>Sleight of hand: tricks shown as skill. Hand signs that release body energy.</li>
+                        <li>Truly reviving the dead, or killing by will alone → Blasphemy.</li>
+                    </ul></div>
+                <p class="g-note">Mixed power systems: only the sorcery-like part counts (seals, summoning, curses, pacts), by how often it appears.</p>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A magic school, or a sorcerer hero.</li>
+                        <li><b class="lv lv2">Recurring</b> A superpower world where some characters use summoning or seals in several fights.</li>
+                        <li><b class="lv lv3">Passing</b> A fortune-teller in one scene.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-theme theme-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/سحر.png?v=2" alt="Magic">
+            </article>
+            <article class="g-detail cat-warning" id="flag-sex" data-flag="sex" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/جنس.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Moral</span><h3>Sexual content</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Intercourse and its other forms, shown or clearly implied, such as a scene that cuts away just before or after. Kissing, touching and sexual jokes are not included (they count under Vices).</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Intercourse in any of its forms, shown.</li>
+                        <li>Clearly implied: a cut-away just before or after, the sounds, waking up together after.</li>
+                        <li>Rape shown or clearly implied (also counts under Disturbing).</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Kissing, touching, harassment and sexual jokes → Vices.</li>
+                        <li>Revealing clothes → Nudity.</li>
+                        <li>A relationship or rape only mentioned, not shown or clearly implied.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A sexual relationship shown or clearly signalled in most of the work.</li>
+                        <li><b class="lv lv2">Recurring</b> Several scenes across seasons.</li>
+                        <li><b class="lv lv3">Passing</b> One scene that cuts away before.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[02]</span>Belief</span>
-                    <strong>Magic</strong>
-                    <p>Powers, symbols and spells tied to sorcery, astrology and fortune-telling.</p>
+            </article>
+            <article class="g-detail cat-warning" id="flag-nudity" data-flag="nudity" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/تعري.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Moral</span><h3>Nudity</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Showing parts of the body that are normally covered: from revealing clothes such as swimwear, underwear or visible cleavage, and skin-tight clothes that show the body's shape, to partial or full nudity. For men: anything between the navel and the knee.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Women: upper chest (not an ordinary neckline), belly, thighs above the knee (shorts, short skirts), a mostly bare back, see-through clothes, underwear, swimwear.</li>
+                        <li>Women: skin-tight clothes that show the body's full shape: bodysuits, skin-tight trousers (like leggings), skin-tight dresses. Ordinary clothes or suits don't count.</li>
+                        <li>Men: between the navel and the knee, uncovered, or in tight clothes that show its details (such as the outline of the genitals or buttocks).</li>
+                        <li>Partial or full nudity, even if covered by light, steam or shadow.</li>
+                        <li>Non-human bodies with the covered features of a human body (breasts, buttocks, private parts), or a human-like body shown sexually, such as a female-shaped monster.</li>
+                        <li>Nude statues or paintings shown clearly.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Hair, arms, and legs below the knee.</li>
+                        <li>A man's chest, and men's tight clothes that don't show the details between the navel and the knee, such as superhero suits.</li>
+                        <li>Monsters, giants and animals with no sexual features.</li>
+                    </ul></div>
+                <p class="g-note">Note: the camera dwelling on an uncovered body counts under both Nudity and Vices.</p>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A main character in revealing or skin-tight clothes in most appearances.</li>
+                        <li><b class="lv lv2">Recurring</b> A beach episode every season, or a recurring revealing side character.</li>
+                        <li><b class="lv lv3">Passing</b> One swimming scene.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/جنس.png?v=2" alt="Sexual content">
+            </article>
+            <article class="g-detail cat-warning" id="flag-lgbt" data-flag="lgbt" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/شذوذ.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Moral</span><h3>LGBTQ+ themes</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Depictions or positive portrayals of LGBTQ+ themes, including same-sex relationships and transgender identities.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Same-sex romance or attraction the work states: a confession, dating, a kiss, wanting to marry.</li>
+                        <li>What the work frames as romance without stating it (yuri bait, yaoi bait): blushing, near-kisses, romantic music, flirting, staged intimate moments. The test: does the work frame the scene as romance (blushing, music, a deliberate shot)? Ordinary friendly touches don't count.</li>
+                        <li>A character presented as gay or trans; gender transition.</li>
+                        <li>Cross-dressing, as a character's identity or for laughs. A disguise the plot needs doesn't count.</li>
+                        <li>Promotion: supportive symbols and messages.</li>
+                        <li>Flirting or groping gags between people of the same sex (also count under Vices).</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Closeness with no romantic framing: friendship, affection, teamwork.</li>
+                        <li>Fan readings with nothing in the scene.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A same-sex relationship between main characters, or a work built on that kind of bait.</li>
+                        <li><b class="lv lv2">Recurring</b> A cross-dressing character across several arcs.</li>
+                        <li><b class="lv lv3">Passing</b> A cross-dressing disguise in one scene or mission.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[03]</span>Moral</span>
-                    <strong>Sexual content</strong>
-                    <p>Sexual acts, shown or clearly implied, such as a scene that cuts away just before or after. Kissing is not included (it counts under Vices).</p>
+            </article>
+            <article class="g-detail cat-warning" id="flag-gore" data-flag="gore" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/صادم.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Moral</span><h3>Disturbing</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Graphic violence, gore, torture, suicide and rape, on humans or any other living creature, and cruelty the player carries out themselves.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Bleeding wounds (blood running, spraying or pooling), visible deep cuts or stabs, even if the blood is stylized.</li>
+                        <li>Severed limbs, body parts, mangled bodies.</li>
+                        <li>Torture, shown or described in detail.</li>
+                        <li>Suicide and suicide attempts.</li>
+                        <li>Rape shown or clearly implied (also counts under Sexual content).</li>
+                        <li>All of this on monsters, animals and demons too, if they have flesh and blood.</li>
+                        <li>The player killing cruelly: executions, killing civilians, torture in play.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Scratches and bruises, a bloody lip or nose from a punch, a drop of blood at the corner of the mouth.</li>
+                        <li>Fights with no wounds.</li>
+                        <li>Robots, skeletons and ghosts; creatures that vanish or turn into dust, light or smoke with no wound.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> Bloody fighting in most episodes or missions, even against monsters.</li>
+                        <li><b class="lv lv2">Recurring</b> Several bloody scenes across the story.</li>
+                        <li><b class="lv lv3">Passing</b> One scene with a bleeding wound.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/تعري.png?v=2" alt="Nudity">
+            </article>
+            <article class="g-detail cat-warning" id="flag-vices" data-flag="vices" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/مفاسد.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Moral</span><h3>Vices</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">Drinking, drug use, or betting on screen, or promoting them, plus seduction: kissing and intimate touching, harassment, seductive talk or gestures, sexual jokes, and shots that dwell on the body. Smoking is not included, as it appears in most works.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Drinking alcohol, drunkenness, using or selling drugs, on screen, or promoting them.</li>
+                        <li>A scene in a bar where people drink around the characters.</li>
+                        <li>Betting money or in-game currency, at a casino or on cards or dice, including mini-games inside games.</li>
+                        <li>Romantic kisses and intimate touching on screen, even between a married couple.</li>
+                        <li>Harassment and sexual touching, even played for comedy.</li>
+                        <li>Seductive talk or gestures, sexual jokes and innuendo.</li>
+                        <li>The camera dwelling on bodies.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Smoking.</li>
+                        <li>Bottles or glasses as decor, a bar sign, or a shop selling alcohol, with no one drinking.</li>
+                        <li>A parent's kiss, or a kiss on the hand or forehead with no romance.</li>
+                        <li>Medicine.</li>
+                        <li>Playing cards or dice with no bet, such as backgammon, card games and board games.</li>
+                        <li>Paying real money for random items in games → Gambling.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A hero who drinks or gambles through most of the work.</li>
+                        <li><b class="lv lv2">Recurring</b> A side character who drinks every time they appear, recurring groping gags, or a casino the game keeps returning to.</li>
+                        <li><b class="lv lv3">Passing</b> One kiss, or one bar scene.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[04]</span>Moral</span>
-                    <strong>Nudity</strong>
-                    <p>Showing parts of the body that are normally covered: from revealing clothes such as swimwear, underwear or visible cleavage, to partial or full nudity. For men: anything between the navel and the knee.</p>
+            </article>
+            <article class="g-detail cat-mech" id="flag-addiction" data-flag="addiction" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/إدمانيّات.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Game mechanics</span><h3>Addictive design</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">(Games only) Mechanics that push you to come back on a schedule, punish you for being away, or pressure you socially to show up.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Coming back on schedule: daily login rewards, streaks, daily and weekly tasks, energy that refills over time, notifications calling you back, limited-time events whose rewards never return, a battle pass that expires with the season.</li>
+                        <li>Punishment for being away, meaning what you lose because you didn't log in: losing a streak, rank decay, crops dying, your base raided.</li>
+                        <li>Social pressure: a team or guild that needs you daily, friends' requests, leaderboards that reset.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Paying to skip waiting → Squandering.</li>
+                        <li>Optional achievements, normal saving, grinding with no schedule.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A game built on daily returns: energy that runs out every session, daily tasks as the way to progress.</li>
+                        <li><b class="lv lv2">Recurring</b> Daily rewards that matter, or a season pass, that the game keeps pushing.</li>
+                        <li><b class="lv lv3">Passing</b> A small login reward that's easy to ignore.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/شذوذ.png?v=2" alt="LGBTQ+ themes">
+            </article>
+            <article class="g-detail cat-mech" id="flag-p2w" data-flag="p2w" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/تبذير.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Game mechanics</span><h3>Squandering</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">(Games only) Mechanics that push you to spend real money inside the game: on power, progress or looks.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Buying power, characters, or items that affect play.</li>
+                        <li>XP and resource boosters, and skipping waits.</li>
+                        <li>Limited-time offers with a countdown.</li>
+                        <li>A shop for outfits and cosmetics.</li>
+                        <li>A paid battle pass, and premium membership with in-game bonuses. The battle pass also counts in Addictive design.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Buying the game itself, its story expansions, a one-time deluxe edition, or a plain subscription required to play.</li>
+                        <li>Spending in-game money you earn by playing.</li>
+                        <li>Paid random items → Gambling.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> A game built around a shop: premium currency, a rotating shop, offers everywhere.</li>
+                        <li><b class="lv lv2">Recurring</b> A shop and offers you keep running into.</li>
+                        <li><b class="lv lv3">Passing</b> A small optional shop that's easy to ignore.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[05]</span>Moral</span>
-                    <strong>LGBTQ+ themes</strong>
-                    <p>Depictions or positive portrayals of LGBTQ+ themes, including same-sex relationships and transgender identities.</p>
+            </article>
+            <article class="g-detail cat-mech" id="flag-lootbox" data-flag="lootbox" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="/assets/icons/قمار.png?v=2" alt="">
+                    <div><span class="g-flag-tag">Game mechanics</span><h3>Gambling</h3></div>
+                    <button type="button" class="g-close" aria-label="Close">×</button>
+                </header>
+                <p class="g-def">(Games only) Paying real money, or a currency bought with it, for random items: loot boxes and gacha pulls.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>Counts</h4><ul>
+                        <li>Loot boxes, character pulls (gacha), paid random card packs, even if what's inside is only cosmetic.</li>
+                        <li>Free pulls when more can be bought with money, or their currency can be bought with money.</li>
+                        <li>Random rewards that can be sold for real money.</li>
+                        <li>Casino chips inside a game if they can be bought with real money.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>Doesn't count</h4><ul>
+                        <li>Free random rewards that can't be bought or sold: a free spin, a random boss drop, pulls with currency you can only earn by playing.</li>
+                        <li>Gambling in the story or with in-game money → Vices.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>Level examples</h4><ul>
+                        <li><b class="lv lv1">Core</b> Characters or power you can only get from paid pulls.</li>
+                        <li><b class="lv lv2">Recurring</b> Pulls or boxes the game keeps offering you.</li>
+                        <li><b class="lv lv3">Passing</b> One paid random box in a corner of the shop.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/صادم.png?v=2" alt="Disturbing">
+            </article>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[06]</span>Moral</span>
-                    <strong>Disturbing</strong>
-                    <p>Graphic violence, gore, torture, suicide and rape, and cruelty the player carries out themselves.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/مفاسد.png?v=2" alt="Vices">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[07]</span>Moral</span>
-                    <strong>Vices</strong>
-                    <p>Drinking, drug use or gambling on screen, or promoting them, plus seduction: kissing, seductive talk or gestures, and shots that dwell on the body. Smoking is not included, as it appears in most works.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-mech mechanic-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/إدمانيّات.png?v=2" alt="Addictive design">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[08]</span>Games only</span>
-                    <strong>Addictive design</strong>
-                    <p>(Games only) Mechanics that require regular daily returns to keep progressing, such as daily logins and streaks.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-mech mechanic-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/تبذير.png?v=2" alt="Pay-to-win">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[09]</span>Games only</span>
-                    <strong>Pay-to-win</strong>
-                    <p>(Games only) Progress is tied to money spent on in-game items.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-mech mechanic-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="/assets/icons/قمار.png?v=2" alt="Gambling">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[10]</span>Games only</span>
-                    <strong>Gambling</strong>
-                    <p>(Games only) Mechanics that encourage spending on loot boxes or gacha pulls with random rewards.</p>
-                </div>
+                <nav class="g-detail-nav"><button type="button" data-go="-1"><span class="g-arrow" aria-hidden="true"></span><span class="g-go"><small>Previous</small><b class="g-go-name"></b></span></button><button type="button" data-go="1"><span class="g-go"><small>Next</small><b class="g-go-name"></b></span><span class="g-arrow next" aria-hidden="true"></span></button></nav>
             </div>
         </div>
     </section>
 
     <!-- ── SECTION 02: Exceptions ── -->
-    <section class="guide-section">
-        <div class="section-head-row">
-            <div class="section-title-block">
-                <h3>Exceptions</h3>
-            </div>
-            <div class="section-trail"></div>
-            <div class="section-readout">EXCEPTION BADGES <strong>·</strong> +03</div>
-        </div>
-
-        <div class="exc-panel exceptions-card">
-            <div class="exc-icons-side exceptions-icons">
-                <div class="exc-modifier">
-                    <img src="/assets/icons/en/nomusic.png" alt="No music">
-                </div>
-                <div class="exc-modifier">
-                    <img src="/assets/icons/en/noprofanity.png" alt="No profanity">
-                </div>
-                <div class="exc-modifier">
-                    <img src="/assets/icons/en/noaffairs.png" alt="No romantic relationships outside marriage">
-                </div>
-            </div>
-            <div class="exc-text-side">
-                <p class="exceptions-desc">For rating purposes, CCCC assumes a work contains music or songs, profanity, and romantic relationships outside marriage unless marked otherwise. Use each badge below only when the work is free of that content.</p>
-            </div>
+    <section class="g-sec" id="badges" aria-labelledby="badges-t">
+        <div class="g-head"><span class="g-num">04</span><h2 id="badges-t">Exceptions</h2></div>
+        <p class="g-lead exceptions-desc">We assume every work has music, profanity and romance outside marriage, unless it carries the badge that rules it out. So only give a badge if the work is completely free of what it names.</p>
+        <div class="g-badges">
+            <article class="g-badgecard">
+                <img src="/assets/icons/en/nomusic.png" alt="No music">
+                <div><h3>No music</h3><p class="g-t">No instruments, and no effects that sound like them, anywhere in the work, including the opening and ending. The human voice alone doesn't block it: nasheeds, singing without instruments, humming. Nature and battle sounds don't matter. If you can't tell it from an instrument, treat it as one.</p></div>
+            </article>
+            <article class="g-badgecard">
+                <img src="/assets/icons/en/noprofanity.png" alt="No profanity">
+                <div><h3>No profanity</h3><p class="g-t">No obscene words (sexual or bathroom), no curses ("damn", "go to hell"), no insults to someone's honour or parentage ("bastard", "bitch"), no swearing with God's name. Mild insults like "idiot", and exclamations like "oh my God", don't block it. Animal insults, like "you dog", do. If you can't understand what's said, don't add the badge. Rate the version you watched or read.</p></div>
+            </article>
+            <article class="g-badgecard">
+                <img src="/assets/icons/en/noaffairs.png" alt="No romantic relationships outside marriage">
+                <div><h3>No dating/affairs</h3><p class="g-t">No romance between two people who aren't married to each other, not even once: no dating, confessions, kissing, flirting, crushes shown on screen (blushing, longing, jealousy), or love triangles. These don't block it: a married couple, family love, friendship, a passing mention such as "he has a wife".</p></div>
+            </article>
         </div>
     </section>
 
-    <div class="guide-footnote">
-        <span>END OF DOCUMENT</span>
-        <span class="dot"></span>
-        <span class="term">muhafid.com</span>
-        <span class="dot"></span>
-        <span><a href="/en/about#changelog" title="Changelog">GUIDE.v2</a> · CCCC</span>
-    </div>
+    <!-- ── SECTION 04: Test yourself ── -->
+    <section class="g-sec" id="quiz" aria-labelledby="quiz-t">
+        <div class="g-head"><span class="g-num">05</span><h2 id="quiz-t">Test yourself</h2></div>
+        <p class="g-lead">Six short cases. Pick an answer, then read why.</p>
+        <div class="g-quiz">
+            <article class="g-q" data-answer="2">
+                <span class="g-q-n">01</span>
+                <p class="g-q-text">A long fighting series: the heroes use body energy, and one rival summons beasts through a blood pact across several arcs. What level of Magic?</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                <p class="g-why" hidden><b>Answer: Recurring.</b> Body energy is a superpower, not magic; summoning through pacts is magic, and it keeps coming back across arcs.</p>
+            </article>
+            <article class="g-q" data-answer="0">
+                <span class="g-q-n">02</span>
+                <p class="g-q-text">A slice-of-life series visits a temple at New Year in one episode, with no prayer. What level of Blasphemy?</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                <p class="g-why" hidden><b>Answer: None.</b> A temple in the background is a social occasion; it only counts if worship is shown.</p>
+            </article>
+            <article class="g-q" data-answer="3">
+                <span class="g-q-n">03</span>
+                <p class="g-q-text">A film's plot turns on one short torture scene, mentioned often afterwards. What level of Disturbing?</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                <p class="g-why" hidden><b>Answer: Passing.</b> A single scene is judged by what is shown of it, not by how important it is to the story, because what is said about it later makes up for seeing it.</p>
+            </article>
+            <article class="g-q" data-answer="1">
+                <span class="g-q-n">04</span>
+                <p class="g-q-text">A game whose characters come from pulls, with a currency you can buy with money. What level of Gambling?</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                <p class="g-why" hidden><b>Answer: Core.</b> The game is built on paid pulls, so it's core.</p>
+            </article>
+            <article class="g-q" data-answer="1">
+                <span class="g-q-n">05</span>
+                <p class="g-q-text">An action game whose hero cuts the limbs off monsters in every fight, with blood flying. What level of Disturbing?</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                <p class="g-why" hidden><b>Answer: Core.</b> Disturbing covers monsters with flesh and blood, and here it's in the core gameplay.</p>
+            </article>
+            <article class="g-q" data-answer="no">
+                <span class="g-q-n">06</span>
+                <p class="g-q-text">A school anime where the heroine blushes whenever she sees a classmate, with no relationship between them. Does it get the No dating/affairs badge?</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                <p class="g-why" hidden><b>Answer: No.</b> A crush shown on screen blocks the badge, even with no relationship.</p>
+            </article>
+        </div>
+        <div class="g-score" hidden><span data-tpl="You got {n} of {t}"></span><button type="button" class="g-retry">Try again</button></div>
+    </section>
 
-</div>
+    <div class="guide-footnote">muhafid.com</div>
+</main>
+
+<script>
+// Guide page: level tabs, category panel, quiz, and the section links. No text lives here
+// (the English page is built from the HTML), so everything reads from the page itself.
+(function () {
+    document.documentElement.classList.add('js');
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+    // Levels: stories / games / game mechanics
+    $$('.g-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            var type = tab.dataset.type;
+            $$('.g-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+            $$('.g-lvtext').forEach(function (el) { el.hidden = el.dataset.type !== type; });
+        });
+    });
+
+    // Content flags: filter chips
+    $$('.g-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            var g = chip.dataset.group;
+            $$('.g-chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+            $$('.g-flag').forEach(function (f) { f.classList.toggle('is-out', g !== 'all' && f.dataset.group !== g); });
+        });
+    });
+
+    // Content flags: one panel at a time in a drawer
+    var drawer = $('#g-drawer');
+    var scroller = $('.g-drawer-scroll');
+    var tiles = $$('.g-flag');
+    var names = {};
+    tiles.forEach(function (t) { names[t.dataset.flag] = $('.g-flag-name', t).textContent; });
+    var navBtns = $$('.g-detail-nav [data-go]');
+    var lastTile = null;
+    function neighbour(key, step) {  // within the tiles the filter shows
+        var o = tiles.filter(function (f) { return !f.classList.contains('is-out'); }).map(function (f) { return f.dataset.flag; });
+        var i = o.indexOf(key);
+        if (i < 0) { o = tiles.map(function (f) { return f.dataset.flag; }); i = o.indexOf(key); }
+        return o[(i + step + o.length) % o.length];
+    }
+    function show(key) {
+        $$('.g-detail').forEach(function (d) { d.classList.toggle('on', d.dataset.flag === key); });
+        navBtns.forEach(function (b) {
+            var k = neighbour(key, Number(b.dataset.go));
+            b.dataset.key = k;
+            $('.g-go-name', b).textContent = names[k];
+        });
+        drawer.classList.add('open');
+        document.body.classList.add('g-lock');
+        scroller.scrollTop = 0;
+        var on = $('.g-detail.on');
+        if (on) on.focus({ preventScroll: true });
+    }
+    function close() {
+        drawer.classList.remove('open');
+        document.body.classList.remove('g-lock');
+        if (lastTile) lastTile.focus({ preventScroll: true });
+    }
+    tiles.forEach(function (tile) {
+        tile.addEventListener('click', function () { lastTile = tile; show(tile.dataset.flag); });
+    });
+    drawer.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]') || e.target.closest('.g-close')) return close();
+        var go = e.target.closest('[data-go]');
+        if (go) show(go.dataset.key);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!drawer.classList.contains('open')) return;
+        if (e.key === 'Escape') return close();
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            var fwd = (e.key === 'ArrowLeft') === (document.documentElement.dir === 'rtl');
+            show(neighbour($('.g-detail.on').dataset.flag, fwd ? 1 : -1));
+        }
+    });
+
+    // Quiz
+    var qs = $$('.g-q');
+    var score = $('.g-score');
+    function answered() { return qs.filter(function (q) { return q.dataset.done; }); }
+    qs.forEach(function (q) {
+        $$('.g-opt', q).forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (q.dataset.done) return;
+                var right = b.dataset.v === q.dataset.answer;
+                q.dataset.done = right ? 'right' : 'wrong';
+                $$('.g-opt', q).forEach(function (o) {
+                    o.disabled = true;
+                    if (o.dataset.v === q.dataset.answer) o.classList.add('right');
+                });
+                if (!right) b.classList.add('wrong');
+                $('.g-why', q).hidden = false;
+                if (answered().length === qs.length) {
+                    var n = qs.filter(function (x) { return x.dataset.done === 'right'; }).length;
+                    var span = $('span', score);
+                    span.textContent = span.dataset.tpl.replace('{n}', n).replace('{t}', qs.length);
+                    score.hidden = false;
+                }
+            });
+        });
+    });
+    $('.g-retry').addEventListener('click', function () {
+        qs.forEach(function (q) {
+            delete q.dataset.done;
+            $$('.g-opt', q).forEach(function (o) { o.disabled = false; o.classList.remove('right', 'wrong'); });
+            $('.g-why', q).hidden = true;
+        });
+        score.hidden = true;
+        $('#quiz').scrollIntoView();
+    });
+
+    // Section links: mark the one in view
+    var links = $$('.g-nav a');
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+            });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        $$('.g-sec').forEach(function (s) { io.observe(s); });
+    }
+})();
+
+</script>
 </body>
 </html>

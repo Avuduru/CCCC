@@ -53,567 +53,282 @@
         window.addEventListener('resize', updateAppScale);
         window.addEventListener('DOMContentLoaded', updateAppScale);
         updateAppScale();
+        document.documentElement.classList.add('js');
     </script>
 
     <style>
-        /* ============================================
-           GUIDE — CODEX / HUD REDESIGN
-           ============================================ */
-        :root {
-            --g-bg:        var(--bg, #0e1014);
-            --g-ink-0:     var(--ink-0, #14181f);
-            --g-ink-1:     var(--ink-1, #1a1f28);
-            --g-ink-2:     var(--ink-2, #232a35);
-            --g-line:      var(--line, rgba(255,255,255,0.09));
-            --g-line-2:    var(--line-2, rgba(255,255,255,0.15));
-            --g-text-0:    var(--text-0, #e9edf2);
-            --g-text-1:    var(--text-1, #a4adb8);
-            --g-text-2:    var(--text-2, #6a7280);
-            --g-acc:       var(--acc, #c8ff5e);
-            --g-acc-glow:  var(--acc-glow, rgba(200,255,94,0.55));
-            --g-purple:    var(--theme-purple, #b07cff);
-            --g-red:       var(--accent-red, #ff5a5a);
-            --g-teal:      var(--mech-teal, #34d0b8);
-            --g-grade-1:   var(--grade-red, #ff5a5a);
-            --g-grade-2:   var(--grade-orange, #ffa552);
-            --g-grade-3:   var(--grade-yellow, #ffd84a);
-            --font-pixel:  'Silkscreen', 'JetBrains Mono', monospace;
-        }
-
-        html, body { scroll-behavior: smooth; min-height: 100vh; }
-
-        /* ── Shell ─────────────────────────────── */
-        .guide-shell {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            padding: 18px 22px 64px;
-            max-width: 1680px;
-            margin: 0 auto;
-            position: relative;
-            zoom: var(--app-zoom, 1);
-        }
-        /* Faint global CRT scanlines */
-        .guide-shell::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            background-image: repeating-linear-gradient(
-                0deg,
-                transparent 0,
-                transparent 2px,
-                rgba(255,255,255,0.012) 2px,
-                rgba(255,255,255,0.012) 3px
-            );
-            z-index: 0;
-        }
-        .guide-shell > * { position: relative; z-index: 1; }
-
-        /* ── Topbar back link ── */
-        .guide-back {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--g-text-1);
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            text-decoration: none;
-            transition: color 0.15s;
-        }
-        .guide-back:hover { color: var(--g-acc); }
+        /* Guide page (GUIDE.v3 layout). Site tokens come from style.v3.css. Logical sides only
+           (inline-start/end), so the English page mirrors without extra rules. */
+        html { scroll-behavior: smooth; }
+        body { background: var(--ink-1); }
+        .guide-topbar-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
+        .guide-back { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px;
+            color: var(--text-1); letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; }
+        .guide-back:hover { color: var(--acc); }
         .guide-nav { display: flex; align-items: center; gap: 22px; }
-        .guide-back:hover .status-dot { box-shadow: 0 0 12px var(--g-acc-glow), 0 0 0 3px rgba(200,255,94,0.2); }
 
-        /* ============================================
-           PAGE HEADER
-           ============================================ */
-        .guide-page-header {
-            padding: 56px 0 36px;
-            border-bottom: 1px solid var(--g-line);
-            display: grid;
-            grid-template-columns: 1fr auto;
-            align-items: end;
-            gap: 32px;
-        }
-        .guide-page-header .header-left .kicker {
-            display: inline-flex;
-            margin-bottom: 18px;
-        }
-        .guide-page-header h1 {
-            margin: 0;
-            font-size: 64px;
-            font-family: var(--font-ar);
-            font-weight: 700;
-            color: var(--g-text-0);
-            line-height: 0.95;
-            letter-spacing: -0.5px;
-        }
-        .header-bar-readout {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--g-text-2);
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-            padding-bottom: 4px;
-        }
-        .header-bar-readout .pixel-bar {
-            display: inline-flex;
-            gap: 2px;
-        }
-        .header-bar-readout .pixel-bar span {
-            width: 8px;
-            height: 14px;
-            background: var(--g-acc);
-            box-shadow: 0 0 6px var(--g-acc-glow);
-        }
-        .header-bar-readout .pixel-bar span:nth-child(n+8) {
-            background: var(--g-line-2);
-            box-shadow: none;
-        }
-        .header-bar-readout .meta-row {
-            display: flex;
-            gap: 14px;
-            align-items: center;
-        }
-        .header-bar-readout .meta-row .pulse {
-            width: 6px; height: 6px;
-            background: var(--g-acc);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--g-acc-glow);
-            animation: pulse 1.6s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.35; }
-        }
+        /* One spacing scale for the whole page */
+        .g-page { --gap: 16px; --pad: 22px; --r: 16px; max-width: 1180px; margin: 0 auto; padding: 0 28px 72px; }
+        .g-hero { padding: 44px 0 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 40px; }
+        .g-hero .kicker { grid-column: 1 / -1; margin-bottom: 6px; }
+        .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 58px; line-height: 1; color: var(--text-0); }
+        .g-intro { margin: 10px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17.5px; line-height: 1.75; color: var(--text-1); }
+        .g-intro a { color: var(--acc); text-underline-offset: 4px; }
+        .g-ver { margin: 0 0 6px; }
+        .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc);
+            text-decoration: none; padding: 5px 11px; border-radius: 999px; background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.25); }
 
-        /* ============================================
-           SECTION CHROME
-           ============================================ */
-        .guide-section {
-            padding: 48px 0 56px;
-            border-bottom: 1px solid var(--g-line);
-            position: relative;
-        }
-        .guide-section:last-child { border-bottom: none; padding-bottom: 24px; }
+        /* Section links, pinned while scrolling */
+        .g-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+            padding: 10px 0; background: rgba(13,15,20,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+        .g-nav::-webkit-scrollbar { display: none; }
+        .g-nav a { flex: none; padding: 7px 15px; border-radius: 999px; font-family: var(--font-body); font-size: 15px;
+            color: var(--text-1); text-decoration: none; transition: background .15s, color .15s; }
+        .g-nav a:hover { color: var(--text-0); }
+        .g-nav a.on { background: var(--ink-3); color: var(--text-0); box-shadow: inset 0 0 0 1px var(--line-bright); }
 
-        .section-head-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 28px;
-            gap: 24px;
-        }
-        .section-title-block {
-            display: flex;
-            align-items: baseline;
-            gap: 18px;
-        }
-        .section-title-block .section-num {
-            font-family: var(--font-pixel);
-            font-size: 14px;
-            color: var(--g-acc);
-            letter-spacing: 2px;
-            padding: 6px 10px;
-            border: 1px solid var(--g-acc);
-            box-shadow: 0 0 12px rgba(200,255,94,0.18), inset 0 0 12px rgba(200,255,94,0.05);
-            line-height: 1;
-            border-radius: 0;
-        }
-        .section-title-block h3 {
-            margin: 0;
-            font-family: var(--font-ar);
-            font-size: 38px;
-            font-weight: 700;
-            color: var(--g-text-0);
-            line-height: 1;
-        }
-        .section-head-row .section-trail {
-            flex: 1;
-            height: 1px;
-            background: repeating-linear-gradient(
-                90deg,
-                var(--g-line-2) 0,
-                var(--g-line-2) 4px,
-                transparent 4px,
-                transparent 8px
-            );
-            margin: 0 16px;
-        }
-        .section-readout {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--g-text-2);
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-        .section-readout strong {
-            color: var(--g-text-1);
-            font-weight: 500;
-        }
+        .g-sec { padding-top: 60px; scroll-margin-top: 60px; }
+        .g-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .g-num { font-family: var(--font-mono); font-size: 12px; color: var(--acc); background: var(--acc-deep);
+            border: 1px solid rgba(200,255,94,0.25); padding: 4px 8px; border-radius: 6px; }
+        .g-head h2 { margin: 0; font-family: var(--font-ar); font-size: 42px; line-height: 1; color: var(--text-0); }
+        .g-lead { margin: 0 0 20px; max-width: 780px; font-family: var(--font-body); font-size: 16.5px; line-height: 1.8; color: var(--text-1); }
+        .g-t, .g-sec p { font-family: var(--font-body); }
+        /* "Special cases": titles only, each opens with a tap */
+        .g-special { margin-top: calc(var(--gap) + 6px); }
+        .g-special-t { margin: 0 0 10px; font-family: var(--font-ar); font-size: 23px; color: var(--text-0); }
+        .g-special-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
+        .g-special details { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s; }
+        .g-special details[open] { border-color: var(--line-bright); }
+        .g-special summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 11px 16px; font-family: var(--font-ar); font-size: 21px; line-height: 1.2; color: var(--text-0); }
+        .g-special summary::-webkit-details-marker { display: none; }
+        .g-special summary::after { content: '+'; flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+            background: var(--ink-3); color: var(--acc); font-family: var(--font-mono); font-size: 17px; line-height: 1; }
+        .g-special details[open] summary::after { content: '−'; }
+        .g-special summary:hover { color: var(--acc); }
+        .g-special summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 12px; }
+        .g-special details p { margin: 0; padding: 0 16px 14px; font-family: var(--font-body); font-size: 15px; line-height: 1.8; color: var(--text-1); }
+        .g-sec h3, .g-sec h4 { font-weight: 700; }
+        .g-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); }
 
-        /* ============================================
-           SECTION 01 — CODEX GRID
-           ============================================ */
-        .codex-legend {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-        }
-        .codex-legend .legend-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-family: var(--font-ar);
-            font-size: 16px;
-            font-weight: 600;
-            letter-spacing: 0;
-            padding: 10px 18px 10px 20px;
-            border-radius: 2px;
-            border: 1px solid;
-        }
-        .codex-legend .legend-chip::before {
-            content: '';
-            width: 7px; height: 7px;
-            border-radius: 50%;
-        }
-        .legend-chip.lc-theme  { color: var(--g-purple); background: rgba(176,124,255,0.07); border-color: rgba(176,124,255,0.30); }
-        .legend-chip.lc-theme::before  { background: var(--g-purple); box-shadow: 0 0 8px rgba(176,124,255,0.7); }
-        .legend-chip.lc-warning { color: var(--g-red); background: rgba(255,90,90,0.07); border-color: rgba(255,90,90,0.28); }
-        .legend-chip.lc-warning::before { background: var(--g-red); box-shadow: 0 0 8px rgba(255,90,90,0.65); }
-        .legend-chip.lc-mech   { color: var(--g-teal); background: rgba(52,208,184,0.07); border-color: rgba(52,208,184,0.28); }
-        .legend-chip.lc-mech::before   { background: var(--g-teal); box-shadow: 0 0 8px rgba(52,208,184,0.65); }
-        .legend-chip .count { color: var(--g-text-2); margin-right: 4px; font-weight: 400; }
+        /* 01 How to rate */
+        .g-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+        .g-step { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px var(--pad) 20px; }
+        .g-step-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .g-step-n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+            background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3); color: var(--acc); font-family: var(--font-mono); font-size: 15px; }
+        .g-step h3 { margin: 0; font-family: var(--font-ar); font-size: 26px; line-height: 1.1; color: var(--text-0); }
+        .g-step .g-t { margin: 0; font-size: 15px; line-height: 1.75; color: var(--text-1); }
+        .g-golden { margin-top: var(--gap); padding: 22px var(--pad) var(--pad); border-radius: 18px; border: 1px solid rgba(200,255,94,0.22);
+            background: linear-gradient(160deg, rgba(46,58,20,0.55), rgba(20,23,30,0.9) 60%); }
+        .g-golden-l { margin: 0 0 6px; text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--acc); }
+        .g-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+        .g-side { display: flex; flex-direction: column; gap: 10px; }
+        .g-side-h { margin: 0 0 2px; text-align: center; font-family: var(--font-ar) !important; font-size: 30px; line-height: 1.3; color: var(--text-0); }
+        .g-side.warn .g-side-h { color: #ffb874; }
+        .g-case { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px;
+            border-radius: 12px; background: var(--ink-1); border-inline-start: 4px solid var(--text-3); }
+        .g-case.warn { border-inline-start-color: var(--accent-orange); }
+        .g-if { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--text-1); }
+        .g-then { flex: none; font-family: var(--font-ar); font-size: 23px; font-weight: 700; color: var(--text-0); }
+        .g-case.warn .g-then { color: #ffb874; }
 
-        .codex-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+        /* 02 Levels */
+        .g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .g-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 16px; border-radius: 12px;
+            border: 1px solid var(--line); background: var(--ink-2); color: var(--text-1); cursor: pointer; text-align: start; font: inherit; }
+        .g-tab b { font-family: var(--font-ar); font-size: 21px; line-height: 1.1; }
+        .g-tab small { font-family: var(--font-body); font-size: 12px; color: var(--text-2); }
+        .g-tab:hover { border-color: var(--line-bright); }
+        .g-tab[aria-selected="true"] { border-color: rgba(200,255,94,0.5); background: var(--acc-deep); color: var(--text-0); }
+        .g-tab[aria-selected="true"] small { color: var(--text-1); }
+        .g-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+        .g-level { --lv: var(--accent-red); --lvt: #ff8585; background: var(--ink-2); border: 1px solid var(--line);
+            border-top: 4px solid var(--lv); border-radius: var(--r); padding: 18px var(--pad) 20px; }
+        .g-level.lv2 { --lv: var(--accent-orange); --lvt: #ffb874; }
+        .g-level.lv3 { --lv: var(--accent-yellow); --lvt: #ffe68a; }
+        .g-level-top { display: flex; align-items: center; gap: 10px; }
+        .g-badge { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--lv);
+            color: #0e1014; font-family: var(--font-en); font-size: 15px; }
+        .g-level h3 { margin: 0; font-family: var(--font-ar); font-size: 30px; line-height: 1; color: var(--lvt); }
+        .g-skip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 16px 0 14px; }
+        .g-skip i { height: 18px; border-radius: 4px; background: var(--ink-4); }
+        .g-skip i.on { background: var(--lv); box-shadow: 0 0 10px color-mix(in srgb, var(--lv) 35%, transparent); }
+        .g-lvtext p { margin: 0; font-size: 15.5px; line-height: 1.8; color: var(--text-0); }
+        /* five rules: two wide cards, then three */
 
-        .codex-tile {
-            position: relative;
-            background: var(--g-ink-1);
-            border: 1px solid var(--g-line);
-            padding: 22px 22px 22px 26px;
-            display: grid;
-            grid-template-columns: 114px 1fr;
-            gap: 20px;
-            align-items: center;
-            transition: border-color 0.15s, transform 0.15s, background 0.15s;
-            overflow: hidden;
-        }
-        .codex-tile::before {
-            content: '';
-            position: absolute;
-            top: 0; bottom: 0; right: 0;
-            width: 4px;
-            background: currentColor;
-            box-shadow: 0 0 16px currentColor;
-            opacity: 0.85;
-        }
-        .codex-tile::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            width: 14px; height: 14px;
-            background: linear-gradient(135deg, var(--g-bg) 50%, transparent 50%);
-        }
-        .codex-tile:hover { background: var(--g-ink-2); transform: translateY(-1px); }
-        .codex-tile.cat-theme   { color: var(--g-purple); }
-        .codex-tile.cat-warning { color: var(--g-red); }
-        .codex-tile.cat-mech    { color: var(--g-teal); }
-        .codex-tile:hover.cat-theme   { border-color: rgba(176,124,255,0.40); }
-        .codex-tile:hover.cat-warning { border-color: rgba(255,90,90,0.40); }
-        .codex-tile:hover.cat-mech    { border-color: rgba(52,208,184,0.40); }
+        /* 03 Content flags: a grid of tiles, each opens a panel */
+        .g-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .g-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+            border: 1px solid var(--line); background: var(--ink-2); color: var(--text-1); font-family: var(--font-body); font-size: 14px; }
+        .g-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
+        .g-chip.theme::before { background: var(--theme-purple); }
+        .g-chip.moral::before { background: var(--accent-red); }
+        .g-chip.mech::before { background: var(--mech-teal); }
+        .g-chip:hover { border-color: var(--line-bright); }
+        .g-chip[aria-pressed="true"] { background: var(--ink-3); color: var(--text-0); border-color: var(--line-bright); }
+        .g-flags { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        .g-flag { --g: var(--accent-red); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px 14px;
+            border-radius: var(--r); background: var(--ink-2); border: 1px solid var(--line); border-bottom: 3px solid var(--g);
+            cursor: pointer; font: inherit; color: inherit; transition: transform .15s, border-color .15s, background .15s; }
+        .g-flag.cat-theme, .g-detail.cat-theme { --g: var(--theme-purple); }
+        .g-flag.cat-mech, .g-detail.cat-mech { --g: var(--mech-teal); }
+        .g-detail { --g: var(--accent-red); }
+        .g-flag:hover, .g-flag:focus-visible { transform: translateY(-2px); border-color: var(--g); background: var(--ink-3); }
+        .g-flag img { width: 76px; height: 76px; object-fit: contain; }
+        .g-flag-name { font-family: var(--font-ar); font-size: 25px; line-height: 1; color: var(--text-0); }
+        .g-flag-tag { font-family: var(--font-body); font-size: 12px; color: var(--g); }
+        .g-flag.is-out { display: none; }
 
-        .codex-tile-icon {
-            width: 114px; height: 114px;
-            display: grid;
-            place-items: center;
-            position: relative;
-        }
-        .codex-tile-icon img { width: 94px; height: 94px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5)); }
+        /* Category panel. Without JS the panels simply follow the grid. */
+        .g-detail { margin-top: var(--gap); background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad);
+            border-top: 3px solid var(--g); }
+        .g-detail-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+        .g-detail-head img { width: 64px; height: 64px; object-fit: contain; }
+        .g-detail-head h3 { margin: 4px 0 0; font-family: var(--font-ar); font-size: 40px; line-height: 1; color: var(--text-0); }
+        .g-detail-head .g-flag-tag { font-size: 13px; }
+        .g-close { margin-inline-start: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-bright);
+            background: var(--ink-3); color: var(--text-0); font-size: 22px; line-height: 1; cursor: pointer; display: none; }
+        .g-close:hover { border-color: var(--text-2); }
+        .g-def { margin: 0 0 18px; max-width: 820px; font-size: 17px; line-height: 1.85; color: var(--text-0); }
+        .g-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+        .g-aside { display: flex; flex-direction: column; gap: 12px; }
+        .g-aside .g-note { margin: 0 !important; }
+        .g-yes, .g-no, .g-ex { background: var(--ink-1); border: 1px solid var(--line-dim); border-radius: 14px; padding: 16px 18px; }
+        .g-cols h4, .g-ex h4 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-family: var(--font-ar); font-size: 22px; }
+        .g-yes h4 { color: var(--acc); }
+        .g-no h4 { color: var(--text-1); }
+        .g-ex h4 { color: var(--text-0); }
+        .g-yes ul, .g-no ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px;
+            font-family: var(--font-body); font-size: 15px; line-height: 1.7; color: var(--text-1); }
+        .g-yes li, .g-no li { position: relative; padding-inline-start: 26px; }
+        .g-yes li { color: var(--text-0); }
+        .g-yes li::before, .g-no li::before { position: absolute; inset-inline-start: 0; top: 0.3em; width: 17px; height: 17px; border-radius: 50%;
+            display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; line-height: 1; }
+        .g-yes li::before { content: '✓'; color: var(--acc); background: var(--acc-deep); }
+        .g-no li::before { content: '✕'; color: var(--text-1); background: var(--ink-4); }
+        .g-note { margin: 12px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: rgba(46,58,20,0.5);
+            border-inline-start: 3px solid var(--acc); font-size: 15px !important; line-height: 1.7; color: var(--text-0) !important; }
+        .g-ex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+            font-family: var(--font-body); font-size: 14.5px; line-height: 1.7; color: var(--text-1); }
+        .g-ex li { display: flex; align-items: baseline; gap: 10px; }
+        .g-ex .lv { flex: none; min-width: 58px; display: inline-block; text-align: center; font-family: var(--font-ar); font-size: 17px; line-height: 1.3; padding: 1px 10px;
+            border-radius: 6px; color: #0e1014; }
+        .g-ex .lv1 { background: var(--accent-red); }
+        .g-ex .lv2 { background: var(--accent-orange); }
+        .g-ex .lv3 { background: var(--accent-yellow); }
+        .g-detail-nav { display: none; }
 
-        .codex-tile-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-        .codex-tile-text .tile-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            font-size: 9px;
-            font-weight: 500;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: currentColor;
-            opacity: 0.85;
-        }
-        .codex-tile-text .tile-tag .tag-id { font-family: var(--font-pixel); color: var(--g-text-2); opacity: 0.7; }
-        .codex-tile-text strong {
-            font-family: var(--font-ar);
-            font-weight: 700;
-            font-size: 32px;
-            color: var(--g-text-0);
-            line-height: 1.05;
-            letter-spacing: -0.3px;
-        }
-        .codex-tile-text p {
-            margin: 0;
-            font-size: 15px;
-            line-height: 1.7;
-            color: var(--g-text-1);
-            font-family: var(--font-body);
-            font-weight: 400;
-        }
+        /* With JS: one panel at a time, in a centred window (a bottom sheet on phones), prev/next pinned at its foot */
+        .js .g-drawer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 28px;
+            visibility: hidden; transition: visibility 0s linear .2s; }
+        .js .g-drawer.open { visibility: visible; transition-delay: 0s; }
+        .js .g-drawer-back { position: absolute; inset: 0; background: rgba(4,5,8,0.7); backdrop-filter: blur(4px); opacity: 0; transition: opacity .2s; }
+        .js .g-drawer.open .g-drawer-back { opacity: 1; }
+        .js .g-drawer-panel { position: relative; width: min(980px, 100%); max-height: min(86vh, 900px); display: flex; flex-direction: column;
+            background: var(--ink-1); border: 1px solid var(--line-bright); border-radius: 22px; overflow: hidden;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.7); opacity: 0; transform: translateY(14px) scale(0.98); transition: opacity .2s, transform .2s; }
+        .js .g-drawer.open .g-drawer-panel { opacity: 1; transform: none; }
+        .js .g-drawer-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .js .g-detail { display: none; margin: 0; padding: 0 28px 26px; background: none; border: 0; border-radius: 0; }
+        .js .g-detail.on { display: block; }
+        .js .g-detail-head { position: sticky; top: 0; z-index: 2; margin: 0 -28px 16px; padding: 20px 28px 16px;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--g) 16%, var(--ink-1)), var(--ink-1));
+            border-bottom: 1px solid var(--line); border-top: 3px solid var(--g); }
+        .js .g-close { display: grid; place-items: center; }
+        .js .g-detail-nav { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--ink-2); }
+        .g-detail-nav button { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px;
+            border: 1px solid var(--line); background: var(--ink-1); color: var(--text-0); cursor: pointer; text-align: start; }
+        .g-detail-nav button:last-child { justify-content: flex-end; text-align: end; }
+        .g-detail-nav button:hover { border-color: var(--line-bright); background: var(--ink-3); }
+        .g-go { display: flex; flex-direction: column; }
+        .g-go small { font-family: var(--font-body); font-size: 11.5px; color: var(--text-2); }
+        .g-go b { font-family: var(--font-ar); font-size: 21px; line-height: 1.1; font-weight: 700; }
+        /* "previous" points to the start, "next" to the end */
+        .g-arrow { font-family: var(--font-mono); font-size: 16px; color: var(--text-2); }
+        .g-arrow::before { content: '→'; }
+        .g-arrow.next::before { content: '←'; }
+        [dir="ltr"] .g-arrow::before { content: '←'; }
+        [dir="ltr"] .g-arrow.next::before { content: '→'; }
+        body.g-lock { overflow: hidden; }
 
-        /* ============================================
-           SECTION 02 — STATUS MODIFIERS
-           ============================================ */
-        .exc-panel {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 32px;
-            background: var(--g-ink-1);
-            border: 1px solid var(--g-line);
-            padding: 40px 36px;
-            position: relative;
-        }
-        .exc-panel::before,
-        .exc-panel::after {
-            content: '';
-            position: absolute;
-            width: 14px; height: 14px;
-            border: 1px solid var(--g-acc);
-            opacity: 0.6;
-        }
-        .exc-panel::before { top: -1px; right: -1px; border-left: none; border-bottom: none; }
-        .exc-panel::after  { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+        /* 04 Badges */
+        .g-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+        .g-badgecard { display: flex; flex-direction: column; gap: 12px; background: var(--ink-2); border: 1px solid var(--line);
+            border-radius: var(--r); padding: 20px var(--pad) var(--pad); }
+        .g-badgecard img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 2px 12px rgba(200,255,94,0.18)); }
+        .g-badgecard h3 { margin: 0 0 6px; font-family: var(--font-ar); font-size: 26px; color: var(--acc); }
+        .g-badgecard .g-t { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-1); }
 
-        .exc-text-side {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
-            max-width: 760px;
-            text-align: center;
-        }
-        .exc-text-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 1.6px;
-            text-transform: uppercase;
-            color: var(--g-acc);
-        }
-        .exc-text-label::before { content: '◢'; color: var(--g-acc); font-size: 9px; }
-        .exc-panel .exceptions-desc {
-            margin: 0;
-            font-family: var(--font-body);
-            font-size: 20px;
-            line-height: 1.8;
-            color: var(--g-text-0);
-            font-weight: 400;
-            letter-spacing: -0.1px;
-        }
-        .exc-panel .exceptions-desc strong { color: var(--g-acc); font-weight: 700; }
+        /* 05 Quiz */
+        .g-quiz { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+        .g-q { display: flex; flex-direction: column; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px var(--pad) 20px; }
+        .g-q-n { font-family: var(--font-mono); font-size: 12px; color: var(--acc); }
+        .g-q-text { flex: 1; margin: 6px 0 14px; font-size: 16px; line-height: 1.8; color: var(--text-0); }
+        .g-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+        .g-opt { padding: 7px 18px; border-radius: 999px; border: 1px solid var(--line-bright); background: var(--ink-1); cursor: pointer;
+            color: var(--text-0); font-family: var(--font-ar); font-size: 20px; line-height: 1.2; }
+        .g-opt:hover:not(:disabled) { border-color: var(--acc); }
+        .g-opt:disabled { cursor: default; opacity: 0.5; }
+        .g-opt.right { opacity: 1; border-color: #7fd99a; background: rgba(127,217,154,0.15); }
+        .g-opt.wrong { opacity: 1; border-color: var(--accent-red); background: rgba(255,90,90,0.12); }
+        .g-why { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--ink-1); font-size: 14.5px; line-height: 1.75; color: var(--text-1); }
+        .g-why b { color: var(--text-0); }
+        .g-score { margin-top: var(--gap); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 16px var(--pad); border-radius: var(--r); background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3);
+            font-family: var(--font-ar); font-size: 28px; color: var(--text-0); }
+        .g-score[hidden] { display: none; }
+        .g-retry { padding: 8px 18px; border-radius: 999px; border: 0; background: var(--acc); color: #0e1014;
+            font-family: var(--font-ar); font-size: 19px; font-weight: 700; cursor: pointer; }
 
-        .exc-icons-side {
-            display: flex;
-            flex-direction: row;
-            justify-content: center;
-            gap: 48px;
+        .guide-footnote { margin-top: 64px; text-align: center; font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.4px; color: var(--text-2); }
+
+        @media (max-width: 1000px) {
+            .g-flags { grid-template-columns: repeat(3, 1fr); }
+            .g-levels, .g-badges, .g-quiz { grid-template-columns: 1fr; }
+            .g-badgecard { flex-direction: row; align-items: flex-start; gap: 18px; }
+            .g-badgecard img { width: 72px; height: 72px; flex: none; }
         }
-        .exc-modifier {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        @media (max-width: 760px) {
+            .g-page { --pad: 18px; padding: 0 16px 56px; }
+            .g-steps, .g-sides, .g-cols, .g-special-list { grid-template-columns: 1fr; }
+            .guide-topbar-wrap { padding: 12px 12px 0; }
+            .g-hero { padding: 28px 0 16px; grid-template-columns: 1fr; }
+            .g-hero h1 { font-size: 42px; }
+            .g-intro { font-size: 16.5px; }
+            .g-head h2 { font-size: 34px; }
+            .g-side-h { font-size: 24px; }
+            .g-side.hold { margin-top: 8px; }
+            .g-case { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 16px; }
+            .g-then { font-size: 21px; }
+            .g-sec { padding-top: 44px; }
         }
-        .exc-modifier img {
-            width: 140px; height: 140px;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 14px rgba(200,255,94,0.22));
+        @media (max-width: 560px) {
+            .g-flags { grid-template-columns: repeat(2, 1fr); }
+            .g-flag img { width: 64px; height: 64px; }
+            .g-tab { flex: 1 1 100%; }
+            .js .g-drawer { padding: 0; place-items: end stretch; }
+            .js .g-drawer-panel { width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0; border-width: 1px 0 0;
+                transform: translateY(40px); }
+            .js .g-detail { padding: 0 18px 20px; }
+            .js .g-detail-head { margin: 0 -18px 14px; padding: 18px 18px 14px; }
+            .g-detail-head img { width: 52px; height: 52px; }
+            .g-detail-head h3 { font-size: 32px; }
+            .js .g-detail-nav { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+            .g-go b { font-size: 19px; }
+            .g-badgecard img { width: 60px; height: 60px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .g-flag, .js .g-drawer-panel, .js .g-drawer-back { transition: none; }
         }
 
-        /* ============================================
-           SECTION 03 — TIER LADDER
-           ============================================ */
-        .ladder-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: var(--g-text-2);
-            margin-bottom: 14px;
-        }
-        .ladder-meta .axis { display: flex; align-items: center; gap: 12px; }
-        .ladder-meta .axis .axis-bar {
-            display: inline-block;
-            width: 120px; height: 4px;
-            background: linear-gradient(to left, var(--g-grade-1) 0%, var(--g-grade-2) 50%, var(--g-grade-3) 100%);
-        }
-
-        .ladder {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-        }
-
-        .tier {
-            background: var(--g-ink-1);
-            border: 1px solid var(--g-line);
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-        }
-        .tier::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            background: currentColor;
-            box-shadow: 0 0 14px currentColor;
-        }
-        .tier.tier-1 { color: var(--g-grade-1); }
-        .tier.tier-2 { color: var(--g-grade-2); }
-        .tier.tier-3 { color: var(--g-grade-3); }
-
-        .tier-head {
-            padding: 26px 28px 22px;
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            grid-template-rows: auto auto;
-            grid-template-areas: "badge title meta" "badge bars  bars";
-            gap: 4px 18px;
-            align-items: center;
-            border-bottom: 1px solid var(--g-line);
-        }
-        .tier-badge {
-            grid-area: badge;
-            width: 64px; height: 64px;
-            display: grid;
-            place-items: center;
-            font-family: var(--font-pixel);
-            font-size: 28px;
-            font-weight: 700;
-            position: relative;
-            box-shadow: 0 0 0 1px currentColor, 0 0 22px color-mix(in oklab, currentColor 60%, transparent);
-        }
-        .tier.tier-1 .tier-badge { background: var(--g-grade-1); color: #0e1014; }
-        .tier.tier-2 .tier-badge { background: var(--g-grade-2); color: #0e1014; }
-        .tier.tier-3 .tier-badge { background: var(--g-grade-3); color: #0e1014; }
-        .tier-badge::after {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            background:
-                linear-gradient(45deg,  transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) top    left  / 8px 8px no-repeat,
-                linear-gradient(-45deg, transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) top    right / 8px 8px no-repeat,
-                linear-gradient(135deg, transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) bottom left  / 8px 8px no-repeat,
-                linear-gradient(-135deg,transparent 6px, currentColor 6px, currentColor 7px, transparent 7px) bottom right / 8px 8px no-repeat;
-            pointer-events: none;
-            opacity: 0.5;
-        }
-        .tier-title { grid-area: title; font-family: var(--font-ar); font-size: 26px; font-weight: 700; color: var(--g-text-0); line-height: 1; }
-        .tier-meta  { grid-area: meta; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: currentColor; padding: 5px 10px; border: 1px solid currentColor; opacity: 0.9; }
-        .tier-bars  { grid-area: bars; display: inline-flex; gap: 3px; margin-top: 8px; }
-        .tier-bars span { width: 14px; height: 6px; background: var(--g-line-2); }
-        .tier-1 .tier-bars span:nth-child(-n+5) { background: var(--g-grade-1); box-shadow: 0 0 6px var(--g-grade-1); }
-        .tier-2 .tier-bars span:nth-child(-n+3) { background: var(--g-grade-2); box-shadow: 0 0 6px var(--g-grade-2); }
-        .tier-3 .tier-bars span:nth-child(-n+1) { background: var(--g-grade-3); box-shadow: 0 0 6px var(--g-grade-3); }
-
-        .tier-body { display: flex; flex-direction: column; flex: 1; }
-        .tier-row {
-            padding: 20px 28px;
-            border-bottom: 1px solid var(--g-line);
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 16px 20px;
-            align-items: start;
-        }
-        .tier-row:last-child { border-bottom: none; }
-        .tier-row-label {
-            font-family: var(--font-ar);
-            font-size: 17px;
-            letter-spacing: 0;
-            color: var(--g-text-2);
-            padding-top: 2px;
-            white-space: nowrap;
-        }
-        .tier-row-label::before { content: '//'; font-family: var(--font-mono); font-size: 13px; color: currentColor; margin-left: 8px; opacity: 0.7; }
-        .tier-row p { margin: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.75; color: var(--g-text-1); font-weight: 400; }
-
-        /* ============================================
-           FOOTER
-           ============================================ */
-        .guide-footnote {
-            margin-top: 32px;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: var(--g-text-2);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            justify-content: center;
-        }
-        .guide-footnote .dot { width: 4px; height: 4px; background: var(--g-text-2); border-radius: 50%; }
-        .guide-footnote .term { color: var(--g-acc); }
-        .guide-footnote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-        .guide-footnote a:hover { color: var(--g-acc); }
-
-        /* ============================================
-           RESPONSIVE
-           ============================================ */
-        @media (max-width: 1280px) {
-            .codex-grid { grid-template-columns: repeat(2, 1fr); }
-            .ladder { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 980px) {
-            .exc-panel { grid-template-columns: 1fr; }
-            .exc-text-side { border-left: none; padding-left: 0; border-bottom: 1px dashed var(--g-line-2); padding-bottom: 18px; }
-        }
-        @media (max-width: 768px) {
-            .guide-shell { padding: 14px 16px 40px; }
-            .guide-page-header { grid-template-columns: 1fr; }
-            .header-bar-readout { align-items: flex-start; }
-            .guide-page-header h1 { font-size: 42px; }
-            .section-title-block h3 { font-size: 26px; }
-            .codex-grid { grid-template-columns: 1fr; }
-            .codex-tile { grid-template-columns: 88px 1fr; padding: 18px; }
-            .codex-tile-icon { width: 88px; height: 88px; }
-            .codex-tile-icon img { width: 70px; height: 70px; }
-            .tier-row { grid-template-columns: 1fr; gap: 6px; }
-            /* The three "free of" badges: 3 × 140px + gaps didn't fit a phone (sideways scroll at ≤360px) */
-            .exc-panel { padding: 28px 16px; }
-            .exc-icons-side { gap: 12px; flex-wrap: wrap; }
-            .exc-modifier img { width: clamp(60px, calc((100vw - 120px) / 3), 140px); height: auto; aspect-ratio: 1; }
-        }
     </style>
 </head>
 
 <body>
-<div class="guide-shell">
-
-    <!-- ── TOPBAR (UNCHANGED) ── -->
-    <div class="guide-topbar-wrap">
+<div class="guide-topbar-wrap">
     <header class="topbar">
         <div class="topbar-brand">
             <a href="./" style="display: inline-flex;"><img src="assets/LOGO.png" alt="CCCC Logo" class="brand-logo" style="height: 32px; width: auto; object-fit: contain;"></a>
@@ -629,278 +344,649 @@
             <span>دليل التصنيف</span>
             <span class="status-sep">/</span>
             <span>→ العودة إلى الأداة</span>
-            <span class="status-sep">/</span>
-            <span class="status-url">muhafid.com</span>
         </a>
         </div>
     </header>
-    </div>
+</div>
 
-    <!-- ── PAGE HEADER ── -->
-    <div class="guide-page-header">
-        <div class="header-left">
-            <span class="kicker"><span class="kicker-dot"></span>الدليل</span>
-            <h1>دليل التصنيف المحافظ</h1>
-            <p class="guide-intro" style="margin: 18px 0 0; max-width: 640px; font-family: var(--font-body); font-size: 17px; line-height: 1.7; color: var(--text-1);">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري. <a href="about" style="color: var(--acc); white-space: nowrap;">المزيد عن المشروع</a></p>
-        </div>
-        <div class="header-bar-readout">
-            <div class="pixel-bar" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span>
+<main class="g-page">
+    <header class="g-hero">
+        <span class="kicker"><span class="kicker-dot"></span>الدليل</span>
+        <h1>دليل التصنيف المحافظ</h1>
+        <p class="g-intro">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري. <a href="about">المزيد عن المشروع</a></p>
+        <p class="g-ver"><a href="about#changelog" title="سجل التغييرات">GUIDE.v3</a></p>
+    </header>
+
+    <nav class="g-nav" aria-label="أقسام الدليل">
+        <a href="#how">كيف تصنّف</a><a href="#levels">الدرجات</a><a href="#flags">الموجودات</a><a href="#badges">المستثنيات</a><a href="#quiz">اختبر نفسك</a>
+    </nav>
+
+    <!-- ── SECTION 00: كيف تصنّف ── -->
+    <section class="g-sec" id="how" aria-labelledby="how-t">
+        <div class="g-head"><span class="g-num">01</span><h2 id="how-t">كيف تصنّف</h2></div>
+        <ol class="g-steps">
+        <li class="g-step"><div class="g-step-top"><span class="g-step-n">1</span><h3>حدّد ما شاهدته</h3></div><p class="g-t">كل الفئات تبدأ عند «لا يوجد». غيّر منها فقط ما رأيته أو سمعته أو قرأته في العمل.</p></li>
+        <li class="g-step"><div class="g-step-top"><span class="g-step-n">2</span><h3>اختر الدرجة</h3></div><p class="g-t">الدرجة تعني كم يظهر المحتوى في العمل، لا مدى قوته.</p></li>
+        <li class="g-step"><div class="g-step-top"><span class="g-step-n">3</span><h3>أضف الشارات</h3></div><p class="g-t">أضف الشارة فقط إذا كنت متأكدا أن العمل خالٍ تماما مما تشير إليه.</p></li>
+        </ol>
+        <div class="g-golden">
+            <p class="g-golden-l">إذا لم تكن متأكدا:</p>
+            <div class="g-sides">
+            <div class="g-side warn">
+                <p class="g-side-h">شاهدته؟ الأفضل أن تحذّر.</p>
+                <div class="g-case warn"><span class="g-if">لا تعرف هل يدخل في الفئة؟</span><span class="g-then">اختر له درجة</span></div>
+                <div class="g-case warn"><span class="g-if">لا تعرف أي درجة تختار؟</span><span class="g-then">اختر الأكثر حضورا</span></div>
             </div>
-            <div class="meta-row">
-                <span class="pulse"></span>
-                <span>DOC // GUIDE.v2</span>
-                <span>·</span>
-                <span>3 SECTIONS</span>
-                <span>·</span>
-                <span>READY</span>
+            <div class="g-side hold">
+                <p class="g-side-h">لم تشاهده؟ لا تخمّن.</p>
+                <div class="g-case hold"><span class="g-if">لا تتذكره، أو لم تشاهد ذلك الجزء؟</span><span class="g-then">اتركها على «لا يوجد»</span></div>
+                <div class="g-case hold"><span class="g-if">لا تعرف هل العمل خالٍ منه؟</span><span class="g-then">لا تضف الشارة</span></div>
+            </div>
             </div>
         </div>
-    </div>
+<div class="g-special">
+            <h3 class="g-special-t">حالات خاصة</h3>
+            <div class="g-special-list">
+            <details><summary>المسلسل والموسم</summary><p>صنّف العمل كما يظهر في البحث: إذا ظهر المسلسل كله في نتيجة واحدة فصنّفه كله، وإذا ظهر الموسم وحده فصنّف الموسم.</p></details>
+            <details><summary>إذا لم تكمل العمل</summary><p>صنّف ما شاهدته فقط، وكأنه العمل كله. لا تضف الشارات، وأجب «لا» عن سؤال «هل أكملته؟»، وسيظهر تصنيفك على أنه أولي.</p></details>
+            <details><summary>نسخة معدّلة</summary><p>صنّف النسخة التي شاهدتها. وإذا كانت نسخة حُذف منها شيء (مثل بعض الدبلجات)، فأجب «لا» عن «هل أكملته؟»، لأن الأصل قد يحوي ما لم تره.</p></details>
+            <details><summary>إذا قدّمت مشهدا</summary><p>إذا تخطيت مشهدا لأنك رأيته يبدأ، فقد عرفت ما فيه: صنّفه كأنك شاهدته.</p></details>
+            <details><summary>عمل مستمر</summary><p>إذا كان المسلسل أو الأنمي أو المانغا لا يزال يصدر، ووصلت إلى آخر ما صدر منه، فأجب «العمل مستمر» عن سؤال «هل أكملته؟». سيظهر ذلك على البطاقة، ويمكنك إضافة الشارات لما صدر حتى الآن.</p></details>
+            <details><summary>لعبة بلا نهاية</summary><p>هنا «أكملته» تعني أنك جرّبت كل أسلوب اللعب. واسأل نفسك: هل أستطيع اللعب المعتاد دونه؟</p></details>
+            <details><summary>الكتب والمانغا</summary><p>ما يرويه النص أو ترسمه الصفحة يُعامَل كأنه ظاهر على الشاشة. ولا تضف «لا موسيقى» إذا وصف النص عزفا أو رسمته الصفحة.</p></details>
+            </div>
+        </div>
+    </section>
 
     <!-- ── SECTION 03: الدرجات ── -->
-    <section class="guide-section">
-        <div class="section-head-row">
-            <div class="section-title-block">
-                <h3>الدرجات</h3>
-            </div>
-            <div class="section-trail"></div>
-            <div class="section-readout">TIER LADDER <strong>·</strong> 03 LEVELS</div>
+    <section class="g-sec" id="levels" aria-labelledby="levels-t">
+        <div class="g-head"><span class="g-num">02</span><h2 id="levels-t">الدرجات</h2></div>
+        <p class="g-lead">الدرجة تعني كم يظهر المحتوى في العمل، لا مدى قوته، و«أساسي» لا يعني «الأسوأ». لتعرف الدرجة، تخيّل أنك تتخطى كل جزء فيه هذا المحتوى، وهذا هو «اختبار التخطي». وفي الألعاب اسأل نفسك: هل أستطيع إنهاء اللعبة دونه؟</p>
+        <div class="g-tabs" role="tablist" aria-label="الدرجات">
+            <button type="button" role="tab" class="g-tab" data-type="stories" aria-selected="true"><b>القصص</b><small>أفلام · مسلسلات · أنمي · مانغا · كتب</small></button>
+            <button type="button" role="tab" class="g-tab" data-type="games" aria-selected="false"><b>الألعاب</b><small>المشاهد والقصة وما يفعله اللاعب</small></button>
+            <button type="button" role="tab" class="g-tab" data-type="mech" aria-selected="false"><b>آليات الألعاب</b><small>إدمانيات · تبذير · قمار</small></button>
         </div>
-
-        <div class="ladder-meta">
-            <span>مقياس الحضور</span>
-            <span class="axis">
-                <span>عابر</span>
-                <span class="axis-bar"></span>
-                <span>أساسي</span>
-            </span>
+        <div class="g-levels">
+            <article class="g-level lv1">
+                <div class="g-level-top"><span class="g-badge">1</span><h3>أساسي</h3></div>
+                <div class="g-skip" role="img" aria-label="مواضع المحتوى في العمل"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+                <div class="g-lvtext" data-type="stories">
+                    <p>لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه: موجود في معظمه، أو من أوله إلى آخره، مثل ملابس البطلة الكاشفة، أو آلهة تظهر طوال الوقت، أو قتال دموي في كل حلقة.</p>
+                </div>
+                <div class="g-lvtext" data-type="games" hidden>
+                    <p>لا تستطيع إنهاء اللعبة دونه: يتكرر في المهمات الرئيسية، أو هو جزء من أسلوب اللعب الأساسي، أو من مظهر الشخصية التي تلعب بها، أو تقابله في كل مكان في العالم المفتوح.</p>
+                </div>
+                <div class="g-lvtext" data-type="mech" hidden>
+                    <p>اللعبة مبنية عليها: الشخصيات أو التقدم أو القوة أو المظاهر تأتي منها في الأساس.</p>
+                </div>
+            </article>
+            <article class="g-level lv2">
+                <div class="g-level-top"><span class="g-badge">2</span><h3>متكرر</h3></div>
+                <div class="g-skip" role="img" aria-label="مواضع المحتوى في العمل"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i></div>
+                <div class="g-lvtext" data-type="stories">
+                    <p>يعود مرة بعد مرة في أنحاء العمل، أو يشغل مقاطع طويلة، لكنك تستطيع متابعة العمل وأنت تتخطاه.</p>
+                </div>
+                <div class="g-lvtext" data-type="games" hidden>
+                    <p>تستطيع إنهاء اللعبة وأنت تتجنبه، لكن تجنبه يجعلها أصعب أو يغيّر التجربة، أو تقابله كثيرا في المهمات الجانبية والعالم المفتوح.</p>
+                </div>
+                <div class="g-lvtext" data-type="mech" hidden>
+                    <p>موجودة، واللعبة تدفعك إليها باستمرار، لكنك تستطيع التقدم دونها بلا مشقة كبيرة.</p>
+                </div>
+            </article>
+            <article class="g-level lv3">
+                <div class="g-level-top"><span class="g-badge">3</span><h3>عابر</h3></div>
+                <div class="g-skip" role="img" aria-label="مواضع المحتوى في العمل"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+                <div class="g-lvtext" data-type="stories">
+                    <p>يظهر قليلا هنا وهناك، وتتخطاه دون أن تتأثر القصة.</p>
+                </div>
+                <div class="g-lvtext" data-type="games" hidden>
+                    <p>في محتوى اختياري تستطيع تركه بسهولة، أو في مشاهد قليلة تتخطاها.</p>
+                </div>
+                <div class="g-lvtext" data-type="mech" hidden>
+                    <p>موجودة، لكنها على الهامش وتستطيع تجاهلها بسهولة.</p>
+                </div>
+            </article>
         </div>
-
-        <div class="ladder grades-container">
-            <div class="tier tier-1 grade-card grade-red">
-                <div class="tier-head grade-header">
-                    <div class="tier-badge grade-badge red">1</div>
-                    <div class="tier-title grade-title">الدرجة الأولى</div>
-                    <div class="tier-meta grade-meta">أساسي</div>
-                    <div class="tier-bars" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-                <div class="tier-body grade-body">
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">في الأعمال القصصية</span>
-                        <p>يتكرر المحتوى ويشكل جزءا أساسيا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد.</p>
-                    </div>
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">في الألعاب</span>
-                        <p>لا يمكن إتمام اللعبة دون المرور بهذا المحتوى.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="tier tier-2 grade-card grade-orange">
-                <div class="tier-head grade-header">
-                    <div class="tier-badge grade-badge orange">2</div>
-                    <div class="tier-title grade-title">الدرجة الثانية</div>
-                    <div class="tier-meta grade-meta">متكرر</div>
-                    <div class="tier-bars" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-                <div class="tier-body grade-body">
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">في الأعمال القصصية</span>
-                        <p>يمكن تخطي المحتوى دون التأثير على فهم القصة، لكن تكرار التخطي يقطع تسلسلها.</p>
-                    </div>
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">في الألعاب</span>
-                        <p>يمكن إتمام اللعبة مع تجنب هذا المحتوى، لكن تجنبه يزيد صعوبتها ويغير التجربة.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="tier tier-3 grade-card grade-yellow">
-                <div class="tier-head grade-header">
-                    <div class="tier-badge grade-badge yellow">3</div>
-                    <div class="tier-title grade-title">الدرجة الثالثة</div>
-                    <div class="tier-meta grade-meta">عابر</div>
-                    <div class="tier-bars" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-                <div class="tier-body grade-body">
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">في الأعمال القصصية</span>
-                        <p>يظهر المحتوى نادرا، ويسهل تخطيه دون التأثير على فهم القصة.</p>
-                    </div>
-                    <div class="tier-row grade-desc">
-                        <span class="tier-row-label grade-desc-label">في الألعاب</span>
-                        <p>يمكن تجاهل المحتوى أو اتباع طرق بديلة لإتمام اللعبة.</p>
-                    </div>
-                </div>
+<div class="g-special">
+            <h3 class="g-special-t">حالات خاصة</h3>
+            <div class="g-special-list">
+            <details><summary>بين عابر ومتكرر</summary><p>اسأل نفسك: هل كنت ستتخطى كثيرا وأنت تشاهد؟ إن كان نعم فهو «متكرر»، وإن كان مرات قليلة فهو «عابر».</p></details>
+            <details><summary>مقطع طويل</summary><p>التخطي يعني أن تتخطى مشهدا، لا حلقات كاملة. فإذا شغل المحتوى حلقة كاملة أو أكثر، أو جزءا طويلا من الفيلم (أكثر من عُشره تقريبا)، فهو «متكرر» على الأقل. وإذا شغل أكثر من نصف العمل فهو «أساسي».</p></details>
+            <details><summary>مشهد واحد مهم</summary><p>انظر إلى ما يظهر منه، لا إلى أهميته في القصة؛ فما يُقال عنه بعد ذلك يغنيك عن مشاهدته.</p></details>
+            <details><summary>الحديث عمّا حدث</summary><p>الكلام عن شيء حدث لا يُحتسب ولا يرفع الدرجة، إلا إذا كان الكلام نفسه هو المشكلة: وصف تعذيب بالتفصيل، أو سخرية من الله، أو كلام فيه إغراء.</p></details>
+            <details><summary>في الألعاب</summary><p>المشاهد السينمائية جزء من القصة، فتعامل معها مثل القصص باختبار التخطي. أما اللعب فاسأل فيه: هل أستطيع إنهاء اللعبة دونه؟ وأما العالم المفتوح فالمهم فيه كم تقابل المحتوى: إذا قابلته في كل مكان فهو «أساسي»، وإذا قابلته كثيرا فهو «متكرر». وإذا اختلفت الدرجات بين هذه الثلاثة فاختر الأكثر حضورا. وإذا كنت تستطيع تغيير مظهر الشخصية فانظر إلى مظهرها الافتراضي.</p></details>
+            <details><summary>ما يفعله اللاعب</summary><p>ما يفعله اللاعب بنفسه (يعبد غير الله، أو يقتل بقسوة، أو يشرب، أو يقامر) يُحتسب مثل ما يشاهده. وما تعرضه عليك اللعبة طوال اللعب، مثل قتل المارة في كل شارع، فهو «أساسي» حتى لو كان اختياريا. أما ما تبحث عنه بنفسك، مثل علاقة اختيارية مع شخصية، فهو «عابر» إذا لم يكن في القصة الرئيسية.</p></details>
             </div>
         </div>
     </section>
 
     <!-- ── SECTION 01: الموجودات ── -->
-    <section class="guide-section">
-        <div class="section-head-row">
-            <div class="section-title-block">
-                <h3>الموجودات</h3>
-            </div>
-            <div class="section-trail"></div>
-            <div class="section-readout">10 ENTRIES <strong>·</strong> 3 CATEGORIES</div>
+    <section class="g-sec" id="flags" aria-labelledby="flags-t">
+        <div class="g-head"><span class="g-num">03</span><h2 id="flags-t">الموجودات</h2></div>
+        <p class="g-lead">اضغط على أي فئة لترى ما يُحتسب فيها وما لا يُحتسب. وإذا لم تجد الشيء في القائمة فارجع إلى تعريف الفئة. والشيء الواحد يُحتسب في فئة واحدة فقط، إلا إذا ذكر الدليل فئتين. أما إذا جمع المشهد أكثر من شيء، مثل لباس كاشف ورقص فيه إغراء، فكل شيء يُحتسب في فئته.</p>
+        <div class="g-filter" role="group" aria-label="الموجودات">
+            <button type="button" class="g-chip" data-group="all" aria-pressed="true">الكل</button>
+            <button type="button" class="g-chip theme" data-group="theme" aria-pressed="false">محاذير عقدية</button>
+            <button type="button" class="g-chip moral" data-group="moral" aria-pressed="false">محاذير أخلاقية</button>
+            <button type="button" class="g-chip mech" data-group="mech" aria-pressed="false">آليات الألعاب</button>
         </div>
-
-        <div class="codex-legend">
-            <span class="legend-chip lc-theme"><span class="count">02</span>محاذير عقدية وفكرية</span>
-            <span class="legend-chip lc-warning"><span class="count">05</span>محاذير أخلاقية ومحتوى صادم</span>
-            <span class="legend-chip lc-mech"><span class="count">03</span>استغلال مالي وسلوكي</span>
+        <div class="g-flags">
+            <button type="button" class="g-flag cat-theme" data-flag="kufr" data-group="theme" aria-controls="flag-kufr"><img src="assets/icons/كفريات.png?v=2" alt="كفريات"><span class="g-flag-name">كفريات</span><span class="g-flag-tag">محاذير عقدية</span></button>
+            <button type="button" class="g-flag cat-theme" data-flag="magic" data-group="theme" aria-controls="flag-magic"><img src="assets/icons/سحر.png?v=2" alt="سحر"><span class="g-flag-name">سحر</span><span class="g-flag-tag">محاذير عقدية</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="sex" data-group="moral" aria-controls="flag-sex"><img src="assets/icons/جنس.png?v=2" alt="جنس"><span class="g-flag-name">جنس</span><span class="g-flag-tag">محاذير أخلاقية</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="nudity" data-group="moral" aria-controls="flag-nudity"><img src="assets/icons/تعري.png?v=2" alt="تعري"><span class="g-flag-name">تعري</span><span class="g-flag-tag">محاذير أخلاقية</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="lgbt" data-group="moral" aria-controls="flag-lgbt"><img src="assets/icons/شذوذ.png?v=2" alt="شذوذ"><span class="g-flag-name">شذوذ</span><span class="g-flag-tag">محاذير أخلاقية</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="gore" data-group="moral" aria-controls="flag-gore"><img src="assets/icons/صادم.png?v=2" alt="صادم"><span class="g-flag-name">صادم</span><span class="g-flag-tag">محاذير أخلاقية</span></button>
+            <button type="button" class="g-flag cat-warning" data-flag="vices" data-group="moral" aria-controls="flag-vices"><img src="assets/icons/مفاسد.png?v=2" alt="مفاسد"><span class="g-flag-name">مفاسد</span><span class="g-flag-tag">محاذير أخلاقية</span></button>
+            <button type="button" class="g-flag cat-mech" data-flag="addiction" data-group="mech" aria-controls="flag-addiction"><img src="assets/icons/إدمانيّات.png?v=2" alt="إدمانيات"><span class="g-flag-name">إدمانيات</span><span class="g-flag-tag">آليات الألعاب</span></button>
+            <button type="button" class="g-flag cat-mech" data-flag="p2w" data-group="mech" aria-controls="flag-p2w"><img src="assets/icons/تبذير.png?v=2" alt="تبذير"><span class="g-flag-name">تبذير</span><span class="g-flag-tag">آليات الألعاب</span></button>
+            <button type="button" class="g-flag cat-mech" data-flag="lootbox" data-group="mech" aria-controls="flag-lootbox"><img src="assets/icons/قمار.png?v=2" alt="قمار"><span class="g-flag-name">قمار</span><span class="g-flag-tag">آليات الألعاب</span></button>
         </div>
-
-        <div class="codex-grid">
-            <div class="codex-tile cat-theme theme-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/كفريات.png?v=2" alt="كفريات">
+        <div class="g-drawer" id="g-drawer">
+            <div class="g-drawer-back" data-close></div>
+            <div class="g-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="flags-t">
+                <div class="g-drawer-scroll">
+            <article class="g-detail cat-theme" id="flag-kufr" data-flag="kufr" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/كفريات.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير عقدية</span><h3>كفريات</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">محتوى يسخر من الله أو الأنبياء أو الأديان، أو يدعو إلى الكفر أو الإلحاد أو إلى عقائد تخالف الإسلام، أو يقدّم آلهة أو عقائد تخالف الإسلام على أنها حقيقة في عالم العمل، أو (في الألعاب) يجعل اللاعب يعبد غير الله، كالصلاة أو السجود أو تقديم القرابين.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>السخرية من الله أو الأنبياء أو الملائكة أو الكتب المقدسة أو الأديان.</li>
+                        <li>الدعوة إلى الإلحاد أو إلى عقيدة أخرى، كأن تكون رسالة العمل أو موقف بطله الذي يُقدَّم صوابا.</li>
+                        <li>آلهة حقيقية في عالم العمل، حتى لو لم تظهر: الصلاة لها، أو شكرها، أو الاستغاثة بها، أو الحلف بها («أقسم بالآلهة») ولو كان عادة على اللسان، أو أن يقول الراوي إنها موجودة. ويكفي الحلف أو الشكر المعتاد ما لم تنفِ القصة وجودها.</li>
+                        <li>عقائد تخالف الإسلام تُقدَّم حقيقة: تناسخ الأرواح، أو عالم آخر تحكمه آلهة الموت، أو آلهة خلقت العالم.</li>
+                        <li>عبادة معروضة: الصلاة في معبد أو طلب الحظ من إلهه، أو البخور لتمثال، أو السجود لصنم، أو تقديم القرابين.</li>
+                        <li>العبادة على طريقة دين آخر، كالقداس، أو الصلاة للمسيح أو للقديسين.</li>
+                        <li>شخصية تقول «أنا الإله»، ولو أثبتت القصة كذبها.</li>
+                        <li>ما لا يقدر عليه إلا الله: إحياء الموتى حقيقةً بقدرة الشخصية، أو خلق الحياة، أو الإماتة بمجرد الإرادة (كالقتل بكتابة الاسم).</li>
+                        <li>(في الألعاب) صلاة اللاعب أو سجوده أو تقديمه القرابين لغير الله، ولو مقابل مكافأة.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>معتقد تنقله الشخصيات ولا تؤكده القصة («يعتقد أهل القرية أن…»). وإذا ظهر لاحقا أن الإله حقيقي فهو يُحتسب.</li>
+                        <li>الدعاء لله وحده، كالشكر قبل الأكل.</li>
+                        <li>التاريخ («عبد المصريون رع»)، وأسماء الأماكن والسفن، وشخصية ترفض الآلهة.</li>
+                        <li>المعابد والكنائس والتماثيل في الخلفية، ورجل دين لا يعظ ولا يتعبّد على الشاشة.</li>
+                        <li>الأعياد الدينية مناسباتٍ اجتماعية (حفلة الميلاد، والشجرة، والهدايا)، ما لم تُعرض فيها عبادة.</li>
+                        <li>الملائكة والجن والشياطين في ذاتها، والأشباح وأرواح الموتى ما لم يُعرض معها عالم آخر أو عقيدة مخالفة.</li>
+                        <li>إحياء اللاعب بعد موته في الألعاب، والإنعاش الطبي، وصنع الحياة بالعلم في الخيال العلمي كالاستنساخ، ومعجزات الأنبياء بإذن الله.</li>
+                        <li>كلمة «إله» على سبيل المبالغة («إله الكرة»).</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> عالم تحكمه آلهة تتدخل في الأحداث، أو بطل يُعبد، أو قصة قائمة على تناسخ الأرواح.</li>
+                        <li><b class="lv lv2">متكرر</b> آلهة يُحلف بها ويُصلّى لها في حلقات كثيرة.</li>
+                        <li><b class="lv lv3">عابر</b> طقس لإله باطل في حلقة واحدة.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[01]</span>محاذير عقدية</span>
-                    <strong>كفريات</strong>
-                    <p>محتوى يسخر من الله أو الأنبياء أو الأديان، أو يدعو إلى الكفر أو الإلحاد أو إلى عقائد تخالف الإسلام، أو (في الألعاب) يجعل اللاعب يتعبّد لغير الله، كالصلاة أو السجود أو تقديم القرابين.</p>
+            </article>
+            <article class="g-detail cat-theme" id="flag-magic" data-flag="magic" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/سحر.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير عقدية</span><h3>سحر</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">كل ما يُنسب إلى السحر أو يحدث به: التعاويذ والطقوس والرموز والطلاسم واستحضار الأرواح والعقود واللعنات، وادعاء علم الغيب كالتنجيم وقراءة الطالع.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>التعاويذ: كلام يُقرأ أو يُردَّد فيحدث أثرا.</li>
+                        <li>السحرة وكل ما يقدّمه العمل سحرا: ساحر يطلق النار يُحتسب، وشخص وُلد بقوة خارقة لا يُحتسب.</li>
+                        <li>الدوائر السحرية، والأختام المرسومة على ورق أو أرض أو جسد، والطلاسم، والتمائم، والجرعات السحرية.</li>
+                        <li>استحضار الأرواح أو الجن أو الشياطين، والعقود معها، واللعنات، وتحريك الموتى.</li>
+                        <li>ادعاء علم الغيب بأي شكل: التنجيم والأبراج وقراءة الطالع والتاروت، ورؤية المستقبل كقدرة عند الشخصية، وقراءة الأفكار.</li>
+                        <li>«ساحر» تعامله القصة على أن قواه حقيقية، أو يستعين بالجن، أو يدّعي علم الغيب.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>قوى خارقة بالولادة أو بالتحوّل أو بالعلم أو بالتدريب أو بطاقة الجسد، ما لم تُستعمل بتعويذة أو رمز أو طقس، أو يسمّها العمل سحرا.</li>
+                        <li>السفر عبر الزمن، والعلم والتوقعات العلمية، والاستنتاج.</li>
+                        <li>ألعاب الخفة (خدع تظهر على أنها مهارة)، وحركات اليد التي تطلق طاقة الجسد.</li>
+                        <li>إحياء الموتى حقيقةً، أو الإماتة بمجرد الإرادة ← كفريات.</li>
+                    </ul></div>
+                <p class="g-note">أنظمة القوى المختلطة: يُحتسب منها الجزء الذي يشبه السحر فقط (الأختام والاستحضار واللعنات والعقود)، بقدر ظهوره.</p>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> مدرسة سحر، أو بطل ساحر.</li>
+                        <li><b class="lv lv2">متكرر</b> عالم قوى خارقة يستعمل فيه بعضهم الاستحضار أو الأختام في عدة مواجهات.</li>
+                        <li><b class="lv lv3">عابر</b> عرّافة تقرأ الطالع في مشهد واحد.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-theme theme-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/سحر.png?v=2" alt="سحر">
+            </article>
+            <article class="g-detail cat-warning" id="flag-sex" data-flag="sex" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/جنس.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير أخلاقية</span><h3>جنس</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">العلاقة الجنسية وأشكالها الأخرى، سواء ظهرت صراحة أو أُشير إليها بوضوح، مثل مشهد ينقطع قبل العلاقة أو بعدها مباشرة. ولا يشمل التقبيل ولا اللمس ولا النكات الجنسية، فهذه في «مفاسد».</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>العلاقة الجنسية بأي شكل من أشكالها، معروضة.</li>
+                        <li>علاقة يُشار إليها بوضوح: انقطاع المشهد قبلها أو بعدها، أو أصواتها، أو الاستيقاظ معا بعدها.</li>
+                        <li>الاغتصاب المعروض أو المشار إليه بوضوح (ويُحتسب في «صادم» أيضا).</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>التقبيل واللمس والتحرش والنكات الجنسية ← مفاسد.</li>
+                        <li>الملابس الكاشفة ← تعري.</li>
+                        <li>ذكر علاقة أو اغتصاب دون عرض ولا إشارة واضحة.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> علاقة جنسية تُعرض أو يُشار إليها بوضوح في أغلب العمل.</li>
+                        <li><b class="lv lv2">متكرر</b> عدة مشاهد عبر المواسم.</li>
+                        <li><b class="lv lv3">عابر</b> مشهد واحد ينقطع قبل العلاقة.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[02]</span>محاذير عقدية</span>
-                    <strong>سحر</strong>
-                    <p>قوى ورموز وتعويذات مرتبطة بالسحر والتنجيم والتنبؤ بالغيب.</p>
+            </article>
+            <article class="g-detail cat-warning" id="flag-nudity" data-flag="nudity" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/تعري.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير أخلاقية</span><h3>تعري</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">كشف ما يُستر من الجسد، من الملابس الكاشفة كملابس السباحة والملابس الداخلية وإظهار الصدر، والملابس الضيقة التي تُظهر شكل الجسد، إلى التعري الجزئي أو الكامل. وللرجال: كشف ما بين السرة والركبة.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>للنساء: أعلى الصدر (لا فتحة الرقبة العادية)، والبطن، والفخذ فوق الركبة (السراويل والتنانير القصيرة)، والظهر المكشوف أغلبه، والملابس الشفافة، والملابس الداخلية، وملابس السباحة.</li>
+                        <li>للنساء: الملابس الضيقة التي تُظهر شكل الجسد كاملا: البذلات الملتصقة، والبناطيل الملتصقة بالجسد (مثل الليقنز)، والفساتين الملتصقة. ولا تُحتسب الملابس أو البدلات العادية.</li>
+                        <li>للرجال: ما بين السرة والركبة، مكشوفا أو في ملابس ضيقة تُظهر تفاصيله (كبروز العضو أو شكل الأرداف).</li>
+                        <li>التعري الجزئي أو الكامل، ولو غُطّي بضوء أو بخار أو ظل.</li>
+                        <li>أجساد غير بشرية بملامح الجسد المستورة (الصدر والأرداف والعورة)، أو جسد شبيه بالإنسان يُعرض بإغراء، كوحش بهيئة أنثى.</li>
+                        <li>التماثيل واللوحات العارية المعروضة بوضوح.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>الشعر والذراعان والساقان تحت الركبة.</li>
+                        <li>صدر الرجل، وملابس الرجال الضيقة التي لا تُظهر تفاصيل ما بين السرة والركبة، كبذلات الأبطال الخارقين.</li>
+                        <li>الوحوش والعمالقة والحيوانات بلا ملامح جنسية.</li>
+                    </ul></div>
+                <p class="g-note">ملاحظة: تركيز الكاميرا على جسد مكشوف يُحتسب في «تعري» و«مفاسد» معا.</p>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> شخصية رئيسية بملابس كاشفة أو ضيقة في أغلب ظهورها.</li>
+                        <li><b class="lv lv2">متكرر</b> حلقة شاطئ كل موسم، أو شخصية ثانوية كاشفة تتكرر.</li>
+                        <li><b class="lv lv3">عابر</b> مشهد سباحة واحد.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/جنس.png?v=2" alt="جنس">
+            </article>
+            <article class="g-detail cat-warning" id="flag-lgbt" data-flag="lgbt" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/شذوذ.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير أخلاقية</span><h3>شذوذ</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">عرض أو تمجيد الشذوذ، بما يشمل العلاقات المثلية والتحول الجنسي والموضوعات المرتبطة بهما.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>علاقة أو انجذاب مثلي يصرّح به العمل: اعتراف، أو ارتباط، أو قبلة، أو رغبة في الزواج.</li>
+                        <li>ما يعرضه العمل رومانسيا دون تصريح (ويسميه المعجبون yuri bait وyaoi bait)، مثل الاحمرار، أو قبلة توشك أن تقع، أو موسيقى رومانسية، أو غزل، أو لحظات حميمة مقصودة. والسؤال: هل يقدّم العمل المشهد على أنه رومانسي؟ أما لمسات الصداقة المعتادة فلا تُحتسب.</li>
+                        <li>شخصية تُقدَّم مثلية أو متحولة، والتحول الجنسي.</li>
+                        <li>التشبه بالجنس الآخر، سواء كان هوية للشخصية أو للضحك. أما التنكر لغاية في القصة فلا يُحتسب.</li>
+                        <li>الترويج: الرموز والرسائل الداعمة.</li>
+                        <li>نكات الغزل أو التحرش بين أبناء الجنس الواحد (وتُحتسب في «مفاسد» أيضا).</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>القرب بلا إطار رومانسي: الصداقة والمودة والعمل معا.</li>
+                        <li>قراءات المعجبين التي لا يعرضها المشهد.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> علاقة مثلية بين شخصيات رئيسية، أو عمل قائم على هذا التلميح.</li>
+                        <li><b class="lv lv2">متكرر</b> شخصية متشبهة تظهر في عدة أجزاء من القصة.</li>
+                        <li><b class="lv lv3">عابر</b> تنكر في زي الجنس الآخر في مشهد أو مهمة واحدة.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[03]</span>محاذير أخلاقية</span>
-                    <strong>جنس</strong>
-                    <p>مشاهد العلاقة الجنسية، سواء عُرضت صراحة أو أُشير إليها بوضوح، كمشهد ينقطع قبيل العلاقة أو بعدها مباشرة. لا يشمل التقبيل (يُصنَّف في «مفاسد»).</p>
+            </article>
+            <article class="g-detail cat-warning" id="flag-gore" data-flag="gore" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/صادم.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير أخلاقية</span><h3>صادم</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">العنف الدموي والأشلاء والتعذيب والانتحار والاغتصاب، على البشر أو غيرهم من الكائنات الحية، والقسوة التي يمارسها اللاعب بنفسه.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>جروح تنزف (دم يسيل أو يتطاير أو يتجمع)، وجروح أو طعنات عميقة ظاهرة، ولو رُسم الدم بأسلوب فني.</li>
+                        <li>قطع الأطراف والأشلاء والأجساد الممزقة.</li>
+                        <li>التعذيب، معروضا أو موصوفا بتفصيل.</li>
+                        <li>الانتحار ومحاولته.</li>
+                        <li>الاغتصاب المعروض أو المشار إليه بوضوح (ويُحتسب في «جنس» أيضا).</li>
+                        <li>كل ذلك على الوحوش والحيوانات والشياطين إن كان لها لحم ودم.</li>
+                        <li>قتل اللاعب بقسوة: الإعدامات، وقتل المدنيين، والتعذيب في اللعب.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>الخدوش والكدمات، وشفة أو أنف ينزف من لكمة، وقطرة دم عند طرف الفم.</li>
+                        <li>قتال بلا جروح.</li>
+                        <li>الآلات والهياكل العظمية والأشباح، والكائنات التي تختفي أو تتحول إلى غبار أو ضوء أو دخان دون جرح.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> قتال دموي في أغلب الحلقات أو المهمات، ولو على الوحوش.</li>
+                        <li><b class="lv lv2">متكرر</b> عدة مشاهد دموية عبر القصة.</li>
+                        <li><b class="lv lv3">عابر</b> مشهد واحد بجرح نازف.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/تعري.png?v=2" alt="تعري">
+            </article>
+            <article class="g-detail cat-warning" id="flag-vices" data-flag="vices" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/مفاسد.png?v=2" alt="">
+                    <div><span class="g-flag-tag">محاذير أخلاقية</span><h3>مفاسد</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">تناول الخمر أو المخدرات، أو المراهنة على الشاشة، أو الترويج لها، إضافة إلى الإغراء: التقبيل واللمس الحميم، والتحرش، والكلام أو الحركات المغرية، والنكات الجنسية، واللقطات التي تركّز على مفاتن الجسد. ولا يشمل التدخين، لأنه موجود في أغلب الأعمال.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>شرب الخمر، والسُّكر، وتعاطي المخدرات أو بيعها، على الشاشة، أو الترويج لها.</li>
+                        <li>مشهد في حانة يشرب فيها الناس من حول الشخصيات.</li>
+                        <li>المراهنة بالمال أو بعملة اللعبة، في الكازينو أو بالورق أو النرد، ومنها الألعاب المصغرة داخل الألعاب.</li>
+                        <li>القبلات الرومانسية واللمس الحميم على الشاشة، ولو بين زوجين.</li>
+                        <li>التحرش واللمس الجنسي، ولو في سياق كوميدي.</li>
+                        <li>الكلام والحركات المغرية، والنكات والإيحاءات الجنسية.</li>
+                        <li>لقطات الكاميرا المركّزة على الجسد.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>التدخين.</li>
+                        <li>زجاجات أو كؤوس للزينة، أو لافتة حانة، أو متجر يبيع الخمر، دون أن يشرب أحد.</li>
+                        <li>قبلة الوالدين، أو القبلة على اليد أو الجبين دون رومانسية.</li>
+                        <li>الدواء.</li>
+                        <li>اللعب بالورق أو النرد دون رهان، كالطاولة وألعاب الورق والألواح.</li>
+                        <li>دفع مال حقيقي مقابل محتويات عشوائية في الألعاب ← قمار.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> بطل يشرب أو يقامر في أغلب العمل.</li>
+                        <li><b class="lv lv2">متكرر</b> شخصية ثانوية تشرب في كل ظهور، أو نكات تحرش تتكرر، أو كازينو تعود إليه اللعبة.</li>
+                        <li><b class="lv lv3">عابر</b> قبلة واحدة، أو مشهد حانة واحد.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[04]</span>محاذير أخلاقية</span>
-                    <strong>تعري</strong>
-                    <p>كشف ما يُستر من الجسد، من الملابس الكاشفة كملابس السباحة والملابس الداخلية وإظهار الصدر، إلى التعري الجزئي أو الكامل. وللرجال: كشف ما بين السرة والركبة.</p>
+            </article>
+            <article class="g-detail cat-mech" id="flag-addiction" data-flag="addiction" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/إدمانيّات.png?v=2" alt="">
+                    <div><span class="g-flag-tag">آليات الألعاب</span><h3>إدمانيات</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">(خاص بالألعاب) آليات تدفعك إلى العودة في مواعيد، أو تعاقبك على الغياب، أو تضغط عليك اجتماعيا لتحضر.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>العودة في مواعيد: مكافآت الدخول اليومي، وسلاسل الأيام، والمهام اليومية والأسبوعية، وطاقة تمتلئ مع الوقت، وإشعارات تدعوك للعودة، وأحداث محدودة الوقت لا تعود مكافآتها، وتذكرة معركة (Battle Pass) تنتهي مع الموسم.</li>
+                        <li>العقاب على الغياب، أي ما تخسره لأنك لم تدخل اللعبة: ضياع السلسلة، وهبوط الرتبة، وذبول المحاصيل، ونهب قاعدتك.</li>
+                        <li>الضغط الاجتماعي: فريق أو نقابة تحتاجك يوميا، وطلبات الأصدقاء، ولوائح صدارة تُصفَّر.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>الدفع لتخطي الانتظار ← تبذير.</li>
+                        <li>الإنجازات الاختيارية، والحفظ العادي، والتكرار لجمع الموارد بلا مواعيد.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> لعبة مبنية على العودة اليومية: طاقة تنفد في كل جلسة، ومهام يومية هي طريق التقدم.</li>
+                        <li><b class="lv lv2">متكرر</b> مكافآت يومية مؤثرة، أو تذكرة معركة، تدفعك إليها اللعبة باستمرار.</li>
+                        <li><b class="lv lv3">عابر</b> مكافأة دخول صغيرة يسهل تجاهلها.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/شذوذ.png?v=2" alt="شذوذ">
+            </article>
+            <article class="g-detail cat-mech" id="flag-p2w" data-flag="p2w" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/تبذير.png?v=2" alt="">
+                    <div><span class="g-flag-tag">آليات الألعاب</span><h3>تبذير</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">(خاص بالألعاب) آليات تدفعك إلى إنفاق مال حقيقي داخل اللعبة: لشراء القوة أو التقدم أو المظهر.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>شراء القوة أو الشخصيات أو الأدوات المؤثرة.</li>
+                        <li>مضاعِفات الخبرة والموارد، وتخطي الانتظار.</li>
+                        <li>العروض المؤقتة بعدّاد تنازلي.</li>
+                        <li>متجر الأزياء والمظاهر.</li>
+                        <li>تذكرة المعركة المدفوعة (Battle Pass)، والعضوية المميزة بمكافآت داخل اللعبة. وتُحتسب تذكرة المعركة في «إدمانيات» أيضا.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>شراء اللعبة نفسها، وتوسعاتها القصصية، والنسخة المميزة التي تُشترى مرة واحدة، والاشتراك المطلوب للعب فقط.</li>
+                        <li>إنفاق مال اللعبة الذي تكسبه باللعب.</li>
+                        <li>الشراء العشوائي ← قمار.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> لعبة مبنية حول متجر: عملة مدفوعة، ومتجر يتجدد، وعروض في كل مكان.</li>
+                        <li><b class="lv lv2">متكرر</b> متجر وعروض تصادفها باستمرار.</li>
+                        <li><b class="lv lv3">عابر</b> متجر صغير اختياري يسهل تجاهله.</li>
+                    </ul></div>
+                    </div>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[05]</span>محاذير أخلاقية</span>
-                    <strong>شذوذ</strong>
-                    <p>عرض أو تمجيد الشذوذ، بما يشمل العلاقات المثلية والتحول الجنسي والموضوعات المرتبطة بهما.</p>
+            </article>
+            <article class="g-detail cat-mech" id="flag-lootbox" data-flag="lootbox" tabindex="-1">
+                <header class="g-detail-head">
+                    <img src="assets/icons/قمار.png?v=2" alt="">
+                    <div><span class="g-flag-tag">آليات الألعاب</span><h3>قمار</h3></div>
+                    <button type="button" class="g-close" aria-label="إغلاق">×</button>
+                </header>
+                <p class="g-def">(خاص بالألعاب) دفع مال حقيقي، أو عملة تُشترى به، مقابل محتويات عشوائية: صناديق الحظ والسحوبات.</p>
+                <div class="g-cols">
+                    <div class="g-yes"><h4>يُحتسب</h4><ul>
+                        <li>صناديق الحظ، وسحوبات الشخصيات (gacha)، وحزم البطاقات العشوائية المدفوعة، ولو كانت محتوياتها شكلية.</li>
+                        <li>سحوبات مجانية يمكن شراء المزيد منها بالمال، أو عملتها تُشترى بالمال.</li>
+                        <li>مكافآت عشوائية تُباع بمال حقيقي.</li>
+                        <li>رقائق كازينو داخل اللعبة إن أمكن شراؤها بمال حقيقي.</li>
+                    </ul></div>
+                    <div class="g-aside">
+                    <div class="g-no"><h4>لا يُحتسب</h4><ul>
+                        <li>مكافآت عشوائية مجانية لا تُشترى ولا تُباع: دورة مجانية، أو غنيمة عشوائية من زعيم، أو سحوبات بعملة تكسبها باللعب فقط.</li>
+                        <li>القمار داخل القصة أو بعملة اللعبة ← مفاسد.</li>
+                    </ul></div>
+                    <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
+                        <li><b class="lv lv1">أساسي</b> شخصيات أو قوة لا تحصل عليها إلا بالسحب المدفوع.</li>
+                        <li><b class="lv lv2">متكرر</b> سحوبات أو صناديق تعرضها عليك اللعبة باستمرار.</li>
+                        <li><b class="lv lv3">عابر</b> صندوق عشوائي مدفوع واحد في زاوية المتجر.</li>
+                    </ul></div>
+                    </div>
                 </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/صادم.png?v=2" alt="صادم">
+            </article>
                 </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[06]</span>محاذير أخلاقية</span>
-                    <strong>صادم</strong>
-                    <p>العنف الدموي والأشلاء والتعذيب والانتحار والاغتصاب، والقسوة التي يمارسها اللاعب بنفسه.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-warning warning-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/مفاسد.png?v=2" alt="مفاسد">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[07]</span>محاذير أخلاقية</span>
-                    <strong>مفاسد</strong>
-                    <p>تناول الخمر أو المخدرات أو ممارسة القمار على الشاشة أو الترويج لها، إضافة إلى الإغراء: التقبيل، والكلام أو الحركات المغرية، واللقطات التي تركّز على مفاتن الجسد. لا يشمل التدخين؛ لشيوعه في أغلب الأعمال.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-mech mechanic-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/إدمانيّات.png?v=2" alt="إدمانيات">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[08]</span>خاص بالألعاب</span>
-                    <strong>إدمانيات</strong>
-                    <p>(خاص بالألعاب) آليات تربط التقدم بالعودة اليومية المنتظمة، مثل تسجيل الدخول اليومي وسلاسل الأيام المتتالية.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-mech mechanic-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/تبذير.png?v=2" alt="تبذير">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[09]</span>خاص بالألعاب</span>
-                    <strong>تبذير</strong>
-                    <p>(خاص بالألعاب) ربط التقدم بالمال المنفق على عناصر داخل اللعبة.</p>
-                </div>
-            </div>
-            <div class="codex-tile cat-mech mechanic-card modal-item">
-                <div class="codex-tile-icon">
-                    <img src="assets/icons/قمار.png?v=2" alt="قمار">
-                </div>
-                <div class="codex-tile-text item-text">
-                    <span class="tile-tag"><span class="tag-id">[10]</span>خاص بالألعاب</span>
-                    <strong>قمار</strong>
-                    <p>(خاص بالألعاب) آليات تشجع على شراء صناديق بمحتويات عشوائية أو دفع المال مقابل سحوبات عشوائية.</p>
-                </div>
+                <nav class="g-detail-nav"><button type="button" data-go="-1"><span class="g-arrow" aria-hidden="true"></span><span class="g-go"><small>السابق</small><b class="g-go-name"></b></span></button><button type="button" data-go="1"><span class="g-go"><small>التالي</small><b class="g-go-name"></b></span><span class="g-arrow next" aria-hidden="true"></span></button></nav>
             </div>
         </div>
     </section>
 
     <!-- ── SECTION 02: المستثنيات ── -->
-    <section class="guide-section">
-        <div class="section-head-row">
-            <div class="section-title-block">
-                <h3>المستثنيات</h3>
-            </div>
-            <div class="section-trail"></div>
-            <div class="section-readout">STATUS MODIFIERS <strong>·</strong> +03</div>
-        </div>
-
-        <div class="exc-panel exceptions-card">
-            <div class="exc-icons-side exceptions-icons">
-                <div class="exc-modifier">
-                    <img src="assets/icons/موسيقى0.png" alt="لا يحتوي على موسيقى">
-                </div>
-                <div class="exc-modifier">
-                    <img src="assets/icons/ألفاظ نابية0.png" alt="لا يحتوي على ألفاظ نابية">
-                </div>
-                <div class="exc-modifier">
-                    <img src="assets/icons/علاقات حب0.png" alt="لا يحتوي على علاقات عاطفية خارج الزواج">
-                </div>
-            </div>
-            <div class="exc-text-side">
-                <p class="exceptions-desc">يفترض نظام التصنيف وجود الموسيقى أو الأغاني، والألفاظ النابية، والعلاقات العاطفية خارج الزواج في العمل ما لم يشر التصنيف إلى خلاف ذلك. استخدم كل رمز من الرموز التالية فقط إذا كان العمل يخلو من المحتوى الذي يشير إليه.</p>
-            </div>
+    <section class="g-sec" id="badges" aria-labelledby="badges-t">
+        <div class="g-head"><span class="g-num">04</span><h2 id="badges-t">المستثنيات</h2></div>
+        <p class="g-lead exceptions-desc">نفترض أن في كل عمل موسيقى وألفاظا نابية وعلاقات حب خارج الزواج، إلا إذا حمل الشارة التي تنفي ذلك. لذلك لا تضف الشارة إلا إذا كان العمل خاليا تماما مما تشير إليه.</p>
+        <div class="g-badges">
+            <article class="g-badgecard">
+                <img src="assets/icons/موسيقى0.png" alt="لا يحتوي على موسيقى">
+                <div><h3>لا موسيقى</h3><p class="g-t">لا آلات موسيقية ولا مؤثرات تشبهها في أي جزء من العمل، حتى في شارة البداية والنهاية. الصوت البشري وحده لا يمنعها: الأناشيد، والغناء بلا آلات، والدندنة. وأصوات الطبيعة والمعارك لا تهم. وإذا لم تستطع التمييز بين الصوت والآلة فاعتبره آلة.</p></div>
+            </article>
+            <article class="g-badgecard">
+                <img src="assets/icons/ألفاظ نابية0.png" alt="لا يحتوي على ألفاظ نابية">
+                <div><h3>لا ألفاظ نابية</h3><p class="g-t">لا ألفاظ فاحشة (جنسية أو متعلقة بقضاء الحاجة)، ولا لعن (مثل «اللعنة» و«إلى الجحيم»)، ولا طعن في العرض أو النسب، ولا شتم باسم الله. الشتائم الخفيفة مثل «يا غبي»، والتعجب مثل «يا إلهي»، لا تمنعها. أما الشتم بأسماء الحيوانات، مثل «يا كلب»، فيمنعها. وإذا لم تفهم ما يُقال فلا تضف الشارة. صنّف النسخة التي شاهدتها أو قرأتها.</p></div>
+            </article>
+            <article class="g-badgecard">
+                <img src="assets/icons/علاقات حب0.png" alt="لا يحتوي على علاقات عاطفية خارج الزواج">
+                <div><h3>لا علاقات حب</h3><p class="g-t">لا رومانسية بين شخصين ليسا زوجين، ولو مرة واحدة: لا مواعدة، ولا اعتراف بالحب، ولا تقبيل، ولا غزل، ولا إعجاب ظاهر (احمرار أو شوق أو غيرة)، ولا مثلث حب. أما الزوجان، وحب الأسرة، والصداقة، وذكر عابر مثل «له زوجة»، فلا تمنعها.</p></div>
+            </article>
         </div>
     </section>
 
-    <div class="guide-footnote">
-        <span>END OF DOCUMENT</span>
-        <span class="dot"></span>
-        <span class="term">muhafid.com</span>
-        <span class="dot"></span>
-        <span><a href="about#changelog" title="سجل التغييرات">GUIDE.v2</a> · CCCC</span>
-    </div>
+    <!-- ── SECTION 04: اختبر نفسك ── -->
+    <section class="g-sec" id="quiz" aria-labelledby="quiz-t">
+        <div class="g-head"><span class="g-num">05</span><h2 id="quiz-t">اختبر نفسك</h2></div>
+        <p class="g-lead">ستة مواقف قصيرة. اختر الجواب، ثم اقرأ السبب.</p>
+        <div class="g-quiz">
+            <article class="g-q" data-answer="2">
+                <span class="g-q-n">01</span>
+                <p class="g-q-text">مسلسل قتال طويل يستعمل أبطاله طاقة الجسد، ومنافس واحد يستحضر وحوشا بعقد دم في عدة أجزاء من القصة. ما درجة «سحر»؟</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                <p class="g-why" hidden><b>الجواب: متكرر.</b> طاقة الجسد قوة خارقة لا سحر، أما الاستحضار بالعقود فسحر يعود في عدة أجزاء من القصة.</p>
+            </article>
+            <article class="g-q" data-answer="0">
+                <span class="g-q-n">02</span>
+                <p class="g-q-text">مسلسل عن الحياة اليومية فيه زيارة لمعبد في رأس السنة، في حلقة واحدة، دون صلاة ولا دعاء. ما درجة «كفريات»؟</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                <p class="g-why" hidden><b>الجواب: لا يوجد.</b> زيارة المعبد هنا مناسبة اجتماعية، ولا تُحتسب إلا إذا ظهرت فيها عبادة.</p>
+            </article>
+            <article class="g-q" data-answer="3">
+                <span class="g-q-n">03</span>
+                <p class="g-q-text">فيلم تدور قصته حول مشهد تعذيب واحد قصير، يُذكر كثيرا بعده. ما درجة «صادم»؟</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                <p class="g-why" hidden><b>الجواب: عابر.</b> انظر إلى ما يظهر من المشهد، لا إلى أهميته في القصة؛ فما يُقال عنه بعد ذلك يغنيك عن مشاهدته.</p>
+            </article>
+            <article class="g-q" data-answer="1">
+                <span class="g-q-n">04</span>
+                <p class="g-q-text">لعبة تأتي شخصياتها من سحوبات تُشترى عملتها بالمال. ما درجة «قمار»؟</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                <p class="g-why" hidden><b>الجواب: أساسي.</b> اللعبة مبنية على السحب المدفوع.</p>
+            </article>
+            <article class="g-q" data-answer="1">
+                <span class="g-q-n">05</span>
+                <p class="g-q-text">لعبة أكشن يقطّع بطلها أطراف الوحوش في كل قتال، والدماء تتطاير. ما درجة «صادم»؟</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                <p class="g-why" hidden><b>الجواب: أساسي.</b> «صادم» يشمل الوحوش التي لها لحم ودم، وهو هنا في أسلوب اللعب الأساسي.</p>
+            </article>
+            <article class="g-q" data-answer="no">
+                <span class="g-q-n">06</span>
+                <p class="g-q-text">أنمي مدرسي تحمرّ فيه البطلة كلما رأت زميلها، دون أي علاقة بينهما. هل يأخذ شارة «لا علاقات حب»؟</p>
+                <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                <p class="g-why" hidden><b>الجواب: لا.</b> الإعجاب الظاهر يمنع الشارة، حتى لو لم تكن بينهما علاقة.</p>
+            </article>
+        </div>
+        <div class="g-score" hidden><span data-tpl="أصبت {n} من {t}"></span><button type="button" class="g-retry">أعد الاختبار</button></div>
+    </section>
 
-</div>
+    <div class="guide-footnote">muhafid.com</div>
+</main>
+
+<script>
+// Guide page: level tabs, category panel, quiz, and the section links. No text lives here
+// (the English page is built from the HTML), so everything reads from the page itself.
+(function () {
+    document.documentElement.classList.add('js');
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+    // Levels: stories / games / game mechanics
+    $$('.g-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            var type = tab.dataset.type;
+            $$('.g-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+            $$('.g-lvtext').forEach(function (el) { el.hidden = el.dataset.type !== type; });
+        });
+    });
+
+    // Content flags: filter chips
+    $$('.g-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            var g = chip.dataset.group;
+            $$('.g-chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+            $$('.g-flag').forEach(function (f) { f.classList.toggle('is-out', g !== 'all' && f.dataset.group !== g); });
+        });
+    });
+
+    // Content flags: one panel at a time in a drawer
+    var drawer = $('#g-drawer');
+    var scroller = $('.g-drawer-scroll');
+    var tiles = $$('.g-flag');
+    var names = {};
+    tiles.forEach(function (t) { names[t.dataset.flag] = $('.g-flag-name', t).textContent; });
+    var navBtns = $$('.g-detail-nav [data-go]');
+    var lastTile = null;
+    function neighbour(key, step) {  // within the tiles the filter shows
+        var o = tiles.filter(function (f) { return !f.classList.contains('is-out'); }).map(function (f) { return f.dataset.flag; });
+        var i = o.indexOf(key);
+        if (i < 0) { o = tiles.map(function (f) { return f.dataset.flag; }); i = o.indexOf(key); }
+        return o[(i + step + o.length) % o.length];
+    }
+    function show(key) {
+        $$('.g-detail').forEach(function (d) { d.classList.toggle('on', d.dataset.flag === key); });
+        navBtns.forEach(function (b) {
+            var k = neighbour(key, Number(b.dataset.go));
+            b.dataset.key = k;
+            $('.g-go-name', b).textContent = names[k];
+        });
+        drawer.classList.add('open');
+        document.body.classList.add('g-lock');
+        scroller.scrollTop = 0;
+        var on = $('.g-detail.on');
+        if (on) on.focus({ preventScroll: true });
+    }
+    function close() {
+        drawer.classList.remove('open');
+        document.body.classList.remove('g-lock');
+        if (lastTile) lastTile.focus({ preventScroll: true });
+    }
+    tiles.forEach(function (tile) {
+        tile.addEventListener('click', function () { lastTile = tile; show(tile.dataset.flag); });
+    });
+    drawer.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]') || e.target.closest('.g-close')) return close();
+        var go = e.target.closest('[data-go]');
+        if (go) show(go.dataset.key);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!drawer.classList.contains('open')) return;
+        if (e.key === 'Escape') return close();
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            var fwd = (e.key === 'ArrowLeft') === (document.documentElement.dir === 'rtl');
+            show(neighbour($('.g-detail.on').dataset.flag, fwd ? 1 : -1));
+        }
+    });
+
+    // Quiz
+    var qs = $$('.g-q');
+    var score = $('.g-score');
+    function answered() { return qs.filter(function (q) { return q.dataset.done; }); }
+    qs.forEach(function (q) {
+        $$('.g-opt', q).forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (q.dataset.done) return;
+                var right = b.dataset.v === q.dataset.answer;
+                q.dataset.done = right ? 'right' : 'wrong';
+                $$('.g-opt', q).forEach(function (o) {
+                    o.disabled = true;
+                    if (o.dataset.v === q.dataset.answer) o.classList.add('right');
+                });
+                if (!right) b.classList.add('wrong');
+                $('.g-why', q).hidden = false;
+                if (answered().length === qs.length) {
+                    var n = qs.filter(function (x) { return x.dataset.done === 'right'; }).length;
+                    var span = $('span', score);
+                    span.textContent = span.dataset.tpl.replace('{n}', n).replace('{t}', qs.length);
+                    score.hidden = false;
+                }
+            });
+        });
+    });
+    $('.g-retry').addEventListener('click', function () {
+        qs.forEach(function (q) {
+            delete q.dataset.done;
+            $$('.g-opt', q).forEach(function (o) { o.disabled = false; o.classList.remove('right', 'wrong'); });
+            $('.g-why', q).hidden = true;
+        });
+        score.hidden = true;
+        $('#quiz').scrollIntoView();
+    });
+
+    // Section links: mark the one in view
+    var links = $$('.g-nav a');
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+            });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        $$('.g-sec').forEach(function (s) { io.observe(s); });
+    }
+})();
+
+</script>
 </body>
 </html>

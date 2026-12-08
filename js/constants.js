@@ -14,7 +14,7 @@ const RAW = {
         // Game only items
         { id: 'addiction', label: 'إدمانيات', en: 'Addictive design', type: 'game_only', icon: 'إدمانيّات' },
         { id: 'lootbox', label: 'قمار', en: 'Gambling', type: 'game_only', icon: 'قمار' },
-        { id: 'p2w', label: 'تبذير', en: 'Pay-to-win', type: 'game_only', icon: 'تبذير' },
+        { id: 'p2w', label: 'تبذير', en: 'Squandering', type: 'game_only', icon: 'تبذير' },
     ],
     Mustathniyat: [
         { id: 'nomusic', label: 'لا موسيقى', en: 'No music', icon: 'موسيقى' },
@@ -34,6 +34,6 @@ export const CATEGORIES = {
 export function iconSrc(cat, level) {
     // ?v= makes the CDN cache them like every other versioned file (without it each one went
     // to the server, ~1 s apiece on a first visit to /en). Bump it when the icons change.
-    if (EN) return level ? `/assets/icons/en/${cat.id}${level}.png?v=2` : `/assets/icons/en/${cat.id}.png?v=2`;
+    if (EN) return level ? `/assets/icons/en/${cat.id}${level}.png?v=3` : `/assets/icons/en/${cat.id}.png?v=3`;
     return `assets/icons/${cat.icon}${level}.png?v=2`;
 }

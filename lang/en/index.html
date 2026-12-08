@@ -417,7 +417,25 @@
             <div class="modal-body">
                 <p class="guide-intro">CCCC is a tool for rating creative works by what they contain, not by age. <a href="/en/about">About the project</a></p>
                 <section class="modal-section">
-                    <h3 class="section-title"><span class="section-num">01</span>Levels</h3>
+                    <h3 class="section-title"><span class="section-num">01</span>How to rate</h3>
+                    <ol class="howto">
+                        <li>Every category starts at "None". Change only what you saw, heard or read in the work.</li>
+                        <li>The level measures how much of the work the content takes up, not how strong it is. "Core" doesn't mean "worst"; it means that if you skipped every part with it, there'd be nothing left to follow.</li>
+                        <li>If you saw it, better to warn; if you didn't, don't guess. Not sure it belongs in the category? Give it a level. Not sure which level? Pick the more present one. Don't remember it, or didn't watch that part? Leave it at "None". Not sure the work is free of it? Don't add the badge.</li>
+                        <li>Rate the entry as it appears in search: the whole series if it's one entry, or the season alone if it has its own entry.</li>
+                        <li>If you haven't finished the work, rate what you saw as if it were the whole work, give no badges, and answer "no" to "Did you finish it?"; your rating is then shown as preliminary.</li>
+                        <li>An ongoing work: If the series, anime or manga is still coming out and you're up to its latest release, answer "Ongoing" to "Did you finish it?". The card will say so, and you can add badges for what's out so far.</li>
+                        <li>Endless games: "Finished" means you tried all of the gameplay. Ask yourself: could I play normally without it?</li>
+                        <li>An edited version: Rate the version you watched. If something was cut from it (as in some dubs), answer "No" to "Did you finish it?", because the original may have things you didn't see.</li>
+                        <li>If you fast-forward a scene: If you skip a scene because you saw what was starting, you know what's in it: rate it as if you watched it.</li>
+                        <li>Books and manga: What the text tells or the page draws counts as shown. Don't give "No music" if playing music is described or drawn.</li>
+                        <li>Each category lists what counts and what doesn't. Anything not listed is judged by the category's definition.</li>
+                        <li>One thing goes in one category, except where the guide names two. If one scene holds several things, such as a revealing outfit and a seductive dance, count each in its own category.</li>
+                    </ol>
+                </section>
+
+                <section class="modal-section">
+                    <h3 class="section-title"><span class="section-num">02</span>Levels</h3>
                     <div class="grades-container">
                         <div class="grade-card grade-red">
                             <div class="grade-header">
@@ -428,11 +446,15 @@
                             <div class="grade-body">
                                 <div class="grade-desc">
                                     <div class="grade-desc-label">// In story-based media</div>
-                                    <p>The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.</p>
+                                    <p>Skip every part with it and there's nothing left to follow: it's in most of it, or runs from start to end, such as the heroine's revealing outfit, gods who keep appearing, or bloody fighting in every episode.</p>
                                 </div>
                                 <div class="grade-desc">
                                     <div class="grade-desc-label">// In games</div>
-                                    <p>You cannot finish the game without encountering this content.</p>
+                                    <p>You can't finish the game without it: in the main missions again and again, in the core gameplay, in the look of the character you play, or everywhere in the open world.</p>
+                                </div>
+                                <div class="grade-desc">
+                                    <div class="grade-desc-label">// In game mechanics</div>
+                                    <p>The game is built on it: characters, progress, power or cosmetics come mainly from it.</p>
                                 </div>
                             </div>
                         </div>
@@ -446,11 +468,15 @@
                             <div class="grade-body">
                                 <div class="grade-desc">
                                     <div class="grade-desc-label">// In story-based media</div>
-                                    <p>You can skip the content and still follow the story, but frequent skipping disrupts the experience.</p>
+                                    <p>It keeps coming back across the work, or takes up long stretches, but you can follow the work while skipping it.</p>
                                 </div>
                                 <div class="grade-desc">
                                     <div class="grade-desc-label">// In games</div>
-                                    <p>You can finish the game while avoiding this content, but doing so makes it harder and changes the experience.</p>
+                                    <p>You can finish the game while avoiding it, but avoiding it makes the game harder or changes the experience; or you keep running into it in side content and the open world.</p>
+                                </div>
+                                <div class="grade-desc">
+                                    <div class="grade-desc-label">// In game mechanics</div>
+                                    <p>Present, and the game keeps pushing it, but you can progress without it without much trouble.</p>
                                 </div>
                             </div>
                         </div>
@@ -464,51 +490,192 @@
                             <div class="grade-body">
                                 <div class="grade-desc">
                                     <div class="grade-desc-label">// In story-based media</div>
-                                    <p>The content is rare and easy to skip without losing track of the story.</p>
+                                    <p>It shows up a little here and there, and you can skip it without the story being affected.</p>
                                 </div>
                                 <div class="grade-desc">
                                     <div class="grade-desc-label">// In games</div>
-                                    <p>You can ignore the content or take another route to finish the game.</p>
+                                    <p>In optional content that's easy to leave, or in a few scenes you can skip.</p>
+                                </div>
+                                <div class="grade-desc">
+                                    <div class="grade-desc-label">// In game mechanics</div>
+                                    <p>Present but marginal and easy to ignore.</p>
                                 </div>
                             </div>
                         </div>
+
+                    </div>
+                    <div class="level-rules">
+                        <span class="more-label">Special cases</span>
+                        <ul>
+                            <li>The skip test: imagine skipping every part with the content. Nothing left to follow → Core. You'd be skipping a lot, or long stretches → Recurring. Only a few times → Passing.</li>
+                            <li>Passing or Recurring: Ask yourself: would I be skipping all the time while watching? If yes, Recurring; if only a few times, Passing.</li>
+                            <li>A long stretch: skipping means skipping a scene, not whole episodes. Anything that fills a whole episode or more, or a long part of a film (more than about a tenth), is at least Recurring; more than half the work, Core.</li>
+                            <li>One important scene: it's judged by what is shown of it, not by how important it is to the story, because what is said about it later makes up for seeing it.</li>
+                            <li>Talking about what happened: it doesn't count and doesn't raise the level, unless the words themselves are the problem: a detailed description of torture, mocking God, or seductive talk.</li>
+                            <li>In games: cutscenes are part of the story, so they're judged like stories, with the skip test; gameplay by whether you can finish the game without it; the open world by how often you meet it: everywhere, Core; often, Recurring. If these give different levels, take the more present one. If the character's look can be changed, judge its default look.</li>
+                            <li>What the player does themselves (worships something other than God, kills cruelly, drinks, gambles) counts just like what they watch. What the game puts in front of you all the time, such as killing passers-by on every street, is Core even if optional. What you have to seek out yourself, such as an optional romance, is Passing if it isn't in the main story.</li>
+                        </ul>
                     </div>
                 </section>
 
                 <section class="modal-section">
-                    <h3 class="section-title"><span class="section-num">02</span>Content flags</h3>
+                    <h3 class="section-title"><span class="section-num">03</span>Content flags</h3>
                     <div class="semantic-legend">
-                        <span class="legend-badge theme-badge"><span class="legend-dot"></span>Belief and ideology</span>
-                        <span class="legend-badge warning-badge"><span class="legend-dot"></span>Moral and disturbing content</span>
-                        <span class="legend-badge mechanic-badge"><span class="legend-dot"></span>Spending and engagement</span>
+                        <span class="legend-badge theme-badge"><span class="legend-dot"></span>Belief</span>
+                        <span class="legend-badge warning-badge"><span class="legend-dot"></span>Moral</span>
+                        <span class="legend-badge mechanic-badge"><span class="legend-dot"></span>Game mechanics</span>
                     </div>
                     <div class="modal-grid">
                         <div class="modal-item theme-card">
                             <img src="/assets/icons/كفريات.png?v=2" alt="Blasphemy">
                             <div class="item-text">
                                 <strong>Blasphemy</strong>
-                                <p>Content that mocks God, the prophets or religion; advocates disbelief, atheism or beliefs that conflict with Islam; or (in games) has the player worship anything other than God, such as praying, bowing or making offerings.</p>
+                                <p>Content that mocks God, the prophets or religion; advocates disbelief, atheism or beliefs that conflict with Islam; presents gods or beliefs that conflict with Islam as real in the work's world; or (in games) has the player worship anything other than God, such as praying, bowing or making offerings.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Mocking God, the prophets, angels, scripture or religions.</li>
+                                        <li>Advocating atheism or another creed, as the work's message or as its hero's stance shown as right.</li>
+                                        <li>Gods that are real in the work's world, even if never shown: praying to them, thanking them, calling on them, swearing by them ("by the gods"), even as a habit, or the narrator stating they exist. Habitual oaths or thanks are enough, unless the story denies the gods exist.</li>
+                                        <li>Beliefs that conflict with Islam presented as true: reincarnation, an afterlife run by gods of death, gods who created the world.</li>
+                                        <li>Worship shown: praying at a shrine or asking its god for luck, incense to a statue, bowing to an idol, offerings.</li>
+                                        <li>Worship in another religion's way, such as Mass, or praying to Jesus or the saints.</li>
+                                        <li>A character saying "I am God", even if the story proves them false.</li>
+                                        <li>What only God can do: truly bringing the dead back to life by a character's own power, creating life, or killing by will alone (such as by writing a name).</li>
+                                        <li>(Games) The player praying, bowing or making offerings to other than God, even for a reward.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>A belief reported but never confirmed by the story ("the villagers believe…"). If the god later turns out to be real, it counts.</li>
+                                        <li>A plain prayer to God alone, such as thanks before a meal.</li>
+                                        <li>History ("the Egyptians worshipped Ra"), names of places and ships, a character rejecting the gods.</li>
+                                        <li>Temples, churches and statues in the background; a priest or monk who doesn't preach or worship on screen.</li>
+                                        <li>Religious holidays shown as social events (a Christmas party, the tree, gifts), unless worship is shown.</li>
+                                        <li>Angels, jinn and devils in themselves, and ghosts or spirits of the dead, unless an afterlife world or a contrary belief comes with them.</li>
+                                        <li>Reviving the player in games, medical revival, creating life by science in science fiction (such as cloning), and prophets' miracles by God's permission.</li>
+                                        <li>"God" as an exaggeration ("a football god").</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A world run by gods who step into events, a worshipped hero, or a story built on reincarnation.</li>
+                                        <li><b class="lv lv2">Recurring</b> Gods sworn by and prayed to across many episodes.</li>
+                                        <li><b class="lv lv3">Passing</b> One ritual to a false god in one episode.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item theme-card">
                             <img src="/assets/icons/سحر.png?v=2" alt="Magic">
                             <div class="item-text">
                                 <strong>Magic</strong>
-                                <p>Powers, symbols and spells tied to sorcery, astrology and fortune-telling.</p>
+                                <p>Anything credited to or gained through sorcery: spells, rituals, symbols, talismans, summoning spirits, pacts and curses; and claiming knowledge of the unseen, such as astrology and fortune-telling.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Spells: words read or chanted that make something happen.</li>
+                                        <li>Sorcerers and anything the work presents as sorcery: a wizard shooting fire counts; someone born with a superpower doesn't.</li>
+                                        <li>Magic circles, seals drawn on paper, the ground or the body, talismans, amulets and magic potions.</li>
+                                        <li>Summoning spirits, jinn or demons, pacts with them, curses, and animating the dead.</li>
+                                        <li>Claiming knowledge of the unseen in any form: astrology, horoscopes, fortune-telling, tarot, seeing the future as a power, mind reading.</li>
+                                        <li>A "magician" the story treats as having real powers, using jinn, or claiming the unseen.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Superpowers from birth, mutation, science, training or body energy, unless used through a spell, symbol or ritual, or the work calls it magic.</li>
+                                        <li>Time travel, science and scientific forecasts, deduction.</li>
+                                        <li>Sleight of hand: tricks shown as skill. Hand signs that release body energy.</li>
+                                        <li>Truly reviving the dead, or killing by will alone → Blasphemy.</li>
+                                    </ul>
+                                </div>
+                                <p class="more-note">Mixed power systems: only the sorcery-like part counts (seals, summoning, curses, pacts), by how often it appears.</p>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A magic school, or a sorcerer hero.</li>
+                                        <li><b class="lv lv2">Recurring</b> A superpower world where some characters use summoning or seals in several fights.</li>
+                                        <li><b class="lv lv3">Passing</b> A fortune-teller in one scene.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item warning-card">
                             <img src="/assets/icons/جنس.png?v=2" alt="Sexual content">
                             <div class="item-text">
                                 <strong>Sexual content</strong>
-                                <p>Sexual acts, shown or clearly implied, such as a scene that cuts away just before or after. Kissing is not included (it counts under Vices).</p>
+                                <p>Intercourse and its other forms, shown or clearly implied, such as a scene that cuts away just before or after. Kissing, touching and sexual jokes are not included (they count under Vices).</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Intercourse in any of its forms, shown.</li>
+                                        <li>Clearly implied: a cut-away just before or after, the sounds, waking up together after.</li>
+                                        <li>Rape shown or clearly implied (also counts under Disturbing).</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Kissing, touching, harassment and sexual jokes → Vices.</li>
+                                        <li>Revealing clothes → Nudity.</li>
+                                        <li>A relationship or rape only mentioned, not shown or clearly implied.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A sexual relationship shown or clearly signalled in most of the work.</li>
+                                        <li><b class="lv lv2">Recurring</b> Several scenes across seasons.</li>
+                                        <li><b class="lv lv3">Passing</b> One scene that cuts away before.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item warning-card">
                             <img src="/assets/icons/تعري.png?v=2" alt="Nudity">
                             <div class="item-text">
                                 <strong>Nudity</strong>
-                                <p>Showing parts of the body that are normally covered: from revealing clothes such as swimwear, underwear or visible cleavage, to partial or full nudity. For men: anything between the navel and the knee.</p>
+                                <p>Showing parts of the body that are normally covered: from revealing clothes such as swimwear, underwear or visible cleavage, and skin-tight clothes that show the body's shape, to partial or full nudity. For men: anything between the navel and the knee.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Women: upper chest (not an ordinary neckline), belly, thighs above the knee (shorts, short skirts), a mostly bare back, see-through clothes, underwear, swimwear.</li>
+                                        <li>Women: skin-tight clothes that show the body's full shape: bodysuits, skin-tight trousers (like leggings), skin-tight dresses. Ordinary clothes or suits don't count.</li>
+                                        <li>Men: between the navel and the knee, uncovered, or in tight clothes that show its details (such as the outline of the genitals or buttocks).</li>
+                                        <li>Partial or full nudity, even if covered by light, steam or shadow.</li>
+                                        <li>Non-human bodies with the covered features of a human body (breasts, buttocks, private parts), or a human-like body shown sexually, such as a female-shaped monster.</li>
+                                        <li>Nude statues or paintings shown clearly.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Hair, arms, and legs below the knee.</li>
+                                        <li>A man's chest, and men's tight clothes that don't show the details between the navel and the knee, such as superhero suits.</li>
+                                        <li>Monsters, giants and animals with no sexual features.</li>
+                                    </ul>
+                                </div>
+                                <p class="more-note">Note: the camera dwelling on an uncovered body counts under both Nudity and Vices.</p>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A main character in revealing or skin-tight clothes in most appearances.</li>
+                                        <li><b class="lv lv2">Recurring</b> A beach episode every season, or a recurring revealing side character.</li>
+                                        <li><b class="lv lv3">Passing</b> One swimming scene.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item warning-card">
@@ -516,55 +683,230 @@
                             <div class="item-text">
                                 <strong>LGBTQ+ themes</strong>
                                 <p>Depictions or positive portrayals of LGBTQ+ themes, including same-sex relationships and transgender identities.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Same-sex romance or attraction the work states: a confession, dating, a kiss, wanting to marry.</li>
+                                        <li>What the work frames as romance without stating it (yuri bait, yaoi bait): blushing, near-kisses, romantic music, flirting, staged intimate moments. The test: does the work frame the scene as romance (blushing, music, a deliberate shot)? Ordinary friendly touches don't count.</li>
+                                        <li>A character presented as gay or trans; gender transition.</li>
+                                        <li>Cross-dressing, as a character's identity or for laughs. A disguise the plot needs doesn't count.</li>
+                                        <li>Promotion: supportive symbols and messages.</li>
+                                        <li>Flirting or groping gags between people of the same sex (also count under Vices).</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Closeness with no romantic framing: friendship, affection, teamwork.</li>
+                                        <li>Fan readings with nothing in the scene.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A same-sex relationship between main characters, or a work built on that kind of bait.</li>
+                                        <li><b class="lv lv2">Recurring</b> A cross-dressing character across several arcs.</li>
+                                        <li><b class="lv lv3">Passing</b> A cross-dressing disguise in one scene or mission.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item warning-card">
                             <img src="/assets/icons/صادم.png?v=2" alt="Disturbing">
                             <div class="item-text">
                                 <strong>Disturbing</strong>
-                                <p>Graphic violence, gore, torture, suicide and rape, and cruelty the player carries out themselves.</p>
+                                <p>Graphic violence, gore, torture, suicide and rape, on humans or any other living creature, and cruelty the player carries out themselves.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Bleeding wounds (blood running, spraying or pooling), visible deep cuts or stabs, even if the blood is stylized.</li>
+                                        <li>Severed limbs, body parts, mangled bodies.</li>
+                                        <li>Torture, shown or described in detail.</li>
+                                        <li>Suicide and suicide attempts.</li>
+                                        <li>Rape shown or clearly implied (also counts under Sexual content).</li>
+                                        <li>All of this on monsters, animals and demons too, if they have flesh and blood.</li>
+                                        <li>The player killing cruelly: executions, killing civilians, torture in play.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Scratches and bruises, a bloody lip or nose from a punch, a drop of blood at the corner of the mouth.</li>
+                                        <li>Fights with no wounds.</li>
+                                        <li>Robots, skeletons and ghosts; creatures that vanish or turn into dust, light or smoke with no wound.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> Bloody fighting in most episodes or missions, even against monsters.</li>
+                                        <li><b class="lv lv2">Recurring</b> Several bloody scenes across the story.</li>
+                                        <li><b class="lv lv3">Passing</b> One scene with a bleeding wound.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item warning-card">
                             <img src="/assets/icons/مفاسد.png?v=2" alt="Vices">
                             <div class="item-text">
                                 <strong>Vices</strong>
-                                <p>Drinking, drug use or gambling on screen, or promoting them, plus seduction: kissing, seductive talk or gestures, and shots that dwell on the body. Smoking is not included, as it appears in most works.</p>
+                                <p>Drinking, drug use, or betting on screen, or promoting them, plus seduction: kissing and intimate touching, harassment, seductive talk or gestures, sexual jokes, and shots that dwell on the body. Smoking is not included, as it appears in most works.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Drinking alcohol, drunkenness, using or selling drugs, on screen, or promoting them.</li>
+                                        <li>A scene in a bar where people drink around the characters.</li>
+                                        <li>Betting money or in-game currency, at a casino or on cards or dice, including mini-games inside games.</li>
+                                        <li>Romantic kisses and intimate touching on screen, even between a married couple.</li>
+                                        <li>Harassment and sexual touching, even played for comedy.</li>
+                                        <li>Seductive talk or gestures, sexual jokes and innuendo.</li>
+                                        <li>The camera dwelling on bodies.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Smoking.</li>
+                                        <li>Bottles or glasses as decor, a bar sign, or a shop selling alcohol, with no one drinking.</li>
+                                        <li>A parent's kiss, or a kiss on the hand or forehead with no romance.</li>
+                                        <li>Medicine.</li>
+                                        <li>Playing cards or dice with no bet, such as backgammon, card games and board games.</li>
+                                        <li>Paying real money for random items in games → Gambling.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A hero who drinks or gambles through most of the work.</li>
+                                        <li><b class="lv lv2">Recurring</b> A side character who drinks every time they appear, recurring groping gags, or a casino the game keeps returning to.</li>
+                                        <li><b class="lv lv3">Passing</b> One kiss, or one bar scene.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item mechanic-card">
                             <img src="/assets/icons/إدمانيّات.png?v=2" alt="Addictive design">
                             <div class="item-text">
                                 <strong>Addictive design</strong>
-                                <p>(Games only) Mechanics that require regular daily returns to keep progressing, such as daily logins and streaks.</p>
+                                <p>(Games only) Mechanics that push you to come back on a schedule, punish you for being away, or pressure you socially to show up.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Coming back on schedule: daily login rewards, streaks, daily and weekly tasks, energy that refills over time, notifications calling you back, limited-time events whose rewards never return, a battle pass that expires with the season.</li>
+                                        <li>Punishment for being away, meaning what you lose because you didn't log in: losing a streak, rank decay, crops dying, your base raided.</li>
+                                        <li>Social pressure: a team or guild that needs you daily, friends' requests, leaderboards that reset.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Paying to skip waiting → Squandering.</li>
+                                        <li>Optional achievements, normal saving, grinding with no schedule.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A game built on daily returns: energy that runs out every session, daily tasks as the way to progress.</li>
+                                        <li><b class="lv lv2">Recurring</b> Daily rewards that matter, or a season pass, that the game keeps pushing.</li>
+                                        <li><b class="lv lv3">Passing</b> A small login reward that's easy to ignore.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item mechanic-card">
-                            <img src="/assets/icons/تبذير.png?v=2" alt="Pay-to-win">
+                            <img src="/assets/icons/تبذير.png?v=2" alt="Squandering">
                             <div class="item-text">
-                                <strong>Pay-to-win</strong>
-                                <p>(Games only) Progress is tied to money spent on in-game items.</p>
+                                <strong>Squandering</strong>
+                                <p>(Games only) Mechanics that push you to spend real money inside the game: on power, progress or looks.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Buying power, characters, or items that affect play.</li>
+                                        <li>XP and resource boosters, and skipping waits.</li>
+                                        <li>Limited-time offers with a countdown.</li>
+                                        <li>A shop for outfits and cosmetics.</li>
+                                        <li>A paid battle pass, and premium membership with in-game bonuses. The battle pass also counts in Addictive design.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Buying the game itself, its story expansions, a one-time deluxe edition, or a plain subscription required to play.</li>
+                                        <li>Spending in-game money you earn by playing.</li>
+                                        <li>Paid random items → Gambling.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> A game built around a shop: premium currency, a rotating shop, offers everywhere.</li>
+                                        <li><b class="lv lv2">Recurring</b> A shop and offers you keep running into.</li>
+                                        <li><b class="lv lv3">Passing</b> A small optional shop that's easy to ignore.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                         <div class="modal-item mechanic-card">
                             <img src="/assets/icons/قمار.png?v=2" alt="Gambling">
                             <div class="item-text">
                                 <strong>Gambling</strong>
-                                <p>(Games only) Mechanics that encourage spending on loot boxes or gacha pulls with random rewards.</p>
+                                <p>(Games only) Paying real money, or a currency bought with it, for random items: loot boxes and gacha pulls.</p>
+                                <details class="tile-more">
+                                <summary>Counts · Doesn't count · Examples</summary>
+<div class="more-body">
+                                <div class="more-yes"><span class="more-label">Counts</span>
+                                    <ul>
+                                        <li>Loot boxes, character pulls (gacha), paid random card packs, even if what's inside is only cosmetic.</li>
+                                        <li>Free pulls when more can be bought with money, or their currency can be bought with money.</li>
+                                        <li>Random rewards that can be sold for real money.</li>
+                                        <li>Casino chips inside a game if they can be bought with real money.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-no"><span class="more-label">Doesn't count</span>
+                                    <ul>
+                                        <li>Free random rewards that can't be bought or sold: a free spin, a random boss drop, pulls with currency you can only earn by playing.</li>
+                                        <li>Gambling in the story or with in-game money → Vices.</li>
+                                    </ul>
+                                </div>
+                                <div class="more-lv"><span class="more-label">Level examples</span>
+                                    <ul>
+                                        <li><b class="lv lv1">Core</b> Characters or power you can only get from paid pulls.</li>
+                                        <li><b class="lv lv2">Recurring</b> Pulls or boxes the game keeps offering you.</li>
+                                        <li><b class="lv lv3">Passing</b> One paid random box in a corner of the shop.</li>
+                                    </ul>
+                                </div>
+                                </div>
+</details>
                             </div>
                         </div>
                     </div>
                 </section>
 
                 <section class="modal-section">
-                    <h3 class="section-title"><span class="section-num">03</span>Exceptions</h3>
+                    <h3 class="section-title"><span class="section-num">04</span>Exceptions</h3>
                     <div class="exceptions-card">
-                        <p class="exceptions-desc">For rating purposes, CCCC assumes a work contains music or songs, profanity, and romantic relationships outside marriage unless marked otherwise. Use each badge below only when the work is free of that content.</p>
+                        <p class="exceptions-desc">We assume every work has music, profanity and romance outside marriage, unless it carries the badge that rules it out. So only give a badge if the work is completely free of what it names.</p>
                         <div class="exceptions-icons">
                             <img src="/assets/icons/en/nomusic.png" alt="No music">
                             <img src="/assets/icons/en/noprofanity.png" alt="No profanity">
                             <img src="/assets/icons/en/noaffairs.png" alt="No romantic relationships outside marriage">
                         </div>
+                        <ul class="badge-rules">
+                            <li><b>No music</b> No instruments, and no effects that sound like them, anywhere in the work, including the opening and ending. The human voice alone doesn't block it: nasheeds, singing without instruments, humming. Nature and battle sounds don't matter. If you can't tell it from an instrument, treat it as one.</li>
+                            <li><b>No profanity</b> No obscene words (sexual or bathroom), no curses ("damn", "go to hell"), no insults to someone's honour or parentage ("bastard", "bitch"), no swearing with God's name. Mild insults like "idiot", and exclamations like "oh my God", don't block it. Animal insults, like "you dog", do. If you can't understand what's said, don't add the badge. Rate the version you watched or read.</li>
+                            <li><b>No dating/affairs</b> No romance between two people who aren't married to each other, not even once: no dating, confessions, kissing, flirting, crushes shown on screen (blushing, longing, jealousy), or love triangles. These don't block it: a married couple, family love, friendship, a passing mention such as "he has a wife".</li>
+                        </ul>
                     </div>
                 </section>
             </div>

@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seo  # noqa: E402  (titles, descriptions, canonical/hreflang, Open Graph, JSON-LD)
+import guide_v3_text as V3  # noqa: E402  (GUIDE.v3 how-to, level rules, per-category details, badges)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'lang' / 'en'
@@ -47,38 +48,46 @@ HEADER_BRAND = [
 ]
 
 GUIDE_TEXT = {
-    'l1.stories': ('يتكرر المحتوى ويشكل جزءا أساسيا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد.',
-                   'The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.'),
-    'l1.games': ('لا يمكن إتمام اللعبة دون المرور بهذا المحتوى.',
-                 'You cannot finish the game without encountering this content.'),
-    'l2.stories': ('يمكن تخطي المحتوى دون التأثير على فهم القصة، لكن تكرار التخطي يقطع تسلسلها.',
-                   'You can skip the content and still follow the story, but frequent skipping disrupts the experience.'),
-    'l2.games': ('يمكن إتمام اللعبة مع تجنب هذا المحتوى، لكن تجنبه يزيد صعوبتها ويغير التجربة.',
-                 'You can finish the game while avoiding this content, but doing so makes it harder and changes the experience.'),
-    'l3.stories': ('يظهر المحتوى نادرا، ويسهل تخطيه دون التأثير على فهم القصة.',
-                   'The content is rare and easy to skip without losing track of the story.'),
-    'l3.games': ('يمكن تجاهل المحتوى أو اتباع طرق بديلة لإتمام اللعبة.',
-                 'You can ignore the content or take another route to finish the game.'),
-    'kufr': ('محتوى يسخر من الله أو الأنبياء أو الأديان، أو يدعو إلى الكفر أو الإلحاد أو إلى عقائد تخالف الإسلام، أو (في الألعاب) يجعل اللاعب يتعبّد لغير الله، كالصلاة أو السجود أو تقديم القرابين.',
-             'Content that mocks God, the prophets or religion; advocates disbelief, atheism or beliefs that conflict with Islam; or (in games) has the player worship anything other than God, such as praying, bowing or making offerings.'),
-    'magic': ('قوى ورموز وتعويذات مرتبطة بالسحر والتنجيم والتنبؤ بالغيب.',
-              'Powers, symbols and spells tied to sorcery, astrology and fortune-telling.'),
-    'sex': ('مشاهد العلاقة الجنسية، سواء عُرضت صراحة أو أُشير إليها بوضوح، كمشهد ينقطع قبيل العلاقة أو بعدها مباشرة. لا يشمل التقبيل (يُصنَّف في «مفاسد»).', 'Sexual acts, shown or clearly implied, such as a scene that cuts away just before or after. Kissing is not included (it counts under Vices).'),
-    'nudity': ('كشف ما يُستر من الجسد، من الملابس الكاشفة كملابس السباحة والملابس الداخلية وإظهار الصدر، إلى التعري الجزئي أو الكامل. وللرجال: كشف ما بين السرة والركبة.', 'Showing parts of the body that are normally covered: from revealing clothes such as swimwear, underwear or visible cleavage, to partial or full nudity. For men: anything between the navel and the knee.'),
+    'l1.stories': ('لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه: موجود في معظمه، أو من أوله إلى آخره، مثل ملابس البطلة الكاشفة، أو آلهة تظهر طوال الوقت، أو قتال دموي في كل حلقة.',
+                   "Skip every part with it and there's nothing left to follow: it's in most of it, or runs from start to end, such as the heroine's revealing outfit, gods who keep appearing, or bloody fighting in every episode."),
+    'l1.games': ('لا تستطيع إنهاء اللعبة دونه: يتكرر في المهمات الرئيسية، أو هو جزء من أسلوب اللعب الأساسي، أو من مظهر الشخصية التي تلعب بها، أو تقابله في كل مكان في العالم المفتوح.',
+                 "You can't finish the game without it: in the main missions again and again, in the core gameplay, in the look of the character you play, or everywhere in the open world."),
+    'l1.mech': ('اللعبة مبنية عليها: الشخصيات أو التقدم أو القوة أو المظاهر تأتي منها في الأساس.',
+                'The game is built on it: characters, progress, power or cosmetics come mainly from it.'),
+    'l2.stories': ('يعود مرة بعد مرة في أنحاء العمل، أو يشغل مقاطع طويلة، لكنك تستطيع متابعة العمل وأنت تتخطاه.',
+                   "It keeps coming back across the work, or takes up long stretches, but you can follow the work while skipping it."),
+    'l2.games': ('تستطيع إنهاء اللعبة وأنت تتجنبه، لكن تجنبه يجعلها أصعب أو يغيّر التجربة، أو تقابله كثيرا في المهمات الجانبية والعالم المفتوح.',
+                 'You can finish the game while avoiding it, but avoiding it makes the game harder or changes the experience; or you keep running into it in side content and the open world.'),
+    'l2.mech': ('موجودة، واللعبة تدفعك إليها باستمرار، لكنك تستطيع التقدم دونها بلا مشقة كبيرة.',
+                'Present, and the game keeps pushing it, but you can progress without it without much trouble.'),
+    'l3.stories': ('يظهر قليلا هنا وهناك، وتتخطاه دون أن تتأثر القصة.',
+                   'It shows up a little here and there, and you can skip it without the story being affected.'),
+    'l3.games': ('في محتوى اختياري تستطيع تركه بسهولة، أو في مشاهد قليلة تتخطاها.',
+                 "In optional content that's easy to leave, or in a few scenes you can skip."),
+    'l3.mech': ('موجودة، لكنها على الهامش وتستطيع تجاهلها بسهولة.',
+                'Present but marginal and easy to ignore.'),
+    'kufr': ('محتوى يسخر من الله أو الأنبياء أو الأديان، أو يدعو إلى الكفر أو الإلحاد أو إلى عقائد تخالف الإسلام، أو يقدّم آلهة أو عقائد تخالف الإسلام على أنها حقيقة في عالم العمل، أو (في الألعاب) يجعل اللاعب يعبد غير الله، كالصلاة أو السجود أو تقديم القرابين.',
+             "Content that mocks God, the prophets or religion; advocates disbelief, atheism or beliefs that conflict with Islam; presents gods or beliefs that conflict with Islam as real in the work's world; or (in games) has the player worship anything other than God, such as praying, bowing or making offerings."),
+    'magic': ('كل ما يُنسب إلى السحر أو يحدث به: التعاويذ والطقوس والرموز والطلاسم واستحضار الأرواح والعقود واللعنات، وادعاء علم الغيب كالتنجيم وقراءة الطالع.',
+              'Anything credited to or gained through sorcery: spells, rituals, symbols, talismans, summoning spirits, pacts and curses; and claiming knowledge of the unseen, such as astrology and fortune-telling.'),
+    'sex': ('العلاقة الجنسية وأشكالها الأخرى، سواء ظهرت صراحة أو أُشير إليها بوضوح، مثل مشهد ينقطع قبل العلاقة أو بعدها مباشرة. ولا يشمل التقبيل ولا اللمس ولا النكات الجنسية، فهذه في «مفاسد».',
+            'Intercourse and its other forms, shown or clearly implied, such as a scene that cuts away just before or after. Kissing, touching and sexual jokes are not included (they count under Vices).'),
+    'nudity': ('كشف ما يُستر من الجسد، من الملابس الكاشفة كملابس السباحة والملابس الداخلية وإظهار الصدر، والملابس الضيقة التي تُظهر شكل الجسد، إلى التعري الجزئي أو الكامل. وللرجال: كشف ما بين السرة والركبة.',
+               "Showing parts of the body that are normally covered: from revealing clothes such as swimwear, underwear or visible cleavage, and skin-tight clothes that show the body's shape, to partial or full nudity. For men: anything between the navel and the knee."),
     'lgbt': ('عرض أو تمجيد الشذوذ، بما يشمل العلاقات المثلية والتحول الجنسي والموضوعات المرتبطة بهما.',
              'Depictions or positive portrayals of LGBTQ+ themes, including same-sex relationships and transgender identities.'),
-    'gore': ('العنف الدموي والأشلاء والتعذيب والانتحار والاغتصاب، والقسوة التي يمارسها اللاعب بنفسه.',
-             'Graphic violence, gore, torture, suicide and rape, and cruelty the player carries out themselves.'),
-    'vices': ('تناول الخمر أو المخدرات أو ممارسة القمار على الشاشة أو الترويج لها، إضافة إلى الإغراء: التقبيل، والكلام أو الحركات المغرية، واللقطات التي تركّز على مفاتن الجسد. لا يشمل التدخين؛ لشيوعه في أغلب الأعمال.',
-              'Drinking, drug use or gambling on screen, or promoting them, plus seduction: kissing, seductive talk or gestures, and shots that dwell on the body. Smoking is not included, as it appears in most works.'),
-    'addiction': ('(خاص بالألعاب) آليات تربط التقدم بالعودة اليومية المنتظمة، مثل تسجيل الدخول اليومي وسلاسل الأيام المتتالية.',
-                  '(Games only) Mechanics that require regular daily returns to keep progressing, such as daily logins and streaks.'),
-    'p2w': ('(خاص بالألعاب) ربط التقدم بالمال المنفق على عناصر داخل اللعبة.',
-            '(Games only) Progress is tied to money spent on in-game items.'),
-    'lootbox': ('(خاص بالألعاب) آليات تشجع على شراء صناديق بمحتويات عشوائية أو دفع المال مقابل سحوبات عشوائية.',
-                '(Games only) Mechanics that encourage spending on loot boxes or gacha pulls with random rewards.'),
-    'exceptions': ('يفترض نظام التصنيف وجود الموسيقى أو الأغاني، والألفاظ النابية، والعلاقات العاطفية خارج الزواج في العمل ما لم يشر التصنيف إلى خلاف ذلك. استخدم كل رمز من الرموز التالية فقط إذا كان العمل يخلو من المحتوى الذي يشير إليه.',
-                   'For rating purposes, CCCC assumes a work contains music or songs, profanity, and romantic relationships outside marriage unless marked otherwise. Use each badge below only when the work is free of that content.'),
+    'gore': ('العنف الدموي والأشلاء والتعذيب والانتحار والاغتصاب، على البشر أو غيرهم من الكائنات الحية، والقسوة التي يمارسها اللاعب بنفسه.',
+             'Graphic violence, gore, torture, suicide and rape, on humans or any other living creature, and cruelty the player carries out themselves.'),
+    'vices': ('تناول الخمر أو المخدرات، أو المراهنة على الشاشة، أو الترويج لها، إضافة إلى الإغراء: التقبيل واللمس الحميم، والتحرش، والكلام أو الحركات المغرية، والنكات الجنسية، واللقطات التي تركّز على مفاتن الجسد. ولا يشمل التدخين، لأنه موجود في أغلب الأعمال.',
+              'Drinking, drug use, or betting on screen, or promoting them, plus seduction: kissing and intimate touching, harassment, seductive talk or gestures, sexual jokes, and shots that dwell on the body. Smoking is not included, as it appears in most works.'),
+    'addiction': ('(خاص بالألعاب) آليات تدفعك إلى العودة في مواعيد، أو تعاقبك على الغياب، أو تضغط عليك اجتماعيا لتحضر.',
+                  '(Games only) Mechanics that push you to come back on a schedule, punish you for being away, or pressure you socially to show up.'),
+    'p2w': ('(خاص بالألعاب) آليات تدفعك إلى إنفاق مال حقيقي داخل اللعبة: لشراء القوة أو التقدم أو المظهر.',
+            '(Games only) Mechanics that push you to spend real money inside the game: on power, progress or looks.'),
+    'lootbox': ('(خاص بالألعاب) دفع مال حقيقي، أو عملة تُشترى به، مقابل محتويات عشوائية: صناديق الحظ والسحوبات.',
+                '(Games only) Paying real money, or a currency bought with it, for random items: loot boxes and gacha pulls.'),
+    'exceptions': ('نفترض أن في كل عمل موسيقى وألفاظا نابية وعلاقات حب خارج الزواج، إلا إذا حمل الشارة التي تنفي ذلك. لذلك لا تضف الشارة إلا إذا كان العمل خاليا تماما مما تشير إليه.',
+                   'We assume every work has music, profanity and romance outside marriage, unless it carries the badge that rules it out. So only give a badge if the work is completely free of what it names.'),
     'intro': ('التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري.',
               'CCCC is a tool for rating creative works by what they contain, not by age.'),
 }
@@ -91,7 +100,7 @@ FLAG_NAMES = [  # (Arabic name, English name, Arabic icon file, description key)
     ('صادم', 'Disturbing', 'صادم', 'gore'),
     ('مفاسد', 'Vices', 'مفاسد', 'vices'),
     ('إدمانيات', 'Addictive design', 'إدمانيّات', 'addiction'),
-    ('تبذير', 'Pay-to-win', 'تبذير', 'p2w'),
+    ('تبذير', 'Squandering', 'تبذير', 'p2w'),
     ('قمار', 'Gambling', 'قمار', 'lootbox'),
 ]
 EXCEPTION_ICONS = [
@@ -100,6 +109,24 @@ EXCEPTION_ICONS = [
     ('<img src="assets/icons/علاقات حب0.png" alt="لا يحتوي على علاقات عاطفية خارج الزواج">', '<img src="/assets/icons/en/noaffairs.png" alt="No romantic relationships outside marriage">'),
 ]
 LEVELS = [('الدرجة الأولى', 'Level 1'), ('الدرجة الثانية', 'Level 2'), ('الدرجة الثالثة', 'Level 3')]
+LEVEL_KEYS = [f'l{n}.{k}' for n in (1, 2, 3) for k in ('stories', 'games', 'mech')]
+
+
+def v3_rules(details):
+    """GUIDE.v3 lines (tools/i18n/guide_v3_text.py). n=None: at least once (the modal and the page
+    share most of them). Longest first, so a line that sits inside a longer one is never cut out of it."""
+    pairs = list(V3.HOW) + list(V3.LEVEL_RULES) + [(ar, en) for _n, _e, ar, en in V3.BADGES]
+    if details:
+        pairs = V3.pairs()
+    r = [(f'<b>{n}</b>', f'<b>{e}</b>', 1) for n, e, _a, _b in V3.BADGES]
+    r += [('<span class="more-label">حالات خاصة</span>', '<span class="more-label">Special cases</span>', 1)]
+    if details:
+        r += [('<span class="more-label">يُحتسب</span>', '<span class="more-label">Counts</span>', 10),
+              ('<span class="more-label">لا يُحتسب</span>', '<span class="more-label">Doesn\'t count</span>', 10),
+              ('<span class="more-label">أمثلة الدرجات</span>', '<span class="more-label">Level examples</span>', 10)]
+        r += [(f'<b class="lv lv{i}">{a}</b>', f'<b class="lv lv{i}">{e}</b>', 10) for i, (a, e) in enumerate(V3.LEVEL_NAMES, 1)]
+    r += [(a, b, None) for a, b in sorted(set(pairs), key=lambda x: -len(x[0]))]
+    return r
 
 
 def common_head():
@@ -193,27 +220,30 @@ def index_rules():
         ('aria-label="إغلاق">×</button>', 'aria-label="Close">×</button>', 1),
         ('aria-label="أقسام الدليل"', 'aria-label="Guide sections"', 1),
         (f'{GUIDE_TEXT["intro"][0]} <a href="about">المزيد عن المشروع</a>', f'{GUIDE_TEXT["intro"][1]} <a href="/en/about">About the project</a>', 1),
-        ('<span class="section-num">01</span>الدرجات</h3>', '<span class="section-num">01</span>Levels</h3>', 1),
+        ('<span class="section-num">01</span>كيف تصنّف</h3>', '<span class="section-num">01</span>How to rate</h3>', 1),
+        ('<span class="section-num">02</span>الدرجات</h3>', '<span class="section-num">02</span>Levels</h3>', 1),
         ('<div class="grade-meta">أساسي</div>', '<div class="grade-meta">Core</div>', 1),
         ('<div class="grade-meta">متكرر</div>', '<div class="grade-meta">Recurring</div>', 1),
         ('<div class="grade-meta">عابر</div>', '<div class="grade-meta">Passing</div>', 1),
         ('<div class="grade-desc-label">// في الأعمال القصصية</div>', '<div class="grade-desc-label">// In story-based media</div>', 3),
         ('<div class="grade-desc-label">// في الألعاب</div>', '<div class="grade-desc-label">// In games</div>', 3),
-        ('<span class="section-num">02</span>الموجودات</h3>', '<span class="section-num">02</span>Content flags</h3>', 1),
-        ('<span class="legend-dot"></span>محاذير عقدية وفكرية</span>', '<span class="legend-dot"></span>Belief and ideology</span>', 1),
-        ('<span class="legend-dot"></span>محاذير أخلاقية ومحتوى صادم</span>', '<span class="legend-dot"></span>Moral and disturbing content</span>', 1),
-        ('<span class="legend-dot"></span>استغلال مالي وسلوكي</span>', '<span class="legend-dot"></span>Spending and engagement</span>', 1),
-        ('<span class="section-num">03</span>المستثنيات</h3>', '<span class="section-num">03</span>Exceptions</h3>', 1),
+        ('<div class="grade-desc-label">// في آليات الألعاب</div>', '<div class="grade-desc-label">// In game mechanics</div>', 3),
+        ('<span class="section-num">03</span>الموجودات</h3>', '<span class="section-num">03</span>Content flags</h3>', 1),
+        ('<span class="legend-dot"></span>محاذير عقدية</span>', '<span class="legend-dot"></span>Belief</span>', 1),
+        ('<span class="legend-dot"></span>محاذير أخلاقية</span>', '<span class="legend-dot"></span>Moral</span>', 1),
+        ('<span class="legend-dot"></span>آليات الألعاب</span>', '<span class="legend-dot"></span>Game mechanics</span>', 1),
+        ('<span class="section-num">04</span>المستثنيات</h3>', '<span class="section-num">04</span>Exceptions</h3>', 1),
     ]
     for ar, en in LEVELS:
         r.append((f'<div class="grade-title">{ar}</div>', f'<div class="grade-title">{en}</div>', 1))
-    for k in ('l1.stories', 'l1.games', 'l2.stories', 'l2.games', 'l3.stories', 'l3.games', 'exceptions'):
+    for k in LEVEL_KEYS + ['exceptions']:
         r.append(GUIDE_TEXT[k] + (1,))
     for ar, en, icon, key in FLAG_NAMES:
         r.append((f'alt="{ar}">', f'alt="{en}">', 1))
         r.append((f'<strong>{ar}</strong>', f'<strong>{en}</strong>', 1))
         r.append(GUIDE_TEXT[key] + (1,))
     r += [(a, b, 1) for a, b in EXCEPTION_ICONS]
+    r += v3_rules(details=True)
     return r
 
 
@@ -263,22 +293,22 @@ def about_rules():
          '<span class="g-belief"><i></i>Belief</span>', 1),
         ('<span class="g-moral"><i></i>محاذير أخلاقية</span>',
          '<span class="g-moral"><i></i>Moral</span>', 1),
-        ('<span class="g-games"><i></i>خاص بالألعاب</span>',
-         '<span class="g-games"><i></i>Games only</span>', 1),
+        ('<span class="g-games"><i></i>آليات الألعاب</span>',
+         '<span class="g-games"><i></i>Game mechanics</span>', 1),
         ('<span class="g-exc"><i></i>المستثنيات</span>',
          '<span class="g-exc"><i></i>Exceptions</span>', 1),
         ('<span class="cl-tag">الدرجات</span>',
-         '<span class="cl-tag">Levels</span>', 2),
+         '<span class="cl-tag">Levels</span>', 3),
         ('<span class="cl-tag">كفريات</span>',
-         '<span class="cl-tag">Blasphemy</span>', 1),
+         '<span class="cl-tag">Blasphemy</span>', 2),
         ('<span class="cl-tag">جنس</span>',
-         '<span class="cl-tag">Sexual content</span>', 1),
+         '<span class="cl-tag">Sexual content</span>', 2),
         ('<span class="cl-tag">تعري</span>',
-         '<span class="cl-tag">Nudity</span>', 1),
+         '<span class="cl-tag">Nudity</span>', 2),
         ('<span class="cl-tag">مفاسد</span>',
-         '<span class="cl-tag">Vices</span>', 1),
+         '<span class="cl-tag">Vices</span>', 2),
         ('<span class="cl-tag">صادم</span>',
-         '<span class="cl-tag">Disturbing</span>', 1),
+         '<span class="cl-tag">Disturbing</span>', 2),
         ('<span class="cl-tag">محاذير عقدية</span>',
          '<span class="cl-tag">Belief</span>', 1),
         ('<span class="cl-tag">محاذير أخلاقية</span>',
@@ -286,7 +316,45 @@ def about_rules():
         ('<span class="cl-tag">خاص بالألعاب</span>',
          '<span class="cl-tag">Games only</span>', 1),
         ('<span class="cl-tag">المستثنيات</span>',
-         '<span class="cl-tag">Exceptions</span>', 1),
+         '<span class="cl-tag">Exceptions</span>', 2),
+        ('<span class="cl-tag">كيف تصنّف</span>',
+         '<span class="cl-tag">How to rate</span>', 1),
+        ('<span class="cl-tag">سحر</span>',
+         '<span class="cl-tag">Magic</span>', 1),
+        ('<span class="cl-tag">شذوذ</span>',
+         '<span class="cl-tag">LGBTQ+ themes</span>', 1),
+        ('<span class="cl-tag">إدمانيات</span>',
+         '<span class="cl-tag">Addictive design</span>', 1),
+        ('<span class="cl-tag">تبذير</span>',
+         '<span class="cl-tag">Squandering</span>', 1),
+        ('<span class="cl-tag">قمار</span>',
+         '<span class="cl-tag">Gambling</span>', 1),
+        ("<span class=\"cl-txt\">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله.</span>",
+         "<span class=\"cl-txt\">A new section at the top of the guide: how to mark categories, what to do when unsure (\"saw it? better to warn. didn't see it? don't guess\"), and how to rate a work you haven't finished.</span>", 1),
+        ("<span class=\"cl-txt\">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو ستتخطاه كثيرا (متكرر)، أو مرات قليلة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث.</span>",
+         "<span class=\"cl-txt\">Now measured with the skip test: skip it and there's nothing left to follow (Core), you'd skip it a lot (Recurring), or only a few times (Passing). Added a scale for game mechanics, and rules for one long stretch, a single scene, and mentions.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله.</span>",
+         "<span class=\"cl-txt\">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do.</span>", 1),
+        ("<span class=\"cl-txt\">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب، ومنه قراءة الأفكار. ولا تدخل فيه القوى الخارقة وحدها ولا ألعاب الخفة.</span>",
+         "<span class=\"cl-txt\">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen, including mind reading. Superpowers alone and sleight of hand don't count.</span>", 1),
+        ("<span class=\"cl-txt\">يقتصر على العلاقة الجنسية وأشكالها. وانتقل اللمس والتحرش والنكات الجنسية إلى «مفاسد».</span>",
+         "<span class=\"cl-txt\">Now only intercourse and its forms. Touching, harassment and sexual jokes moved to Vices.</span>", 1),
+        ("<span class=\"cl-txt\">حُدِّد ما يُحتسب للنساء، وأُضيفت الملابس الضيقة التي تُظهر شكل الجسد، والأجساد غير البشرية بملامح الجسد المستورة.</span>",
+         "<span class=\"cl-txt\">What counts for women is now spelled out; added skin-tight clothes that show the body's shape, and non-human bodies with covered human features.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل التشبه بالجنس الآخر، هوية أو للضحك، وما يعرضه العمل رومانسيا دون تصريح.</span>",
+         "<span class=\"cl-txt\">Now includes cross-dressing as identity or for laughs, and romance the work frames on screen without stating it.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل الوحوش والحيوانات، مع حدٍّ واضح للدماء.</span>",
+         "<span class=\"cl-txt\">Now includes monsters and animals, with a clear line for blood.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل اللمس والتحرش والنكات الجنسية، والقبلات ولو بين زوجين، والمراهنة على الشاشة، ومشاهد الحانات التي يُشرب فيها.</span>",
+         "<span class=\"cl-txt\">Now includes touching, harassment and sexual jokes; kisses, even between a married couple; betting on screen; and bar scenes where people drink.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل كل ما يدفعك إلى العودة في مواعيد، أو يعاقبك على الغياب، أو يضغط عليك اجتماعيا.</span>",
+         "<span class=\"cl-txt\">Now covers anything that pushes you to come back on a schedule, punishes you for being away, or pressures you socially.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل كل دفع إلى إنفاق مال حقيقي داخل اللعبة، ومنه المظاهر وتذكرة المعركة. واسمه بالإنجليزية صار Squandering.</span>",
+         "<span class=\"cl-txt\">Now covers any push to spend real money inside the game, including cosmetics and battle passes. Renamed from Pay-to-win.</span>", 1),
+        ("<span class=\"cl-txt\">يقتصر على المحتويات العشوائية التي تُنال بمال حقيقي. والقمار داخل القصة صار في «مفاسد».</span>",
+         "<span class=\"cl-txt\">Now only random items you get with real money. Gambling inside the story moved to Vices.</span>", 1),
+        ("<span class=\"cl-txt\">الشارة تعني الخلو التام، ولكل شارة حدّ واضح: الصوت البشري وحده لا يمنع «لا موسيقى»، واللعن يمنع «لا ألفاظ نابية»، والإعجاب المعروض يمنع «لا علاقات حب».</span>",
+         "<span class=\"cl-txt\">A badge means none at all, and each badge now has a clear line: the human voice alone doesn't block \"No music\", curses block \"No profanity\", and a crush shown on screen blocks \"No dating/affairs\".</span>", 1),
         ('<span class="cl-txt">صارت أسماؤها تصف حضور المحتوى لا شدته: أساسي ومتكرر وعابر، بدلًا من شديد ومتوسط وخفيف. وتشمل الدرجة الأولى ما يلازم العمل طوال عرضه.</span>',
          '<span class="cl-txt">Renamed to describe how present the content is, not how strong: Core, Recurring and Passing (formerly Severe, Moderate and Mild). Level 1 now also covers content that is present throughout a work.</span>', 1),
         ('<span class="cl-txt">صار يشمل السخرية من الأنبياء، والدعوة إلى عقائد تخالف الإسلام، وتعبّد اللاعب لغير الله في الألعاب.</span>',
@@ -316,65 +384,54 @@ def about_rules():
 
 # Page: guide -------------------------------------------------------------------------
 def guide_rules():
+    """The guide page (GUIDE.v3 layout). Short strings are swapped only as a whole text node
+    (>…<) or a whole attribute value ("…"), so a short word like «لا» never hits a longer one;
+    long lines are swapped as they are, longest first."""
+    src = (ROOT / 'guide.html').read_text(encoding='utf-8')
     r = [
         ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">', FONTS_EN, 1),
         ('href="style.v3.css?v=5"', 'href="/style.v3.css"', 1),
-        # Mirror the few physical sides in the page's own styles
-        ('            top: 0; bottom: 0; right: 0;\n            width: 4px;', '            top: 0; bottom: 0; left: 0;\n            width: 4px;', 1),
-        ('            top: 0; left: 0;\n            width: 14px; height: 14px;\n            background: linear-gradient(135deg, var(--g-bg) 50%, transparent 50%);',
-         '            top: 0; right: 0;\n            width: 14px; height: 14px;\n            background: linear-gradient(225deg, var(--g-bg) 50%, transparent 50%);', 1),
-        ('padding: 22px 22px 22px 26px;', 'padding: 22px 26px 22px 22px;', 1),
-        ('.legend-chip .count { color: var(--g-text-2); margin-right: 4px;', '.legend-chip .count { color: var(--g-text-2); margin-left: 4px;', 1),
-        ('.exc-panel::before { top: -1px; right: -1px; border-left: none; border-bottom: none; }', '.exc-panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }', 1),
-        ('.exc-panel::after  { bottom: -1px; left: -1px; border-right: none; border-top: none; }', '.exc-panel::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }', 1),
-        ('background: linear-gradient(to left, var(--g-grade-1) 0%, var(--g-grade-2) 50%, var(--g-grade-3) 100%);',
-         'background: linear-gradient(to right, var(--g-grade-3) 0%, var(--g-grade-2) 50%, var(--g-grade-1) 100%);', 1),
-        ("color: currentColor; margin-left: 8px; opacity: 0.7; }", "color: currentColor; margin-right: 8px; opacity: 0.7; }", 1),
         *[(a, b, 1) for a, b in HEADER_BRAND],
         ('<a class="guide-back guide-lang" href="/en/guide" lang="en" hreflang="en">English</a>', '<a class="guide-back guide-lang" href="/guide" lang="ar" hreflang="ar">العربية</a>', 1),
         ('<span>دليل التصنيف</span>', '<span>Rating guide</span>', 1),
         ('<span>→ العودة إلى الأداة</span>', '<span>← Back to the tool</span>', 1),
         ('<span class="kicker-dot"></span>الدليل</span>', '<span class="kicker-dot"></span>Guide</span>', 1),
         ('<h1>دليل التصنيف المحافظ</h1>', '<h1>Rating guide</h1>', 1),
-        (GUIDE_TEXT['intro'][0] + ' <a href="about" style="color: var(--acc); white-space: nowrap;">المزيد عن المشروع</a>',
-         GUIDE_TEXT['intro'][1] + ' <a href="/en/about" style="color: var(--acc); white-space: nowrap;">About the project</a>', 1),
+        (GUIDE_TEXT['intro'][0] + ' <a href="about">المزيد عن المشروع</a>', GUIDE_TEXT['intro'][1] + ' <a href="/en/about">About the project</a>', 1),
+        # version-agnostic, so a new GUIDE.v<N> label needs no change here
+        ('<a href="about#changelog" title="سجل التغييرات">', '<a href="/en/about#changelog" title="Changelog">', 1),
+        ('<!-- ── SECTION 00: كيف تصنّف ── -->', '<!-- ── SECTION 00: How to rate ── -->', 1),
         ('<!-- ── SECTION 03: الدرجات ── -->', '<!-- ── SECTION 03: Levels ── -->', 1),
         ('<!-- ── SECTION 01: الموجودات ── -->', '<!-- ── SECTION 01: Content flags ── -->', 1),
         ('<!-- ── SECTION 02: المستثنيات ── -->', '<!-- ── SECTION 02: Exceptions ── -->', 1),
-        ('<h3>الدرجات</h3>', '<h3>Levels</h3>', 1),
-        ('TIER LADDER <strong>·</strong> 03 LEVELS', 'LEVEL SCALE <strong>·</strong> 03 LEVELS', 1),
-        ('<span>مقياس الحضور</span>', '<span>Presence scale</span>', 1),
-        ('<span>عابر</span>\n                <span class="axis-bar"></span>\n                <span>أساسي</span>', '<span>Passing</span>\n                <span class="axis-bar"></span>\n                <span>Core</span>', 1),
-        ('<div class="tier-meta grade-meta">أساسي</div>', '<div class="tier-meta grade-meta">Core</div>', 1),
-        ('<div class="tier-meta grade-meta">متكرر</div>', '<div class="tier-meta grade-meta">Recurring</div>', 1),
-        ('<div class="tier-meta grade-meta">عابر</div>', '<div class="tier-meta grade-meta">Passing</div>', 1),
-        ('<span class="tier-row-label grade-desc-label">في الأعمال القصصية</span>', '<span class="tier-row-label grade-desc-label">In story-based media</span>', 3),
-        ('<span class="tier-row-label grade-desc-label">في الألعاب</span>', '<span class="tier-row-label grade-desc-label">In games</span>', 3),
-        ('<h3>الموجودات</h3>', '<h3>Content flags</h3>', 1),
-        ('10 ENTRIES <strong>·</strong> 3 CATEGORIES', '10 CONTENT FLAGS <strong>·</strong> 3 GROUPS', 1),
-        ('<span class="count">02</span>محاذير عقدية وفكرية</span>', '<span class="count">02</span>Belief and ideology</span>', 1),
-        ('<span class="count">05</span>محاذير أخلاقية ومحتوى صادم</span>', '<span class="count">05</span>Moral and disturbing content</span>', 1),
-        ('<span class="count">03</span>استغلال مالي وسلوكي</span>', '<span class="count">03</span>Spending and engagement</span>', 1),
-        ('<h3>المستثنيات</h3>', '<h3>Exceptions</h3>', 1),
-        ('STATUS MODIFIERS <strong>·</strong> +03', 'EXCEPTION BADGES <strong>·</strong> +03', 1),
-        # version-agnostic, so a new GUIDE.v<N> or GUIDE.v<N>.<n> label needs no change here
-        ('<a href="about#changelog" title="سجل التغييرات">', '<a href="/en/about#changelog" title="Changelog">', 1),
-    ]
-    for ar, en in LEVELS:
-        r.append((f'<div class="tier-title grade-title">{ar}</div>', f'<div class="tier-title grade-title">{en}</div>', 1))
-    for k in ('l1.stories', 'l1.games', 'l2.stories', 'l2.games', 'l3.stories', 'l3.games', 'exceptions'):
-        r.append(GUIDE_TEXT[k] + (1,))
-    for ar, en, icon, key in FLAG_NAMES:
-        r.append((f'alt="{ar}">', f'alt="{en}">', 1))
-        r.append((f'<strong>{ar}</strong>', f'<strong>{en}</strong>', 1))
-        r.append(GUIDE_TEXT[key] + (1,))
-    # tile tags come after the descriptions, which also contain "(خاص بالألعاب)"
-    r += [
-        ('</span>محاذير عقدية</span>', '</span>Belief</span>', 2),
-        ('</span>محاذير أخلاقية</span>', '</span>Moral</span>', 5),
-        ('</span>خاص بالألعاب</span>', '</span>Games only</span>', 3),
+        ('<!-- ── SECTION 04: اختبر نفسك ── -->', '<!-- ── SECTION 04: Test yourself ── -->', 1),
     ]
     r += [(a, b, 1) for a, b in EXCEPTION_ICONS]
+    for ar, en, icon, key in FLAG_NAMES:
+        r.append((f'alt="{ar}">', f'alt="{en}">', 1))
+    lv = dict(V3.LEVEL_NAMES)
+    r += [(f'<b class="lv lv{i}">{a}</b>', f'<b class="lv lv{i}">{lv[a]}</b>', 10) for i, a in enumerate(lv, 1)]
+    labels = {'0': ('لا يوجد', 'None'), '1': ('أساسي', 'Core'), '2': ('متكرر', 'Recurring'), '3': ('عابر', 'Passing'),
+              'yes': ('نعم', 'Yes'), 'no': ('لا', 'No')}
+    for ans in sorted({q[2] for q in V3.QUIZ}):
+        a, e = labels[ans]
+        r.append((f'<b>{V3.ANSWER[0]} {a}.</b>', f'<b>{V3.ANSWER[1]} {e}.</b>', None))
+
+    pairs = [GUIDE_TEXT[k] for k in LEVEL_KEYS + ['exceptions']]
+    pairs += [GUIDE_TEXT[key] for _a, _e, _i, key in FLAG_NAMES]
+    pairs += V3.pairs() + V3.page_pairs()
+    pairs += [(ar, en) for ar, en, _i, _k in FLAG_NAMES]
+    pairs += [(n, e) for n, e, _a, _b in V3.BADGES]
+    long_, short = [], []
+    for ar, en in sorted(set(pairs), key=lambda x: -len(x[0])):
+        (short if len(ar) < 25 else long_).append((ar, en))
+    # Lines this page doesn't use (the modal's wording) are skipped; any Arabic left over still fails the build
+    r += [(a, b, None) for a, b in long_ if a in src]
+    for ar, en in short:
+        forms = [(f'>{ar}<', f'>{en}<'), (f'="{ar}"', f'="{en}"'), (f'</b> {ar}<', f'</b> {en}<')]
+        # an alt="…" on a flag icon is swapped above, so it doesn't count here
+        found = [(a, b) for a, b in forms if src.count(a) > src.count(f'alt{a}>')]
+        r += [(a, b, None) for a, b in found]
     return r
 
 
@@ -399,8 +456,8 @@ def build(src_name, rules, page_key):
         problems.append(f'{src_name}: {err}')
     for a, b, n in common_head() + rules():
         found = html.count(a)
-        if found != n:
-            problems.append(f'{src_name}: expected {n}× but found {found}×:\n    {a[:160]}')
+        if (found < 1) if n is None else (found != n):
+            problems.append(f'{src_name}: expected {n or "1+"}× but found {found}×:\n    {a[:160]}')
             continue
         html = html.replace(a, b)
     for a, b in PAGE_LINKS:

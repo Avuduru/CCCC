@@ -29,7 +29,9 @@ const blockOf = (el) => el.closest('.mf-field') || el.closest('.classifier-row')
 // (e.g. the search box with the title you searched for).
 function keepBelowPinnedCard(el) {
     const stage = document.querySelector('.stage');
-    if (!stage || !el) return;
+    // A field that's no longer shown (the search box once a work is picked and the panel moved on):
+    // nothing to keep in view, and its empty box would scroll the page to the top
+    if (!stage || !el || !el.getClientRects().length) return;
     const gap = stage.getBoundingClientRect().bottom + 12 - el.getBoundingClientRect().top;
     if (gap > 0 || el.getBoundingClientRect().top > window.innerHeight - 140) window.scrollBy(0, -gap);
 }

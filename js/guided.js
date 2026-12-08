@@ -193,9 +193,11 @@ function draw(moved) {
     box.innerHTML = top + `<div class="gd-body">${h}</div>`;
     wire(box);
     if (moved) {
-        // Phones pin the card over the top of the screen: keep the step's top just below it
-        const stage = window.matchMedia('(max-width: 640px)').matches && document.querySelector('.stage');
-        const off = stage ? stage.getBoundingClientRect().bottom + 8 : 12;
+        // Phones pin the card and, under it, the step bar: keep the step's top just below both.
+        // Their pinned heights, not where they are now (the card pins only once the page scrolls).
+        const phone = window.matchMedia('(max-width: 640px)').matches && !document.body.classList.contains('kb-open');
+        const stage = phone && document.querySelector('.stage'); const bar = phone && document.querySelector('.st-steps');
+        const off = stage ? stage.offsetHeight + (bar ? bar.offsetHeight : 0) + 8 : 12;
         const r = box.getBoundingClientRect();
         if (r.top < off || r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - off, behavior: 'smooth' });
     }

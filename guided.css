@@ -1,8 +1,10 @@
-/* Guided rating (PROTOTYPE): js/guided.js */
+/* Guided rating (PROTOTYPE): js/guided.js
+   Hover styles only where there's a mouse: on phones a tapped button kept its hover look,
+   so the answer under the finger looked chosen on the next question. */
 .gd-mode { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-bright); border-radius: 4px; overflow: hidden; }
 .gd-mode button { font: 700 17px var(--font-ar); padding: 8px 10px; border: 0; background: var(--ink-3); color: var(--text-1); cursor: pointer; }
 .gd-mode button + button { border-inline-start: 1px solid var(--line-bright); }
-.gd-mode button:hover { color: var(--text-0); }
+@media (hover: hover) { .gd-mode button:hover { color: var(--text-0); } }
 .gd-mode button.active { background: var(--acc); color: var(--ink-0); }
 .gd { display: none; }
 .ratings-section.gd-on .gd { display: block; }
@@ -15,7 +17,7 @@
 .gd-empty { margin: 0; padding: 16px; font-size: 16px; line-height: 1.5; color: var(--text-1); }
 .gd-top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--ink-2); font-size: 14px; color: var(--text-1); }
 .gd-back { font: 600 14px var(--font-ar); color: var(--text-0); background: none; border: 1px solid var(--line-bright); border-radius: 3px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
-.gd-back:hover { border-color: var(--text-2); }
+@media (hover: hover) { .gd-back:hover { border-color: var(--text-2); } }
 .gd-step { white-space: nowrap; }
 .gd-bar { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .gd-bar i { display: block; height: 100%; background: var(--acc); transition: width .25s; }
@@ -40,7 +42,7 @@
 .gd-yn .gd-opt:last-child { grid-column: 1 / -1; }
 .gd-yn .gd-opt { text-align: center; } .gd-yn .gd-opt b { justify-content: center; }
 .gd-opt { display: block; width: 100%; text-align: start; padding: 9px 12px; border: 1px solid var(--line-bright); border-radius: 4px; background: var(--ink-3); color: var(--text-0); cursor: pointer; font-family: var(--font-ar); transition: border-color .12s, background .12s; }
-.gd-opt:hover { border-color: var(--acc-dim); background: var(--ink-4); }
+@media (hover: hover) { .gd-opt:hover { border-color: var(--acc-dim); background: var(--ink-4); } }
 .gd-opt.sel { border-color: var(--acc); background: var(--acc-deep); }
 .gd-opt b { display: flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.15; }
 .gd-opt small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--text-1); }
@@ -49,11 +51,11 @@
 .gd-hint { margin: 8px 0 0; font-size: 15px; color: var(--text-2); line-height: 1.4; }
 .gd-hint a { color: var(--acc); }
 .gd-skip { display: block; margin: 6px auto 0; background: none; border: 0; font: 600 14px var(--font-ar); color: var(--text-2); cursor: pointer; }
-.gd-skip:hover { color: var(--text-0); }
+@media (hover: hover) { .gd-skip:hover { color: var(--text-0); } }
 .gd-sec { margin: 12px 0 6px; font-size: 13.5px; color: var(--text-2); }
 .gd-sum { display: grid; gap: 4px; }
 .gd-sr { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 8px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; color: var(--text-0); font-family: var(--font-ar); cursor: pointer; text-align: start; }
-.gd-sr:hover { border-color: var(--line-bright); }
+@media (hover: hover) { .gd-sr:hover { border-color: var(--line-bright); } }
 .gd-sr b { font-size: 18px; }
 .gd-sr > span:last-child { margin-inline-start: auto; font-size: 14px; color: var(--text-1); }
 .gd-sr.off b, .gd-sr.off > span:last-child { color: var(--text-2); }
@@ -80,7 +82,7 @@
 .st-steps button.on::after, .st-steps button.done::after { opacity: 1; }
 .st-steps button.done { color: var(--text-0); }
 .st-steps button.done::before { content: '✓ '; color: var(--c); }
-.st-steps button:not(:disabled):hover { color: var(--text-0); border-color: var(--text-3); }
+@media (hover: hover) { .st-steps button:not(:disabled):hover { color: var(--text-0); border-color: var(--text-3); } }
 .st-steps button:disabled { cursor: default; opacity: .6; }
 .st-workline { display: none; align-items: center; gap: 10px; padding: 8px 10px; background: var(--ink-1); border: 1px solid var(--line); border-radius: 4px; font-family: var(--font-ar); }
 .st-on-rate .st-workline, .st-on-card .st-workline { display: flex; }
@@ -132,7 +134,7 @@
 .st-sub { margin: 0 0 12px; font: 16px var(--font-ar); color: var(--text-1); }
 .st-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .st-types button { display: grid; justify-items: center; gap: 4px; padding: 10px 2px 8px; border: 1px solid var(--line-bright); border-radius: 4px; background: var(--ink-3); color: var(--text-1); cursor: pointer; font: 700 16px var(--font-ar); transition: border-color .12s, color .12s, background .12s; }
-.st-types button:hover { color: var(--text-0); border-color: var(--text-3); background: var(--ink-4); }
+@media (hover: hover) { .st-types button:hover { color: var(--text-0); border-color: var(--text-3); background: var(--ink-4); } }
 .st-types button.on { color: var(--acc); border-color: var(--acc); background: var(--acc-deep); }
 .st-cover { text-align: center; margin: 8px 2px 0; min-height: 1.5em; font: 13px/1.5 var(--font-body); color: var(--text-1); }
 .st-types svg .f { fill: currentColor; stroke: none; }
@@ -150,7 +152,7 @@
 .st-guide svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #f2a14a; stroke-width: 1.6; }
 .st-guide b { color: #f2a14a; font-weight: 700; }
 .st-guide i { margin-inline-start: auto; font-style: normal; color: #f2a14a; }
-.st-guide:hover { border-color: #f2830d; }
+@media (hover: hover) { .st-guide:hover { border-color: #f2830d; } }
 @media (max-width: 640px) {
   .st-on-work .st-guide { display: none; }          /* phones have the guide button at the top */
   .st-h { font-size: 32px; } .st-types button { padding: 12px 2px 10px; font-size: 17px; }
@@ -164,3 +166,9 @@
   body.kb-open .st-steps { position: static; }   /* typing: the card scrolls away (phone.css), so does this */
   .st-on-work .card-footer, .st-on-rate .card-footer { display: none; }
 }
+
+/* Export/Copy only at البطاقة (desktop: the panel's buttons there; phones: the pinned bar) */
+@media (min-width: 641px) { .st-on .card-footer .footer-actions { display: none; } }
+/* Phones: the question box fills the screen under the pinned card + step bar, so the page can
+   always scroll a question's top to just under them (a short page couldn't, and the answers stayed below) */
+@media (max-width: 640px) { .st-on-rate .ratings-section.gd-on .gd { min-height: calc(100dvh - var(--stage-h, 0px) - 70px); } }

@@ -277,6 +277,12 @@
         .g-opt.wrong { opacity: 1; border-color: var(--accent-red); background: rgba(255,90,90,0.12); }
         .g-why { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--ink-1); font-size: 14.5px; line-height: 1.75; color: var(--text-1); }
         .g-why b { color: var(--text-0); }
+        /* Each category's two test cases, at the end of its panel */
+        .g-cq-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+        .g-cq-box h4 { margin: 0 0 4px; font-size: 15px; color: var(--g, var(--acc)); }
+        .g-cq { margin-top: 12px; background: var(--ink-1); }
+        .g-cq .g-q-text { font-size: 15.5px; }
+        .g-cq .g-why { background: var(--ink-2); }
         .g-score { margin-top: var(--gap); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
             padding: 16px var(--pad); border-radius: var(--r); background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3);
             font-family: var(--font-ar); font-size: 28px; color: var(--text-0); }
@@ -526,6 +532,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «كفريات»</h4>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">أنمي يحلف أبطاله «بحق الآلهة» في كلامهم المعتاد، ولا تنفي القصة وجود الآلهة. هل يُحتسب في «كفريات»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: نعم.</b> الحلف بالآلهة يكفي ولو كان عادة على اللسان، ما لم تنفِ القصة وجودها.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="0">
+                        <p class="g-q-text">يقول أهل قرية في القصة إن إله الجبل يحميهم، ولا يظهر في القصة ما يؤكد وجوده. ما درجة «كفريات»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا يوجد.</b> معتقد تنقله الشخصيات ولا تؤكده القصة لا يُحتسب. وإذا ظهر لاحقا أن الإله حقيقي فهو يُحتسب.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-theme" id="flag-magic" data-flag="magic" tabindex="-1">
                 <header class="g-detail-head">
@@ -558,6 +579,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «سحر»</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">بطل وُلد بقدرة على التحكم بالنار، لا يستعمل تعويذة ولا رمزا، ولا يسمّيها العمل سحرا. هل يُحتسب في «سحر»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> القوى الخارقة بالولادة لا تُحتسب، ما لم تُستعمل بتعويذة أو رمز أو طقس، أو يسمّها العمل سحرا.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">شخصية ثانوية تقرأ التاروت للأبطال في مشهد واحد، وتصدق توقعاتها. ما درجة «سحر»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: عابر.</b> التاروت ادعاء لعلم الغيب فيُحتسب، وظهوره في مشهد واحد «عابر».</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-sex" data-flag="sex" tabindex="-1">
                 <header class="g-detail-head">
@@ -585,6 +621,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «جنس»</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">زوجان في فيلم يتبادلان قبلة طويلة، ثم ينتقل الفيلم إلى أحداث يوم آخر دون أي إشارة إلى علاقة. هل يُحتسب في «جنس»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> التقبيل يُحتسب في «مفاسد». ولا يُحتسب في «جنس» إلا إذا أُشير إلى العلاقة بوضوح، كانقطاع المشهد قبلها مباشرة أو الاستيقاظ معا بعدها.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">مسلسل فيه مشهد واحد يدخل فيه شخصان غرفة النوم، ثم ينقطع المشهد قبل العلاقة. ما درجة «جنس»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: عابر.</b> انقطاع المشهد قبل العلاقة إشارة واضحة فيُحتسب، ومشهد واحد «عابر».</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-nudity" data-flag="nudity" tabindex="-1">
                 <header class="g-detail-head">
@@ -616,6 +667,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «تعري»</h4>
+                    <article class="g-q g-cq" data-answer="1">
+                        <p class="g-q-text">بطلة أنمي ترتدي في أغلب ظهورها تنورة قصيرة فوق الركبة. ما درجة «تعري»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: أساسي.</b> الفخذ فوق الركبة يُحتسب للنساء، وشخصية رئيسية بملابس كاشفة في أغلب ظهورها «أساسي».</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">بطل خارق يرتدي بذلة ضيقة لا تُظهر تفاصيل ما بين السرة والركبة. هل يُحتسب في «تعري»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> ملابس الرجال الضيقة لا تُحتسب ما لم تُظهر تفاصيل ما بين السرة والركبة، كبذلات الأبطال الخارقين.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-lgbt" data-flag="lgbt" tabindex="-1">
                 <header class="g-detail-head">
@@ -645,6 +711,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «شذوذ»</h4>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">فتاتان في أنمي مدرسي تحمرّان كلما اقتربتا، مع موسيقى رومانسية ولقطات مقصودة، دون أي تصريح. هل يُحتسب في «شذوذ»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: نعم.</b> ما يعرضه العمل رومانسيا دون تصريح يُحتسب. والسؤال: هل يقدّم العمل المشهد على أنه رومانسي؟</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">صديقان يتعانقان فرحا بعد فوز فريقهما، دون احمرار ولا موسيقى رومانسية. هل يُحتسب في «شذوذ»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> القرب بلا إطار رومانسي لا يُحتسب: الصداقة والمودة والعمل معا.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-gore" data-flag="gore" tabindex="-1">
                 <header class="g-detail-head">
@@ -676,6 +757,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «صادم»</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">بطل يتلقى لكمة فينزف أنفه، في قتال واحد. هل يُحتسب في «صادم»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> الخدوش والكدمات، والأنف أو الشفة التي تنزف من لكمة، لا تُحتسب.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">مسلسل فيه مشهد واحد لمحاولة انتحار، دون دماء. ما درجة «صادم»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: عابر.</b> الانتحار ومحاولته يُحتسبان ولو بلا دماء، ومشهد واحد «عابر».</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-vices" data-flag="vices" tabindex="-1">
                 <header class="g-detail-head">
@@ -710,6 +806,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «مفاسد»</h4>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">فيلم فيه مشهد واحد في حانة يشرب فيها الناس حول الأبطال، والأبطال لا يشربون. ما درجة «مفاسد»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: عابر.</b> مشهد الحانة الذي يُشرب فيه يُحتسب ولو لم يشرب الأبطال، ومشهد واحد «عابر».</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">زوجان في مسلسل عائلي يتبادلان قبلة رومانسية في مشهد واحد. هل يُحتسب في «مفاسد»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: نعم.</b> القبلات الرومانسية على الشاشة تُحتسب، ولو بين زوجين.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-mech" id="flag-addiction" data-flag="addiction" tabindex="-1">
                 <header class="g-detail-head">
@@ -736,6 +847,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «إدمانيات»</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">لعبة فيها إنجازات اختيارية وتكرار لجمع الموارد، دون مواعيد ولا مكافآت يومية. هل تُحتسب في «إدمانيات»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> الإنجازات الاختيارية والتكرار بلا مواعيد لا تُحتسب. المهم: هل تدفعك اللعبة إلى العودة في مواعيد، أو تعاقبك على الغياب؟</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="1">
+                        <p class="g-q-text">لعبة تتقدم فيها بالمهام اليومية، وطاقتك تنفد في كل جلسة فتنتظر حتى تمتلئ. ما درجة «إدمانيات»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">لا يوجد</button><button type="button" class="g-opt" data-v="3">عابر</button><button type="button" class="g-opt" data-v="2">متكرر</button><button type="button" class="g-opt" data-v="1">أساسي</button></div>
+                        <p class="g-why" hidden><b>الجواب: أساسي.</b> اللعبة مبنية على العودة اليومية: طاقة تنفد في كل جلسة، ومهام يومية هي طريق التقدم.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-mech" id="flag-p2w" data-flag="p2w" tabindex="-1">
                 <header class="g-detail-head">
@@ -765,6 +891,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «تبذير»</h4>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">لعبة متجرها يبيع أزياء ومظاهر فقط، لا تؤثر في اللعب. هل تُحتسب في «تبذير»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: نعم.</b> متجر الأزياء والمظاهر يُحتسب، ولو لم يؤثر في اللعب.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">لعبة تشتريها مرة واحدة، ثم تشتري لها توسعة قصصية، ولا متجر فيها. هل تُحتسب في «تبذير»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> شراء اللعبة نفسها وتوسعاتها القصصية لا يُحتسب.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-mech" id="flag-lootbox" data-flag="lootbox" tabindex="-1">
                 <header class="g-detail-head">
@@ -792,6 +933,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>اختبر نفسك في «قمار»</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">لعبة تعطيك سحوبات للشخصيات بعملة تكسبها باللعب فقط، ولا يمكن شراؤها بالمال. هل تُحتسب في «قمار»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: لا.</b> المكافآت العشوائية المجانية التي لا تُشترى ولا تُباع لا تُحتسب.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">لعبة فيها صناديق حظ مدفوعة، محتوياتها أزياء فقط. هل تُحتسب في «قمار»؟</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">نعم</button><button type="button" class="g-opt" data-v="no">لا</button></div>
+                        <p class="g-why" hidden><b>الجواب: نعم.</b> صناديق الحظ المدفوعة تُحتسب، ولو كانت محتوياتها شكلية.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
                 </div>
                 <nav class="g-detail-nav"><button type="button" data-go="-1"><span class="g-arrow" aria-hidden="true"></span><span class="g-go"><small>السابق</small><b class="g-go-name"></b></span></button><button type="button" data-go="1"><span class="g-go"><small>التالي</small><b class="g-go-name"></b></span><span class="g-arrow next" aria-hidden="true"></span></button></nav>
@@ -944,8 +1100,22 @@
         }
     });
 
-    // Quiz
-    var qs = $$('.g-q');
+    // Quiz (the "test yourself" section is scored; each category's two cases only reveal the answer)
+    var qs = $$('#quiz .g-q');
+    $$('.g-cq').forEach(function (q) {
+        $$('.g-opt', q).forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (q.dataset.done) return;
+                q.dataset.done = b.dataset.v === q.dataset.answer ? 'right' : 'wrong';
+                $$('.g-opt', q).forEach(function (o) {
+                    o.disabled = true;
+                    if (o.dataset.v === q.dataset.answer) o.classList.add('right');
+                });
+                if (q.dataset.done === 'wrong') b.classList.add('wrong');
+                $('.g-why', q).hidden = false;
+            });
+        });
+    });
     var score = $('.g-score');
     function answered() { return qs.filter(function (q) { return q.dataset.done; }); }
     qs.forEach(function (q) {

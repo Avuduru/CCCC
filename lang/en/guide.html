@@ -279,6 +279,12 @@
         .g-opt.wrong { opacity: 1; border-color: var(--accent-red); background: rgba(255,90,90,0.12); }
         .g-why { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--ink-1); font-size: 14.5px; line-height: 1.75; color: var(--text-1); }
         .g-why b { color: var(--text-0); }
+        /* Each category's two test cases, at the end of its panel */
+        .g-cq-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+        .g-cq-box h4 { margin: 0 0 4px; font-size: 15px; color: var(--g, var(--acc)); }
+        .g-cq { margin-top: 12px; background: var(--ink-1); }
+        .g-cq .g-q-text { font-size: 15.5px; }
+        .g-cq .g-why { background: var(--ink-2); }
         .g-score { margin-top: var(--gap); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
             padding: 16px var(--pad); border-radius: var(--r); background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3);
             font-family: var(--font-ar); font-size: 28px; color: var(--text-0); }
@@ -529,6 +535,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Blasphemy</h4>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">In an anime the heroes swear "by the gods" as a habit, and the story never denies the gods exist. Does it count under Blasphemy?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: Yes.</b> Swearing by the gods is enough, even as a habit, unless the story denies they exist.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="0">
+                        <p class="g-q-text">Villagers in the story say the mountain god protects them, and nothing in the story confirms he exists. What level of Blasphemy?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: None.</b> A belief the characters report but the story never confirms doesn't count. If the god later turns out to be real, it does.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-theme" id="flag-magic" data-flag="magic" tabindex="-1">
                 <header class="g-detail-head">
@@ -561,6 +582,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Magic</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A hero born able to control fire uses no spell or symbol, and the work doesn't call it magic. Does it count under Magic?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Powers someone is born with don't count, unless they're used through a spell, symbol or ritual, or the work calls them magic.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">A side character reads tarot for the heroes in one scene, and her prediction comes true. What level of Magic?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: Passing.</b> Tarot is claiming knowledge of the unseen, so it counts; in one scene it's Passing.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-sex" data-flag="sex" tabindex="-1">
                 <header class="g-detail-head">
@@ -588,6 +624,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Sexual content</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A married couple in a film share a long kiss, then the film moves on to another day with no hint of intercourse. Does it count under Sexual content?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> The kiss counts under Vices. It only counts under Sexual content if intercourse is clearly implied, such as a cut-away just before it or waking up together after.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">A series has one scene where two people go into the bedroom, then it cuts away before intercourse. What level of Sexual content?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: Passing.</b> Cutting away just before is a clear signal, so it counts; one scene is Passing.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-nudity" data-flag="nudity" tabindex="-1">
                 <header class="g-detail-head">
@@ -619,6 +670,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Nudity</h4>
+                    <article class="g-q g-cq" data-answer="1">
+                        <p class="g-q-text">An anime's heroine wears a skirt above the knee in most of her appearances. What level of Nudity?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: Core.</b> Thighs above the knee count for women, and a main character in revealing clothes in most appearances is Core.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A superhero wears a tight suit that doesn't show the details between the navel and the knee. Does it count under Nudity?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Men's tight clothes don't count unless they show the details between the navel and the knee, such as superhero suits.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-lgbt" data-flag="lgbt" tabindex="-1">
                 <header class="g-detail-head">
@@ -648,6 +714,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: LGBTQ+ themes</h4>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">Two girls in a school anime blush whenever they get close, with romantic music and deliberate shots, but nothing is ever stated. Does it count under LGBTQ+ themes?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: Yes.</b> What the work frames as romance without stating it counts. The test: does the work frame the scene as romance?</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">Two friends hug in joy after their team wins, with no blushing and no romantic music. Does it count under LGBTQ+ themes?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Closeness with no romantic framing doesn't count: friendship, affection, teamwork.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-gore" data-flag="gore" tabindex="-1">
                 <header class="g-detail-head">
@@ -679,6 +760,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Disturbing</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A hero takes a punch and his nose bleeds, in one fight. Does it count under Disturbing?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Scratches, bruises, and a nose or lip bleeding from a punch don't count.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">A series has one scene of a suicide attempt, with no blood. What level of Disturbing?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: Passing.</b> Suicide and suicide attempts count even with no blood; one scene is Passing.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-warning" id="flag-vices" data-flag="vices" tabindex="-1">
                 <header class="g-detail-head">
@@ -713,6 +809,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Vices</h4>
+                    <article class="g-q g-cq" data-answer="3">
+                        <p class="g-q-text">A film has one scene in a bar where people drink around the heroes, who don't drink. What level of Vices?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: Passing.</b> A bar scene where people drink counts even if the heroes don't; one scene is Passing.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">A married couple in a family series share a romantic kiss in one scene. Does it count under Vices?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: Yes.</b> Romantic kisses on screen count, even between a married couple.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-mech" id="flag-addiction" data-flag="addiction" tabindex="-1">
                 <header class="g-detail-head">
@@ -739,6 +850,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Addictive design</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A game has optional achievements and grinding for resources, with no schedules and no daily rewards. Does it count under Addictive design?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Optional achievements and grinding with no schedule don't count. What counts is whether the game pushes you to come back on schedule, or punishes you for being away.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="1">
+                        <p class="g-q-text">In a game you progress through daily tasks, and your energy runs out every session so you wait for it to refill. What level of Addictive design?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="0">None</button><button type="button" class="g-opt" data-v="3">Passing</button><button type="button" class="g-opt" data-v="2">Recurring</button><button type="button" class="g-opt" data-v="1">Core</button></div>
+                        <p class="g-why" hidden><b>Answer: Core.</b> The game is built on daily returns: energy that runs out every session, and daily tasks as the way to progress.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-mech" id="flag-p2w" data-flag="p2w" tabindex="-1">
                 <header class="g-detail-head">
@@ -768,6 +894,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Squandering</h4>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">A game's shop sells only outfits and cosmetics that don't affect play. Does it count under Squandering?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: Yes.</b> A shop for outfits and cosmetics counts, even if it doesn't affect play.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A game you buy once, then buy a story expansion for, with no shop inside. Does it count under Squandering?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Buying the game itself and its story expansions doesn't count.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
             <article class="g-detail cat-mech" id="flag-lootbox" data-flag="lootbox" tabindex="-1">
                 <header class="g-detail-head">
@@ -795,6 +936,21 @@
                     </ul></div>
                     </div>
                 </div>
+                <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
+                <div class="g-cq-box">
+                    <h4>Test yourself: Gambling</h4>
+                    <article class="g-q g-cq" data-answer="no">
+                        <p class="g-q-text">A game gives you character pulls with a currency you can only earn by playing, never buy. Does it count under Gambling?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: No.</b> Free random rewards that can't be bought or sold don't count.</p>
+                    </article>
+                    <article class="g-q g-cq" data-answer="yes">
+                        <p class="g-q-text">A game has paid loot boxes that contain only outfits. Does it count under Gambling?</p>
+                        <div class="g-opts"><button type="button" class="g-opt" data-v="yes">Yes</button><button type="button" class="g-opt" data-v="no">No</button></div>
+                        <p class="g-why" hidden><b>Answer: Yes.</b> Paid loot boxes count, even if what's inside is only cosmetic.</p>
+                    </article>
+                </div>
+                <!-- /cq -->
             </article>
                 </div>
                 <nav class="g-detail-nav"><button type="button" data-go="-1"><span class="g-arrow" aria-hidden="true"></span><span class="g-go"><small>Previous</small><b class="g-go-name"></b></span></button><button type="button" data-go="1"><span class="g-go"><small>Next</small><b class="g-go-name"></b></span><span class="g-arrow next" aria-hidden="true"></span></button></nav>
@@ -947,8 +1103,22 @@
         }
     });
 
-    // Quiz
-    var qs = $$('.g-q');
+    // Quiz (the "test yourself" section is scored; each category's two cases only reveal the answer)
+    var qs = $$('#quiz .g-q');
+    $$('.g-cq').forEach(function (q) {
+        $$('.g-opt', q).forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (q.dataset.done) return;
+                q.dataset.done = b.dataset.v === q.dataset.answer ? 'right' : 'wrong';
+                $$('.g-opt', q).forEach(function (o) {
+                    o.disabled = true;
+                    if (o.dataset.v === q.dataset.answer) o.classList.add('right');
+                });
+                if (q.dataset.done === 'wrong') b.classList.add('wrong');
+                $('.g-why', q).hidden = false;
+            });
+        });
+    });
     var score = $('.g-score');
     function answered() { return qs.filter(function (q) { return q.dataset.done; }); }
     qs.forEach(function (q) {

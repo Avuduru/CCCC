@@ -45,6 +45,8 @@ def guide_body(src):
     start = src.index('<!-- ── SECTION 00') if '<!-- ── SECTION 00' in src else src.index('<!-- ── SECTION 03')
     end = src.index('<div class="guide-footnote">')
     part = src[start:end]
+    # Each category's test cases (<!-- cq: … --> … <!-- /cq -->) restate the rules; they aren't rules themselves
+    part = re.sub(r'<!-- cq:.*?<!-- /cq -->', ' ', part, flags=re.S)
     part = re.sub(r'<!--.*?-->', ' ', part, flags=re.S)
     part = re.sub(r'<[^>]+>', ' ', part)
     part = html.unescape(part)

@@ -417,13 +417,15 @@ def guide_rules():
     r += [(f'<b class="lv lv{i}">{a}</b>', f'<b class="lv lv{i}">{lv[a]}</b>', 10) for i, a in enumerate(lv, 1)]
     labels = {'0': ('لا يوجد', 'None'), '1': ('أساسي', 'Core'), '2': ('متكرر', 'Recurring'), '3': ('عابر', 'Passing'),
               'yes': ('نعم', 'Yes'), 'no': ('لا', 'No')}
-    for ans in sorted({q[2] for q in V3.QUIZ}):
+    for ans in sorted({q[2] for q in V3.QUIZ} | {q[2] for qs in V3.CAT_QUIZ.values() for q in qs}):
         a, e = labels[ans]
         r.append((f'<b>{V3.ANSWER[0]} {a}.</b>', f'<b>{V3.ANSWER[1]} {e}.</b>', None))
 
     pairs = [GUIDE_TEXT[k] for k in LEVEL_KEYS + ['exceptions']]
     pairs += [GUIDE_TEXT[key] for _a, _e, _i, key in FLAG_NAMES]
     pairs += V3.pairs() + V3.page_pairs() + V3.jump_pairs(V3.pairs())
+    pairs += V3.cat_quiz_pairs()
+    pairs += [(V3.CAT_QUIZ_HEAD[0].format(name=ar), V3.CAT_QUIZ_HEAD[1].format(name=en)) for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(ar, en) for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(n, e) for n, e, _a, _b in V3.BADGES]
     long_, short = [], []

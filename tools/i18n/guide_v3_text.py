@@ -564,3 +564,141 @@ def page_pairs():
     for q, _o, _a, why in QUIZ:
         out += [q, why]
     return out
+
+
+# "Test yourself" inside each category's panel (guide.html only): two short cases per category, built
+# from that category's own lines above. (question, options 'levels' | 'yesno', answer, why); Arabic, English.
+# Shown in the panel, answered one at a time; not part of the guide's rules (tools/guide_check.py skips
+# the g-cq-box blocks), so a change here needs no new guide version.
+CAT_QUIZ = {
+    'kufr': [
+        (('أنمي يحلف أبطاله «بحق الآلهة» في كلامهم المعتاد، ولا تنفي القصة وجود الآلهة. هل يُحتسب في «كفريات»؟',
+          'In an anime the heroes swear "by the gods" as a habit, and the story never denies the gods exist. Does it count under Blasphemy?'),
+         'yesno', 'yes',
+         ('الحلف بالآلهة يكفي ولو كان عادة على اللسان، ما لم تنفِ القصة وجودها.',
+          'Swearing by the gods is enough, even as a habit, unless the story denies they exist.')),
+        (('يقول أهل قرية في القصة إن إله الجبل يحميهم، ولا يظهر في القصة ما يؤكد وجوده. ما درجة «كفريات»؟',
+          'Villagers in the story say the mountain god protects them, and nothing in the story confirms he exists. What level of Blasphemy?'),
+         'levels', '0',
+         ('معتقد تنقله الشخصيات ولا تؤكده القصة لا يُحتسب. وإذا ظهر لاحقا أن الإله حقيقي فهو يُحتسب.',
+          'A belief the characters report but the story never confirms doesn\'t count. If the god later turns out to be real, it does.')),
+    ],
+    'magic': [
+        (('بطل وُلد بقدرة على التحكم بالنار، لا يستعمل تعويذة ولا رمزا، ولا يسمّيها العمل سحرا. هل يُحتسب في «سحر»؟',
+          'A hero born able to control fire uses no spell or symbol, and the work doesn\'t call it magic. Does it count under Magic?'),
+         'yesno', 'no',
+         ('القوى الخارقة بالولادة لا تُحتسب، ما لم تُستعمل بتعويذة أو رمز أو طقس، أو يسمّها العمل سحرا.',
+          'Powers someone is born with don\'t count, unless they\'re used through a spell, symbol or ritual, or the work calls them magic.')),
+        (('شخصية ثانوية تقرأ التاروت للأبطال في مشهد واحد، وتصدق توقعاتها. ما درجة «سحر»؟',
+          'A side character reads tarot for the heroes in one scene, and her prediction comes true. What level of Magic?'),
+         'levels', '3',
+         ('التاروت ادعاء لعلم الغيب فيُحتسب، وظهوره في مشهد واحد «عابر».',
+          'Tarot is claiming knowledge of the unseen, so it counts; in one scene it\'s Passing.')),
+    ],
+    'sex': [
+        (('زوجان في فيلم يتبادلان قبلة طويلة، ثم ينتقل الفيلم إلى أحداث يوم آخر دون أي إشارة إلى علاقة. هل يُحتسب في «جنس»؟',
+          'A married couple in a film share a long kiss, then the film moves on to another day with no hint of intercourse. Does it count under Sexual content?'),
+         'yesno', 'no',
+         ('التقبيل يُحتسب في «مفاسد». ولا يُحتسب في «جنس» إلا إذا أُشير إلى العلاقة بوضوح، كانقطاع المشهد قبلها مباشرة أو الاستيقاظ معا بعدها.',
+          'The kiss counts under Vices. It only counts under Sexual content if intercourse is clearly implied, such as a cut-away just before it or waking up together after.')),
+        (('مسلسل فيه مشهد واحد يدخل فيه شخصان غرفة النوم، ثم ينقطع المشهد قبل العلاقة. ما درجة «جنس»؟',
+          'A series has one scene where two people go into the bedroom, then it cuts away before intercourse. What level of Sexual content?'),
+         'levels', '3',
+         ('انقطاع المشهد قبل العلاقة إشارة واضحة فيُحتسب، ومشهد واحد «عابر».',
+          'Cutting away just before is a clear signal, so it counts; one scene is Passing.')),
+    ],
+    'nudity': [
+        (('بطلة أنمي ترتدي في أغلب ظهورها تنورة قصيرة فوق الركبة. ما درجة «تعري»؟',
+          'An anime\'s heroine wears a skirt above the knee in most of her appearances. What level of Nudity?'),
+         'levels', '1',
+         ('الفخذ فوق الركبة يُحتسب للنساء، وشخصية رئيسية بملابس كاشفة في أغلب ظهورها «أساسي».',
+          'Thighs above the knee count for women, and a main character in revealing clothes in most appearances is Core.')),
+        (('بطل خارق يرتدي بذلة ضيقة لا تُظهر تفاصيل ما بين السرة والركبة. هل يُحتسب في «تعري»؟',
+          'A superhero wears a tight suit that doesn\'t show the details between the navel and the knee. Does it count under Nudity?'),
+         'yesno', 'no',
+         ('ملابس الرجال الضيقة لا تُحتسب ما لم تُظهر تفاصيل ما بين السرة والركبة، كبذلات الأبطال الخارقين.',
+          'Men\'s tight clothes don\'t count unless they show the details between the navel and the knee, such as superhero suits.')),
+    ],
+    'lgbt': [
+        (('فتاتان في أنمي مدرسي تحمرّان كلما اقتربتا، مع موسيقى رومانسية ولقطات مقصودة، دون أي تصريح. هل يُحتسب في «شذوذ»؟',
+          'Two girls in a school anime blush whenever they get close, with romantic music and deliberate shots, but nothing is ever stated. Does it count under LGBTQ+ themes?'),
+         'yesno', 'yes',
+         ('ما يعرضه العمل رومانسيا دون تصريح يُحتسب. والسؤال: هل يقدّم العمل المشهد على أنه رومانسي؟',
+          'What the work frames as romance without stating it counts. The test: does the work frame the scene as romance?')),
+        (('صديقان يتعانقان فرحا بعد فوز فريقهما، دون احمرار ولا موسيقى رومانسية. هل يُحتسب في «شذوذ»؟',
+          'Two friends hug in joy after their team wins, with no blushing and no romantic music. Does it count under LGBTQ+ themes?'),
+         'yesno', 'no',
+         ('القرب بلا إطار رومانسي لا يُحتسب: الصداقة والمودة والعمل معا.',
+          'Closeness with no romantic framing doesn\'t count: friendship, affection, teamwork.')),
+    ],
+    'gore': [
+        (('بطل يتلقى لكمة فينزف أنفه، في قتال واحد. هل يُحتسب في «صادم»؟',
+          'A hero takes a punch and his nose bleeds, in one fight. Does it count under Disturbing?'),
+         'yesno', 'no',
+         ('الخدوش والكدمات، والأنف أو الشفة التي تنزف من لكمة، لا تُحتسب.',
+          'Scratches, bruises, and a nose or lip bleeding from a punch don\'t count.')),
+        (('مسلسل فيه مشهد واحد لمحاولة انتحار، دون دماء. ما درجة «صادم»؟',
+          'A series has one scene of a suicide attempt, with no blood. What level of Disturbing?'),
+         'levels', '3',
+         ('الانتحار ومحاولته يُحتسبان ولو بلا دماء، ومشهد واحد «عابر».',
+          'Suicide and suicide attempts count even with no blood; one scene is Passing.')),
+    ],
+    'vices': [
+        (('فيلم فيه مشهد واحد في حانة يشرب فيها الناس حول الأبطال، والأبطال لا يشربون. ما درجة «مفاسد»؟',
+          'A film has one scene in a bar where people drink around the heroes, who don\'t drink. What level of Vices?'),
+         'levels', '3',
+         ('مشهد الحانة الذي يُشرب فيه يُحتسب ولو لم يشرب الأبطال، ومشهد واحد «عابر».',
+          'A bar scene where people drink counts even if the heroes don\'t; one scene is Passing.')),
+        (('زوجان في مسلسل عائلي يتبادلان قبلة رومانسية في مشهد واحد. هل يُحتسب في «مفاسد»؟',
+          'A married couple in a family series share a romantic kiss in one scene. Does it count under Vices?'),
+         'yesno', 'yes',
+         ('القبلات الرومانسية على الشاشة تُحتسب، ولو بين زوجين.',
+          'Romantic kisses on screen count, even between a married couple.')),
+    ],
+    'addiction': [
+        (('لعبة فيها إنجازات اختيارية وتكرار لجمع الموارد، دون مواعيد ولا مكافآت يومية. هل تُحتسب في «إدمانيات»؟',
+          'A game has optional achievements and grinding for resources, with no schedules and no daily rewards. Does it count under Addictive design?'),
+         'yesno', 'no',
+         ('الإنجازات الاختيارية والتكرار بلا مواعيد لا تُحتسب. المهم: هل تدفعك اللعبة إلى العودة في مواعيد، أو تعاقبك على الغياب؟',
+          'Optional achievements and grinding with no schedule don\'t count. What counts is whether the game pushes you to come back on schedule, or punishes you for being away.')),
+        (('لعبة تتقدم فيها بالمهام اليومية، وطاقتك تنفد في كل جلسة فتنتظر حتى تمتلئ. ما درجة «إدمانيات»؟',
+          'In a game you progress through daily tasks, and your energy runs out every session so you wait for it to refill. What level of Addictive design?'),
+         'levels', '1',
+         ('اللعبة مبنية على العودة اليومية: طاقة تنفد في كل جلسة، ومهام يومية هي طريق التقدم.',
+          'The game is built on daily returns: energy that runs out every session, and daily tasks as the way to progress.')),
+    ],
+    'p2w': [
+        (('لعبة متجرها يبيع أزياء ومظاهر فقط، لا تؤثر في اللعب. هل تُحتسب في «تبذير»؟',
+          'A game\'s shop sells only outfits and cosmetics that don\'t affect play. Does it count under Squandering?'),
+         'yesno', 'yes',
+         ('متجر الأزياء والمظاهر يُحتسب، ولو لم يؤثر في اللعب.',
+          'A shop for outfits and cosmetics counts, even if it doesn\'t affect play.')),
+        (('لعبة تشتريها مرة واحدة، ثم تشتري لها توسعة قصصية، ولا متجر فيها. هل تُحتسب في «تبذير»؟',
+          'A game you buy once, then buy a story expansion for, with no shop inside. Does it count under Squandering?'),
+         'yesno', 'no',
+         ('شراء اللعبة نفسها وتوسعاتها القصصية لا يُحتسب.',
+          'Buying the game itself and its story expansions doesn\'t count.')),
+    ],
+    'lootbox': [
+        (('لعبة تعطيك سحوبات للشخصيات بعملة تكسبها باللعب فقط، ولا يمكن شراؤها بالمال. هل تُحتسب في «قمار»؟',
+          'A game gives you character pulls with a currency you can only earn by playing, never buy. Does it count under Gambling?'),
+         'yesno', 'no',
+         ('المكافآت العشوائية المجانية التي لا تُشترى ولا تُباع لا تُحتسب.',
+          'Free random rewards that can\'t be bought or sold don\'t count.')),
+        (('لعبة فيها صناديق حظ مدفوعة، محتوياتها أزياء فقط. هل تُحتسب في «قمار»؟',
+          'A game has paid loot boxes that contain only outfits. Does it count under Gambling?'),
+         'yesno', 'yes',
+         ('صناديق الحظ المدفوعة تُحتسب، ولو كانت محتوياتها شكلية.',
+          'Paid loot boxes count, even if what\'s inside is only cosmetic.')),
+    ],
+}
+CAT_QUIZ_HEAD = ('اختبر نفسك في «{name}»', 'Test yourself: {name}')
+
+
+def cat_quiz_pairs():
+    """The category tests' text, for build_en.py (questions and reasons; options and "Answer:" come from QUIZ's)."""
+    out = []
+    for qs in CAT_QUIZ.values():
+        for q, _o, _a, why in qs:
+            out += [q, why]
+    return out

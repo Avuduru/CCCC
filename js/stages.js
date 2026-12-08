@@ -9,16 +9,20 @@ import { isIntro } from './card.js';
 
 const STAGES = [['work', 'العمل'], ['rate', 'التصنيف'], ['card', 'البطاقة']];
 const P = (d) => `<path d="${d}"/>`;
-const TYPES = [  // value, label, icon (24px line drawing)
+const TYPES = [  // value, label (the real name comes from the type menu), icon (24px line drawing)
     ['anime', 'أنمي', P('M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z')],
-    ['manga', 'مانجا', P('M4 4h16v16H4zM4 11h9M13 4v16M13 14h7')],
+    ['manga', 'مصوّرة', P('M4 4h16v16H4zM4 11h9M13 4v16M13 14h7')],
     ['movie', 'فيلم', P('M3 9h18v11H3zM3 9l2-5h16l-2 5M8 4l-2 5M14 4l-2 5')],
     ['tv', 'مسلسل', P('M3 7h18v12H3zM8 3l4 4 4-4M7 22h10')],
     ['game', 'لعبة', P('M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6h-6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v4M5 12.5h4M16 11.5h.01M18 13.5h.01')],
     ['book', 'كتاب', P('M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M9 8h5')],
     ['manual', 'يدوي', P('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3')],
 ];
-const PH = { anime: 'اكتب اسم الأنمي…', manga: 'اكتب اسم المانجا…', movie: 'اكتب اسم الفيلم…', tv: 'اكتب اسم المسلسل…', game: 'اكتب اسم اللعبة…', book: 'اكتب اسم الكتاب…' };
+// The type menu holds each type's name and its "what it covers" line (index.html .dd-name / .dd-sub)
+const menuItem = (v) => document.querySelector(`#type-dropdown .dropdown-item[data-value="${v}"]`);
+const menuName = (v) => menuItem(v)?.querySelector('.dd-name')?.textContent.trim() || '';
+const coverOf = (v) => menuItem(v)?.querySelector('.dd-sub')?.textContent.trim() || '';
+const PH = { anime: 'اكتب اسم الأنمي…', manga: 'اكتب اسم المانجا أو الكوميكس…', movie: 'اكتب اسم الفيلم…', tv: 'اكتب اسم المسلسل…', game: 'اكتب اسم اللعبة…', book: 'اكتب اسم الكتاب…' };
 let stage = 'work';
 let key = null;
 const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
@@ -61,8 +65,13 @@ function build() {
     intro.className = 'st-intro';
     intro.innerHTML = `<h2 class="st-h">ما الذي تصنّفه؟</h2><p class="st-sub">اختر النوع، ثم ابحث عن العمل باسمه.</p>
         <div class="st-types" role="group" aria-label="نوع المحتوى">${TYPES.map(([v, l, svg]) =>
-            `<button type="button" data-type="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${l}</span></button>`).join('')}</div>`;
+            `<button type="button" data-type="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${menuName(v) || l}</span></button>`).join('')}</div>
+        <p class="st-cover" aria-live="polite"></p>`;
     work.after(intro);
+    // What a type covers («ياباني · دونهوا صيني · كوري»): the picked one, or the one under the pointer
+    const cover = intro.querySelector('.st-cover');
+    intro.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-type]'); if (b) cover.textContent = coverOf(b.dataset.type); });
+    intro.querySelector('.st-types').addEventListener('pointerleave', () => { cover.textContent = coverOf(state.type); });
     intro.addEventListener('click', (e) => {
         const b = e.target.closest('[data-type]');
         if (b) document.querySelector(`#type-dropdown .dropdown-item[data-value="${b.dataset.type}"]`)?.click();
@@ -111,9 +120,10 @@ function paint(moved) {
     aside.querySelectorAll('.st-types [data-type]').forEach(b => { const on = b.dataset.type === state.type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     const q = document.getElementById('search-query');
     if (q && PH[state.type]) q.placeholder = PH[state.type];
+    aside.querySelectorAll('.st-cover').forEach(c => { c.textContent = coverOf(state.type); });
 
     // The picked work, with «تغيير» back to العمل
-    const typeName = document.querySelector(`.dropdown-item[data-value="${state.type}"]`)?.textContent.trim() || '';
+    const typeName = menuName(state.type);
     const meta = [typeName, state.meta.year, state.meta.stats].filter(Boolean).join(' · ');
     const title = state.meta.title || (state.type === 'manual' ? 'بلا عنوان' : '');
     aside.querySelectorAll('.st-workline').forEach(wl => fillWork(wl, title, meta));

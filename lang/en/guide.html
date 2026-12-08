@@ -59,7 +59,7 @@
     </script>
 
     <style>
-        /* Guide page (GUIDE.v3 layout). Site tokens come from style.v3.css. Logical sides only
+        /* Guide page (guide v3 layout). Site tokens come from style.v3.css. Logical sides only
            (inline-start/end), so the English page mirrors without extra rules. */
         html { scroll-behavior: smooth; }
         body { background: var(--ink-1); }
@@ -221,6 +221,8 @@
         .g-ex .lv2 { background: var(--accent-orange); }
         .g-ex .lv3 { background: var(--accent-yellow); }
         .g-detail-nav { display: none; }
+        .g-jump { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+        .g-jump:hover { color: var(--text-0); }
 
         /* With JS: one panel at a time, in a centred window (a bottom sheet on phones), prev/next pinned at its foot */
         .js .g-drawer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 28px;
@@ -357,7 +359,7 @@
         <span class="kicker"><span class="kicker-dot"></span>Guide</span>
         <h1>Rating guide</h1>
         <p class="g-intro">CCCC is a tool for rating creative works by what they contain, not by age. <a href="/en/about">About the project</a></p>
-        <p class="g-ver"><a href="/en/about#changelog" title="Changelog">GUIDE.v3</a></p>
+        <p class="g-ver"><a href="/en/about#changelog" title="Changelog">GUIDE.v3.1</a></p>
     </header>
 
     <nav class="g-nav" aria-label="Guide sections">
@@ -549,7 +551,7 @@
                         <li>Superpowers from birth, mutation, science, training or body energy, unless used through a spell, symbol or ritual, or the work calls it magic.</li>
                         <li>Time travel, science and scientific forecasts, deduction.</li>
                         <li>Sleight of hand: tricks shown as skill. Hand signs that release body energy.</li>
-                        <li>Truly reviving the dead, or killing by will alone → Blasphemy.</li>
+                        <li>Truly reviving the dead, or killing by will alone → counts under <a class="g-jump" href="#flag-kufr" data-jump="kufr">Blasphemy</a>.</li>
                     </ul></div>
                 <p class="g-note">Mixed power systems: only the sorcery-like part counts (seals, summoning, curses, pacts), by how often it appears.</p>
                     <div class="g-ex"><h4>Level examples</h4><ul>
@@ -575,8 +577,8 @@
                     </ul></div>
                     <div class="g-aside">
                     <div class="g-no"><h4>Doesn't count</h4><ul>
-                        <li>Kissing, touching, harassment and sexual jokes → Vices.</li>
-                        <li>Revealing clothes → Nudity.</li>
+                        <li>Kissing, touching, harassment and sexual jokes → count under <a class="g-jump" href="#flag-vices" data-jump="vices">Vices</a>.</li>
+                        <li>Revealing clothes → count under <a class="g-jump" href="#flag-nudity" data-jump="nudity">Nudity</a>.</li>
                         <li>A relationship or rape only mentioned, not shown or clearly implied.</li>
                     </ul></div>
                     <div class="g-ex"><h4>Level examples</h4><ul>
@@ -702,7 +704,7 @@
                         <li>A parent's kiss, or a kiss on the hand or forehead with no romance.</li>
                         <li>Medicine.</li>
                         <li>Playing cards or dice with no bet, such as backgammon, card games and board games.</li>
-                        <li>Paying real money for random items in games → Gambling.</li>
+                        <li>Paying real money for random items in games → counts under <a class="g-jump" href="#flag-lootbox" data-jump="lootbox">Gambling</a>.</li>
                     </ul></div>
                     <div class="g-ex"><h4>Level examples</h4><ul>
                         <li><b class="lv lv1">Core</b> A hero who drinks or gambles through most of the work.</li>
@@ -727,7 +729,7 @@
                     </ul></div>
                     <div class="g-aside">
                     <div class="g-no"><h4>Doesn't count</h4><ul>
-                        <li>Paying to skip waiting → Squandering.</li>
+                        <li>Paying to skip waiting → counts under <a class="g-jump" href="#flag-p2w" data-jump="p2w">Squandering</a>.</li>
                         <li>Optional achievements, normal saving, grinding with no schedule.</li>
                     </ul></div>
                     <div class="g-ex"><h4>Level examples</h4><ul>
@@ -757,7 +759,7 @@
                     <div class="g-no"><h4>Doesn't count</h4><ul>
                         <li>Buying the game itself, its story expansions, a one-time deluxe edition, or a plain subscription required to play.</li>
                         <li>Spending in-game money you earn by playing.</li>
-                        <li>Paid random items → Gambling.</li>
+                        <li>Paid random items → counts under <a class="g-jump" href="#flag-lootbox" data-jump="lootbox">Gambling</a>.</li>
                     </ul></div>
                     <div class="g-ex"><h4>Level examples</h4><ul>
                         <li><b class="lv lv1">Core</b> A game built around a shop: premium currency, a rotating shop, offers everywhere.</li>
@@ -784,7 +786,7 @@
                     <div class="g-aside">
                     <div class="g-no"><h4>Doesn't count</h4><ul>
                         <li>Free random rewards that can't be bought or sold: a free spin, a random boss drop, pulls with currency you can only earn by playing.</li>
-                        <li>Gambling in the story or with in-game money → Vices.</li>
+                        <li>Gambling in the story or with in-game money → counts under <a class="g-jump" href="#flag-vices" data-jump="vices">Vices</a>.</li>
                     </ul></div>
                     <div class="g-ex"><h4>Level examples</h4><ul>
                         <li><b class="lv lv1">Core</b> Characters or power you can only get from paid pulls.</li>
@@ -930,6 +932,8 @@
         tile.addEventListener('click', function () { lastTile = tile; show(tile.dataset.flag); });
     });
     drawer.addEventListener('click', function (e) {
+        var jump = e.target.closest('[data-jump]');   // "→ counts under «X»": open category X
+        if (jump) { e.preventDefault(); return show(jump.dataset.jump); }
         if (e.target.closest('[data-close]') || e.target.closest('.g-close')) return close();
         var go = e.target.closest('[data-go]');
         if (go) show(go.dataset.key);

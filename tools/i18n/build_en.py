@@ -329,6 +329,10 @@ def about_rules():
          '<span class="cl-tag">Squandering</span>', 1),
         ('<span class="cl-tag">قمار</span>',
          '<span class="cl-tag">Gambling</span>', 1),
+        ('<span class="cl-tag">صياغة</span>',
+         '<span class="cl-tag">Wording</span>', 1),
+        ("<span class=\"cl-txt\">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span>",
+         "<span class=\"cl-txt\">Items under \"Doesn't count\" that belong to another category now say so (\"→ count under Vices\"), and the category name opens it. No category's meaning changed.</span>", 1),
         ("<span class=\"cl-txt\">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله.</span>",
          "<span class=\"cl-txt\">A new section at the top of the guide: how to mark categories, what to do when unsure (\"saw it? better to warn. didn't see it? don't guess\"), and how to rate a work you haven't finished.</span>", 1),
         ("<span class=\"cl-txt\">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو ستتخطاه كثيرا (متكرر)، أو مرات قليلة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث.</span>",
@@ -419,7 +423,7 @@ def guide_rules():
 
     pairs = [GUIDE_TEXT[k] for k in LEVEL_KEYS + ['exceptions']]
     pairs += [GUIDE_TEXT[key] for _a, _e, _i, key in FLAG_NAMES]
-    pairs += V3.pairs() + V3.page_pairs()
+    pairs += V3.pairs() + V3.page_pairs() + V3.jump_pairs(V3.pairs())
     pairs += [(ar, en) for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(n, e) for n, e, _a, _b in V3.BADGES]
     long_, short = [], []

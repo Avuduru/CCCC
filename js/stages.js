@@ -55,6 +55,11 @@ function build() {
     nav.innerHTML = STAGES.map(([s, l], i) => `${i ? '<i aria-hidden="true">←</i>' : ''}<button type="button" class="st-${s}" data-s="${s}">${l}</button>`).join('');
     nav.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b && !b.disabled) showStage(b.dataset.s); });
     aside.prepend(nav);
+    // Phones: the step bar stays pinned just under the pinned card (guided.css reads --stage-h)
+    const stageEl = document.querySelector('.stage');
+    if (stageEl && 'ResizeObserver' in window) {
+        new ResizeObserver(() => document.documentElement.style.setProperty('--stage-h', stageEl.offsetHeight + 'px')).observe(stageEl);
+    }
 
     const work = document.createElement('div');
     work.className = 'st-workline';
@@ -139,11 +144,12 @@ function paint(moved) {
         <p class="st-note">اختر شكل البطاقة، وأضف اسمك وتقييمك إن أردت، ثم صدّرها.</p>`;
 
     if (moved) {
-        // Bring the step bar into view: on phones just below the pinned card
+        // Bring the stage's start into view: on phones just below the pinned card (the step bar,
+        // pinned there too, is the panel's first child, so the panel's top is where it would sit)
         const stageEl = isPhone() && document.querySelector('.stage');
-        const off = stageEl ? stageEl.getBoundingClientRect().bottom + 8 : 12;
-        const top = aside.querySelector('.st-steps').getBoundingClientRect().top;
-        if (top < off || top > window.innerHeight * 0.5) window.scrollBy({ top: top - off, behavior: 'smooth' });
+        const off = stageEl ? stageEl.getBoundingClientRect().bottom : 12;
+        const top = aside.getBoundingClientRect().top;
+        if (top < off - 1 || top > window.innerHeight * 0.5) window.scrollBy({ top: top - off, behavior: 'smooth' });
         if (stage === 'work' && !isPhone() && state.type !== 'manual') document.getElementById('search-query')?.focus({ preventScroll: true });
     }
 }

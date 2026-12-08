@@ -134,7 +134,7 @@
 .st-types button { display: grid; justify-items: center; gap: 4px; padding: 10px 2px 8px; border: 1px solid var(--line-bright); border-radius: 4px; background: var(--ink-3); color: var(--text-1); cursor: pointer; font: 700 16px var(--font-ar); transition: border-color .12s, color .12s, background .12s; }
 .st-types button:hover { color: var(--text-0); border-color: var(--text-3); background: var(--ink-4); }
 .st-types button.on { color: var(--acc); border-color: var(--acc); background: var(--acc-deep); }
-.st-cover { margin: 8px 2px 0; min-height: 1.5em; font: 13px/1.5 var(--font-body); color: var(--text-1); }
+.st-cover { text-align: center; margin: 8px 2px 0; min-height: 1.5em; font: 13px/1.5 var(--font-body); color: var(--text-1); }
 .st-types svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .st-on-work #search-row .search-wrapper { min-height: 50px; border-color: var(--line-bright); }
 .st-on-work #search-row .search-wrapper:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-glow); }
@@ -156,3 +156,10 @@
 }
 .st-types button[data-type="manual"] { grid-column: span 2; grid-auto-flow: column; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 8px; }
 @media (max-width: 640px) { .st-on #open-guide-panel { order: 1; } }   /* phones: the guide button after the search, not between the tiles and it */
+
+/* Phones: the step bar pinned under the pinned card; Export/Copy only at البطاقة */
+@media (max-width: 640px) {
+  .st-on .st-steps { position: sticky; top: var(--stage-h, 0px); z-index: 15; background: var(--ink-1); margin: -8px -16px 0; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  body.kb-open .st-steps { position: static; }   /* typing: the card scrolls away (phone.css), so does this */
+  .st-on-work .card-footer, .st-on-rate .card-footer { display: none; }
+}

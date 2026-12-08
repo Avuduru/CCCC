@@ -135,6 +135,7 @@
 .st-types button:hover { color: var(--text-0); border-color: var(--text-3); background: var(--ink-4); }
 .st-types button.on { color: var(--acc); border-color: var(--acc); background: var(--acc-deep); }
 .st-cover { text-align: center; margin: 8px 2px 0; min-height: 1.5em; font: 13px/1.5 var(--font-body); color: var(--text-1); }
+.st-types svg .f { fill: currentColor; stroke: none; }
 .st-types svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .st-on-work #search-row .search-wrapper { min-height: 50px; border-color: var(--line-bright); }
 .st-on-work #search-row .search-wrapper:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-glow); }

@@ -10,7 +10,11 @@ import { isIntro } from './card.js';
 const STAGES = [['work', 'العمل'], ['rate', 'التصنيف'], ['card', 'البطاقة']];
 const P = (d) => `<path d="${d}"/>`;
 const TYPES = [  // value, label (the real name comes from the type menu), icon (24px line drawing)
-    ['anime', 'أنمي', P('M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z')],
+    // أنمي: a big anime eye with lashes and a star-shaped shine (our own drawing, 12-08)
+    ['anime', 'أنمي', P('M2.5 11.5C5.5 6 16.5 4 21 9') + P('M21 9l2-.8M19.6 7.2l1.4-1.7M17.6 5.9l.8-2') + P('M7 17.8c3 1.3 7 1.3 10.5-.8')
+        + '<ellipse cx="12" cy="13" rx="3.9" ry="5.5"/>'
+        + '<path class="f" d="M10.4 9.4c.25 1.15.75 1.65 1.9 1.9-1.15.25-1.65.75-1.9 1.9-.25-1.15-.75-1.65-1.9-1.9 1.15-.25 1.65-.75 1.9-1.9z"/>'
+        + '<circle class="f" cx="13.7" cy="16.2" r=".6"/>'],
     ['manga', 'مصوّرة', P('M4 4h16v16H4zM4 11h9M13 4v16M13 14h7')],
     ['movie', 'فيلم', P('M3 9h18v11H3zM3 9l2-5h16l-2 5M8 4l-2 5M14 4l-2 5')],
     ['tv', 'مسلسل', P('M3 7h18v12H3zM8 3l4 4 4-4M7 22h10')],

@@ -574,7 +574,7 @@ export function resultId(item, type) {
 function selectItem(item, type) {
     countEvent(`picked-${type}`);
     state.meta.id = resultId(item, type);
-    queueMicrotask(syncStages);   // on to التصنيف once this pick is set up (some branches return early)
+    queueMicrotask(() => { renderGuided(); syncStages(); });   // on to التصنيف once this pick is set up (the game branch returns early, before renderControls)
     state.meta.title = item.title || item.name || item.title_english || (item.volumeInfo ? item.volumeInfo.title : 'No Title');
     state.meta.score = '';
     state.meta.stats = '';

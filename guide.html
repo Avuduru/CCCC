@@ -57,7 +57,7 @@
     </script>
 
     <style>
-        /* Guide page (GUIDE.v3 layout). Site tokens come from style.v3.css. Logical sides only
+        /* Guide page (guide v3 layout). Site tokens come from style.v3.css. Logical sides only
            (inline-start/end), so the English page mirrors without extra rules. */
         html { scroll-behavior: smooth; }
         body { background: var(--ink-1); }
@@ -219,6 +219,8 @@
         .g-ex .lv2 { background: var(--accent-orange); }
         .g-ex .lv3 { background: var(--accent-yellow); }
         .g-detail-nav { display: none; }
+        .g-jump { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+        .g-jump:hover { color: var(--text-0); }
 
         /* With JS: one panel at a time, in a centred window (a bottom sheet on phones), prev/next pinned at its foot */
         .js .g-drawer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 28px;
@@ -354,7 +356,7 @@
         <span class="kicker"><span class="kicker-dot"></span>الدليل</span>
         <h1>دليل التصنيف المحافظ</h1>
         <p class="g-intro">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري. <a href="about">المزيد عن المشروع</a></p>
-        <p class="g-ver"><a href="about#changelog" title="سجل التغييرات">GUIDE.v3</a></p>
+        <p class="g-ver"><a href="about#changelog" title="سجل التغييرات">GUIDE.v3.1</a></p>
     </header>
 
     <nav class="g-nav" aria-label="أقسام الدليل">
@@ -546,7 +548,7 @@
                         <li>قوى خارقة بالولادة أو بالتحوّل أو بالعلم أو بالتدريب أو بطاقة الجسد، ما لم تُستعمل بتعويذة أو رمز أو طقس، أو يسمّها العمل سحرا.</li>
                         <li>السفر عبر الزمن، والعلم والتوقعات العلمية، والاستنتاج.</li>
                         <li>ألعاب الخفة (خدع تظهر على أنها مهارة)، وحركات اليد التي تطلق طاقة الجسد.</li>
-                        <li>إحياء الموتى حقيقةً، أو الإماتة بمجرد الإرادة ← كفريات.</li>
+                        <li>إحياء الموتى حقيقةً، أو الإماتة بمجرد الإرادة ← يُحتسب في <a class="g-jump" href="#flag-kufr" data-jump="kufr">«كفريات»</a>.</li>
                     </ul></div>
                 <p class="g-note">أنظمة القوى المختلطة: يُحتسب منها الجزء الذي يشبه السحر فقط (الأختام والاستحضار واللعنات والعقود)، بقدر ظهوره.</p>
                     <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
@@ -572,8 +574,8 @@
                     </ul></div>
                     <div class="g-aside">
                     <div class="g-no"><h4>لا يُحتسب</h4><ul>
-                        <li>التقبيل واللمس والتحرش والنكات الجنسية ← مفاسد.</li>
-                        <li>الملابس الكاشفة ← تعري.</li>
+                        <li>التقبيل واللمس والتحرش والنكات الجنسية ← تُحتسب في <a class="g-jump" href="#flag-vices" data-jump="vices">«مفاسد»</a>.</li>
+                        <li>الملابس الكاشفة ← تُحتسب في <a class="g-jump" href="#flag-nudity" data-jump="nudity">«تعري»</a>.</li>
                         <li>ذكر علاقة أو اغتصاب دون عرض ولا إشارة واضحة.</li>
                     </ul></div>
                     <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
@@ -699,7 +701,7 @@
                         <li>قبلة الوالدين، أو القبلة على اليد أو الجبين دون رومانسية.</li>
                         <li>الدواء.</li>
                         <li>اللعب بالورق أو النرد دون رهان، كالطاولة وألعاب الورق والألواح.</li>
-                        <li>دفع مال حقيقي مقابل محتويات عشوائية في الألعاب ← قمار.</li>
+                        <li>دفع مال حقيقي مقابل محتويات عشوائية في الألعاب ← يُحتسب في <a class="g-jump" href="#flag-lootbox" data-jump="lootbox">«قمار»</a>.</li>
                     </ul></div>
                     <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
                         <li><b class="lv lv1">أساسي</b> بطل يشرب أو يقامر في أغلب العمل.</li>
@@ -724,7 +726,7 @@
                     </ul></div>
                     <div class="g-aside">
                     <div class="g-no"><h4>لا يُحتسب</h4><ul>
-                        <li>الدفع لتخطي الانتظار ← تبذير.</li>
+                        <li>الدفع لتخطي الانتظار ← يُحتسب في <a class="g-jump" href="#flag-p2w" data-jump="p2w">«تبذير»</a>.</li>
                         <li>الإنجازات الاختيارية، والحفظ العادي، والتكرار لجمع الموارد بلا مواعيد.</li>
                     </ul></div>
                     <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
@@ -754,7 +756,7 @@
                     <div class="g-no"><h4>لا يُحتسب</h4><ul>
                         <li>شراء اللعبة نفسها، وتوسعاتها القصصية، والنسخة المميزة التي تُشترى مرة واحدة، والاشتراك المطلوب للعب فقط.</li>
                         <li>إنفاق مال اللعبة الذي تكسبه باللعب.</li>
-                        <li>الشراء العشوائي ← قمار.</li>
+                        <li>الشراء العشوائي ← يُحتسب في <a class="g-jump" href="#flag-lootbox" data-jump="lootbox">«قمار»</a>.</li>
                     </ul></div>
                     <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
                         <li><b class="lv lv1">أساسي</b> لعبة مبنية حول متجر: عملة مدفوعة، ومتجر يتجدد، وعروض في كل مكان.</li>
@@ -781,7 +783,7 @@
                     <div class="g-aside">
                     <div class="g-no"><h4>لا يُحتسب</h4><ul>
                         <li>مكافآت عشوائية مجانية لا تُشترى ولا تُباع: دورة مجانية، أو غنيمة عشوائية من زعيم، أو سحوبات بعملة تكسبها باللعب فقط.</li>
-                        <li>القمار داخل القصة أو بعملة اللعبة ← مفاسد.</li>
+                        <li>القمار داخل القصة أو بعملة اللعبة ← يُحتسب في <a class="g-jump" href="#flag-vices" data-jump="vices">«مفاسد»</a>.</li>
                     </ul></div>
                     <div class="g-ex"><h4>أمثلة الدرجات</h4><ul>
                         <li><b class="lv lv1">أساسي</b> شخصيات أو قوة لا تحصل عليها إلا بالسحب المدفوع.</li>
@@ -927,6 +929,8 @@
         tile.addEventListener('click', function () { lastTile = tile; show(tile.dataset.flag); });
     });
     drawer.addEventListener('click', function (e) {
+        var jump = e.target.closest('[data-jump]');   // "→ counts under «X»": open category X
+        if (jump) { e.preventDefault(); return show(jump.dataset.jump); }
         if (e.target.closest('[data-close]') || e.target.closest('.g-close')) return close();
         var go = e.target.closest('[data-go]');
         if (go) show(go.dataset.key);

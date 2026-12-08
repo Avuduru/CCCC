@@ -5,6 +5,8 @@ guide.html holds the Arabic; this file only lets build_en.py swap each Arabic li
 Edit the Arabic here AND in guide.html (and index.html for the modal parts) together; build_en.py
 fails loudly if a line no longer matches.
 """
+import re
+
 
 # The "how to rate" box (guide.html + the guide modal)
 HOW = [
@@ -117,8 +119,8 @@ DETAILS = {
              'Time travel, science and scientific forecasts, deduction.'),
             ('ألعاب الخفة (خدع تظهر على أنها مهارة)، وحركات اليد التي تطلق طاقة الجسد.',
              'Sleight of hand: tricks shown as skill. Hand signs that release body energy.'),
-            ('إحياء الموتى حقيقةً، أو الإماتة بمجرد الإرادة ← كفريات.',
-             'Truly reviving the dead, or killing by will alone → Blasphemy.'),
+            ('إحياء الموتى حقيقةً، أو الإماتة بمجرد الإرادة ← يُحتسب في «كفريات».',
+             'Truly reviving the dead, or killing by will alone → counts under Blasphemy.'),
         ],
         'note': ('أنظمة القوى المختلطة: يُحتسب منها الجزء الذي يشبه السحر فقط (الأختام والاستحضار واللعنات والعقود)، بقدر ظهوره.',
                  'Mixed power systems: only the sorcery-like part counts (seals, summoning, curses, pacts), by how often it appears.'),
@@ -141,10 +143,10 @@ DETAILS = {
              'Rape shown or clearly implied (also counts under Disturbing).'),
         ],
         'no': [
-            ('التقبيل واللمس والتحرش والنكات الجنسية ← مفاسد.',
-             'Kissing, touching, harassment and sexual jokes → Vices.'),
-            ('الملابس الكاشفة ← تعري.',
-             'Revealing clothes → Nudity.'),
+            ('التقبيل واللمس والتحرش والنكات الجنسية ← تُحتسب في «مفاسد».',
+             'Kissing, touching, harassment and sexual jokes → count under Vices.'),
+            ('الملابس الكاشفة ← تُحتسب في «تعري».',
+             'Revealing clothes → count under Nudity.'),
             ('ذكر علاقة أو اغتصاب دون عرض ولا إشارة واضحة.',
              'A relationship or rape only mentioned, not shown or clearly implied.'),
         ],
@@ -283,8 +285,8 @@ DETAILS = {
              'Medicine.'),
             ('اللعب بالورق أو النرد دون رهان، كالطاولة وألعاب الورق والألواح.',
              'Playing cards or dice with no bet, such as backgammon, card games and board games.'),
-            ('دفع مال حقيقي مقابل محتويات عشوائية في الألعاب ← قمار.',
-             'Paying real money for random items in games → Gambling.'),
+            ('دفع مال حقيقي مقابل محتويات عشوائية في الألعاب ← يُحتسب في «قمار».',
+             'Paying real money for random items in games → counts under Gambling.'),
         ],
         'lv': [
             ('بطل يشرب أو يقامر في أغلب العمل.',
@@ -305,8 +307,8 @@ DETAILS = {
              'Social pressure: a team or guild that needs you daily, friends\' requests, leaderboards that reset.'),
         ],
         'no': [
-            ('الدفع لتخطي الانتظار ← تبذير.',
-             'Paying to skip waiting → Squandering.'),
+            ('الدفع لتخطي الانتظار ← يُحتسب في «تبذير».',
+             'Paying to skip waiting → counts under Squandering.'),
             ('الإنجازات الاختيارية، والحفظ العادي، والتكرار لجمع الموارد بلا مواعيد.',
              'Optional achievements, normal saving, grinding with no schedule.'),
         ],
@@ -337,8 +339,8 @@ DETAILS = {
              'Buying the game itself, its story expansions, a one-time deluxe edition, or a plain subscription required to play.'),
             ('إنفاق مال اللعبة الذي تكسبه باللعب.',
              'Spending in-game money you earn by playing.'),
-            ('الشراء العشوائي ← قمار.',
-             'Paid random items → Gambling.'),
+            ('الشراء العشوائي ← يُحتسب في «قمار».',
+             'Paid random items → counts under Gambling.'),
         ],
         'lv': [
             ('لعبة مبنية حول متجر: عملة مدفوعة، ومتجر يتجدد، وعروض في كل مكان.',
@@ -363,8 +365,8 @@ DETAILS = {
         'no': [
             ('مكافآت عشوائية مجانية لا تُشترى ولا تُباع: دورة مجانية، أو غنيمة عشوائية من زعيم، أو سحوبات بعملة تكسبها باللعب فقط.',
              'Free random rewards that can\'t be bought or sold: a free spin, a random boss drop, pulls with currency you can only earn by playing.'),
-            ('القمار داخل القصة أو بعملة اللعبة ← مفاسد.',
-             'Gambling in the story or with in-game money → Vices.'),
+            ('القمار داخل القصة أو بعملة اللعبة ← يُحتسب في «مفاسد».',
+             'Gambling in the story or with in-game money → counts under Vices.'),
         ],
         'lv': [
             ('شخصيات أو قوة لا تحصل عليها إلا بالسحب المدفوع.',
@@ -403,6 +405,24 @@ def pairs():
             out.append(d['note'])
     for _ar_name, _en_name, ar, en in BADGES:
         out.append((ar, en))
+    return out
+
+
+JUMPS = {'كفريات': 'kufr', 'مفاسد': 'vices', 'تعري': 'nudity', 'قمار': 'lootbox', 'تبذير': 'p2w'}
+
+
+def jump_pairs(pairs):
+    """guide.html links the category in "→ counts under X." lines (opens that category; the tool's modal keeps
+    plain text): the same lines with the link, for build_en.py."""
+    out = []
+    for ar, en in pairs:
+        m = re.search(r' في «([^»]+)»\.$', ar)
+        if not m or m.group(1) not in JUMPS or ' ← ' not in ar:
+            continue
+        key = JUMPS[m.group(1)]
+        a = f'<a class="g-jump" href="#flag-{key}" data-jump="{key}">'
+        en_name = re.search(r'under (\w[\w ]*)\.$', en).group(1)
+        out.append((ar[:m.start(1) - 1] + a + f'«{m.group(1)}»</a>.', en[:-len(en_name) - 1] + a + en_name + '</a>.'))
     return out
 
 

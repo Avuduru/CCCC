@@ -1,7 +1,7 @@
 {
   "version": 3,
-  "minor": 0,
-  "sha256": "bc063f1a9b920186476cc953b65f0d5ff9b798f8771bc252c2251c85912c741e",
+  "minor": 1,
+  "sha256": "b899e7dc3a48cd4eba6a791abeef2f0b41d2ebff6cff2d33c49bd3cca6a0cb3a",
   "history": [
     {
       "version": 1,
@@ -24,6 +24,14 @@
       "date": "2026-12-07",
       "kind": "meaning",
       "sha256": "bc063f1a9b920186476cc953b65f0d5ff9b798f8771bc252c2251c85912c741e"
+    },
+    {
+      "version": 3,
+      "minor": 1,
+      "date": "2026-12-08",
+      "kind": "wording",
+      "note": "Doesn't-count items that belong to another category say so: '→ counts under X', with a link",
+      "sha256": "b899e7dc3a48cd4eba6a791abeef2f0b41d2ebff6cff2d33c49bd3cca6a0cb3a"
     }
   ]
 }

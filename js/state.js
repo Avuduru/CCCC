@@ -6,6 +6,8 @@ export const state = {
     orientation: 'horizontal', // 'horizontal' or 'vertical'
     ratings: {},   // { kufr: 2 }
     badges: {},    // { nomusic: true }
+    finished: null,       // «هل أكملته؟»: null = not answered, true, false (→ preliminary, no badges)
+    checkedClean: false,  // "I checked every category: it has none" (only while nothing is marked)
     meta: {
         title: t('card.default.title'),
         year: '2023',

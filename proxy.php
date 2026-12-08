@@ -1231,6 +1231,8 @@ switch ($type) {
                 'rating'       => $input['rating'] ?? '',
                 'lang'         => $input['lang'] ?? '',
                 'guide_version' => GUIDE_VERSION,
+                'finished'     => $input['finished'] ?? null,
+                'clean_confirmed' => !empty($input['clean_confirmed']) ? 1 : 0,
                 'custom_synopsis' => !empty($input['custom_synopsis']) ? 1 : 0,
                 'synopsis'     => !empty($input['custom_synopsis']) ? ($input['synopsis'] ?? '') : '',
                 'orientation'  => $input['orientation'] ?? 'horizontal',
@@ -1389,6 +1391,17 @@ switch ($type) {
                     ->execute([GUIDE_VERSION, $workId, $ipHash]);
             } catch (PDOException $e) {
                 error_log('CCCC guide_version not saved: ' . $e->getMessage());
+            }
+            // "Did you finish it?" and the clean confirmation (lib/community.php; migration 006). Always
+            // written, so rating again replaces an older answer (an old cached page sends none: NULL,
+            // counted as finished). Its own UPDATE: if migration 006 hasn't run, only this is lost.
+            $finished = in_array($input['finished'] ?? null, ['yes', 'ongoing', 'no'], true) ? $input['finished'] : null;
+            $clean = !empty($input['clean_confirmed']) ? 1 : 0;
+            try {
+                $pdo->prepare("UPDATE classifications SET finished = ?, clean_confirmed = ? WHERE work_id = ? AND ip_hash = ?")
+                    ->execute([$finished, $clean, $workId, $ipHash]);
+            } catch (PDOException $e) {
+                error_log('CCCC finished/clean_confirmed not saved: ' . $e->getMessage());
             }
 
             // ── 5. Sync rater_count (unique IPs who rated this work) ─────

@@ -187,6 +187,23 @@ export function renderStickers(card = cardEl()) {
     $('#cd-stickers', card).classList.toggle('hidden', !(warn.length || free.length));
 }
 
+// A dashed pill before the genres: «تصنيف أولي» when the rater answered "No" to «هل أكملته؟»,
+// «العمل مستمر» (blue) when they answered "Ongoing" (card.css)
+export function renderPrelim(card = cardEl()) {
+    if (!card) return;
+    let pill = $('.cd-prelim', card);
+    if (!pill) {
+        pill = document.createElement('span');
+        pill.className = 'cd-prelim';
+        $('.cd-pills', card).prepend(pill);
+    }
+    const ongoing = state.finished === 'ongoing';
+    pill.textContent = tr(ongoing ? 'ongoing.mark' : 'prelim.mark');
+    card.classList.toggle('cd-is-prelim', state.finished === false || ongoing);
+    card.classList.toggle('cd-is-ongoing', ongoing);
+    scheduleFit();
+}
+
 export function renderClassifier(card = cardEl()) {
     if (!card) return;
     const name = (state.classifier.name || '').trim();
@@ -279,6 +296,7 @@ export function renderCard() {
 
     renderStickers(card);
     renderClassifier(card);
+    renderPrelim(card);
     requestAnimationFrame(() => { fitCard(card); scalePreview(); });
 }
 

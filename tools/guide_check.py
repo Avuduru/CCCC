@@ -41,7 +41,8 @@ def read(name):
 
 def guide_body(src):
     """The part of guide.html that defines what ratings mean, as normalised plain text."""
-    start = src.index('<!-- ── SECTION 03')
+    # v3 added the how-to-rate box (SECTION 00) above the levels; older pages start at the levels
+    start = src.index('<!-- ── SECTION 00') if '<!-- ── SECTION 00' in src else src.index('<!-- ── SECTION 03')
     end = src.index('<div class="guide-footnote">')
     part = src[start:end]
     part = re.sub(r'<!--.*?-->', ' ', part, flags=re.S)

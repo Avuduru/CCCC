@@ -198,9 +198,7 @@ function libWorks(PDO $pdo, $q = '')
     }
     if (!$works) return [];
 
-    $cols = implode(', ', array_merge(array_map(fn($c) => "c.$c", array_merge(COMMUNITY_FLAGS, COMMUNITY_GAME_FLAGS)),
-        array_map(fn($b) => "c.badge_$b AS $b", COMMUNITY_BADGES)));
-    $s = $pdo->query("SELECT c.work_id, COALESCE(c.guide_version, 1) AS gv, UNIX_TIMESTAMP(c.updated_at) AS ts, $cols
+    $s = communityQuery($pdo, fn($cols) => "SELECT c.work_id, UNIX_TIMESTAMP(c.updated_at) AS ts, $cols
                       FROM classifications c JOIN works w ON w.id = c.work_id
                       WHERE w.rater_count >= 1 AND w.content_type IN ($types)");
     while ($row = $s->fetch(PDO::FETCH_ASSOC)) {

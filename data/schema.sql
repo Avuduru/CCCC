@@ -91,6 +91,8 @@ CREATE TABLE IF NOT EXISTS classifications (
     custom_synopsis    TINYINT(1)   DEFAULT 0,          -- 1 = the classifier wrote their own synopsis
     synopsis           TEXT         DEFAULT NULL,        -- that synopsis (plain text; only when custom)
     guide_version      SMALLINT UNSIGNED DEFAULT NULL,   -- rating-guide version it was made under (GUIDE_VERSION in proxy.php; see the About page changelog)
+    finished           ENUM('yes','ongoing','no') DEFAULT NULL,  -- "did you finish it?" (guide v3+; NULL = older rating, counts as finished)
+    clean_confirmed    TINYINT(1)   DEFAULT 0,          -- 1 = an empty rating whose rater confirmed the work is free of every category
     orientation     ENUM('horizontal','vertical') DEFAULT 'horizontal',
     action          ENUM('export','copy','rate') DEFAULT 'export',
 

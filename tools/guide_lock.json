@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "minor": 0,
-  "sha256": "1ca5c1f6b9a6895e2b641008814680b761ec839bb0d673ba1457e10614322864",
+  "sha256": "bc063f1a9b920186476cc953b65f0d5ff9b798f8771bc252c2251c85912c741e",
   "history": [
     {
       "version": 1,
@@ -17,6 +17,13 @@
       "kind": "meaning",
       "sha256": "1ca5c1f6b9a6895e2b641008814680b761ec839bb0d673ba1457e10614322864",
       "minor": 0
+    },
+    {
+      "version": 3,
+      "minor": 0,
+      "date": "2026-12-07",
+      "kind": "meaning",
+      "sha256": "bc063f1a9b920186476cc953b65f0d5ff9b798f8771bc252c2251c85912c741e"
     }
   ]
 }

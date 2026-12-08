@@ -77,6 +77,9 @@
 .wp-flag-level.wp-l2 { color: var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
 .wp-flag-level.wp-l3 { color: var(--accent-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
 .wp-flag-level.wp-disputed { color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
+/* A level only from raters who didn't finish: dashed, like the card's «تصنيف أولي» pill */
+.wp-partial .wp-flag-level, .wp-flag-level.wp-dash { background: transparent; border: 2px dashed currentColor; padding: 1px 9px; }
+.wp-partial-note { color: var(--text-2); }
 
 /* how the ratings split: core → passing → not in it */
 .wp-bar { grid-column: 2 / -1; grid-row: 3; display: flex; gap: 2px; height: 5px; margin-top: 7px; border-radius: 999px; overflow: hidden; }

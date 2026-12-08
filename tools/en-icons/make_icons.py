@@ -19,7 +19,7 @@ GEO = json.load(open(os.path.join(os.path.dirname(__file__), 'geo.json'), encodi
 
 LABELS = {
     'kufr': 'BLASPHEMY', 'sex': 'SEXUAL CONTENT', 'nudity': 'NUDITY', 'vices': 'VICES', 'magic': 'MAGIC',
-    'lgbt': 'LGBTQ+', 'gore': 'DISTURBING', 'addiction': 'ADDICTIVE', 'lootbox': 'GAMBLING', 'p2w': 'PAY-TO-WIN',
+    'lgbt': 'LGBTQ+', 'gore': 'DISTURBING', 'addiction': 'ADDICTIVE', 'lootbox': 'GAMBLING', 'p2w': 'SQUANDERING',
     'nomusic': 'MUSIC', 'noprofanity': 'PROFANITY', 'noaffairs': 'DATING/AFFAIRS',   # = no relationships outside marriage (before it, or cheating)
 }
 TOP_LINE = 'CONTAINS NO'   # top line of the three green badges

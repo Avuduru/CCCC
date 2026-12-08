@@ -94,7 +94,7 @@ function communityPick(array $levels)
  *                 | ['state' => 'disputed', 'top' => [['level' => L, 'pct' => P], [...]], 'counts' => […], 'of' => n, 'partial' => bool]
  *             counts = how many picked each level (0 = finishers who said not in it); of = their sum.
  *             A preliminary result only has the categories at least two raters saw.
- *   badges    id => ['given' => bool, 'pct' => P] (empty for a preliminary result)
+ *   badges    id => ['given' => bool, 'pct' => P, 'k' => finishers who gave it, 'of' => finishers] (empty for a preliminary result)
  */
 function summarizeVotes(array $rows, $isGame, $currentVersion)
 {
@@ -179,7 +179,7 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
         foreach (COMMUNITY_BADGES as $b) {
             $given = 0;
             foreach ($fin as $r) $given += !empty($r[$b]) ? 1 : 0;
-            $out['badges'][$b] = ['given' => $given * 2 > $n, 'pct' => (int)round($given * 100 / $n)];
+            $out['badges'][$b] = ['given' => $given * 2 > $n, 'pct' => (int)round($given * 100 / $n), 'k' => $given, 'of' => $n];
         }
     }
     return $out;

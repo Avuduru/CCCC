@@ -229,7 +229,7 @@ function wpText($en)
         'levels' => [0 => 'Not present', 1 => 'Core', 2 => 'Recurring', 3 => 'Passing'],
         'visitors' => "Visitors' rating", 'ratings' => 'Ratings: {n}',
         'content' => 'Content', 'exceptions' => 'Free of',
-        'agree' => '{pct}% agree', 'disputed' => 'Disputed', 'or' => 'or',
+        'agree' => '{k} of {n} agree', 'split' => '{a} for {ka}, {b} for {kb}', 'disputed' => 'Disputed', 'or' => 'or',
         'more' => 'Needs more ratings from people who finished it: {n} of {min} so far under the current guide.',
         'empty_note' => 'Not counted: {e} that left every category empty.',
         'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
@@ -285,7 +285,7 @@ function wpText($en)
         'levels' => [0 => 'غير موجود', 1 => 'أساسي', 2 => 'متكرر', 3 => 'عابر'],
         'visitors' => 'تقييم الزوار', 'ratings' => 'عدد التقييمات: {n}',
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
-        'agree' => 'اتفق {pct}%', 'disputed' => 'مختلف عليه', 'or' => 'أو',
+        'agree' => 'اتفق {k} من {n}', 'split' => '{a} عند {ka}، {b} عند {kb}', 'disputed' => 'مختلف عليه', 'or' => 'أو',
         'more' => 'يحتاج إلى تقييمات أكثر ممن أكملوه: {n} من {min} حتى الآن وفق الدليل الحالي.',
         'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة.',
         'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
@@ -843,10 +843,11 @@ function renderWorkPage(array $w, array $r, $d, $en)
                                 <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
 <?php       if ($agreed): ?>
-                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?></span>
+                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['k' => $res['counts'][$res['level']], 'n' => $res['of']])) ?></span>
                                 <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
 <?php       else: ?>
-                                <span class="wp-flag-pct"><?= h($t['levels'][$res['top'][0]['level']]) ?> <?= $res['top'][0]['pct'] ?>% <?= h($t['or']) ?> <?= h($t['levels'][$res['top'][1]['level']]) ?> <?= $res['top'][1]['pct'] ?>%</span>
+                                <span class="wp-flag-pct"><?= h(wpFill($t['split'], ['a' => $t['levels'][$res['top'][0]['level']], 'ka' => $res['counts'][$res['top'][0]['level']],
+                                    'b' => $t['levels'][$res['top'][1]['level']], 'kb' => $res['counts'][$res['top'][1]['level']]])) ?></span>
                                 <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
 <?php       endif; ?>
                                 <?= wpVoteBar($res['counts']) ?>
@@ -860,7 +861,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <h3><?= h($t['absent']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-absent">
 <?php     foreach ($absent as $f => $res): ?>
-                            <li title="<?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
+                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   endif; ?>
@@ -868,7 +869,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <h3><?= h($t['exceptions']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-badges">
 <?php     foreach ($given as $b => $res): ?>
-                            <li title="<?= h(wpFill($t['agree'], ['pct' => $res['pct']])) ?>"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="28" height="28" loading="lazy"><?= h($t['badge_names'][$b]) ?></li>
+                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['k'], 'n' => $res['of']])) ?>"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="28" height="28" loading="lazy"><?= h($t['badge_names'][$b]) ?></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   endif; ?>

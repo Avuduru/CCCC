@@ -4,7 +4,7 @@ import { state, updateState } from './state.js';
 import { handleSearch } from './api.js';
 import { countEvent } from './analytics.js';
 import { translateGenres, translateText } from './translations.js';
-import { debounce } from './utils.js';
+import { debounce, typeName } from './utils.js';
 import { initCard, renderCard, fitCard, scalePreview, isIntro } from './card.js';
 import { renderGuided, guidedNeedsFinish } from './guided.js';
 import { syncStages, showStage } from './stages.js';
@@ -79,10 +79,11 @@ export function renderControls() {
     dropdownItems.forEach(item => {
         if (item.dataset.value === state.type) {
             const title = document.querySelector('.ratings-title');
-            // Manual has no type name to join ("محتوى اليدوي" is wrong Arabic), so it reads just "المحتوى"
+            // Manual has no type name to join ("محتوى اليدوي" is wrong Arabic), so it reads just "المحتوى".
+            const name = typeName(item);
             if (title) title.innerHTML = state.type === 'manual'
                 ? t('ratings.title.manual')
-                : t('ratings.title.type', { type: item.textContent.trim() });
+                : t('ratings.title.type', { type: EN ? name : 'ال' + name });
         }
     });
 
@@ -517,6 +518,14 @@ export function showSearchResults(data, type) {
             
             div.appendChild(img);
             div.appendChild(span);
+            // Comics: which kind (مانجا / مانهوا / ...), from the source's country (proxy.php comicKind)
+            if (type === 'manga' && item.kind) {
+                const tag = document.createElement('em');
+                tag.className = 'sr-kind';
+                // Comic Vine: «Marvel · 1990» tells apart the many runs that share one name
+                tag.textContent = item.publisher ? [item.publisher, item.year].filter(Boolean).join(' · ') : t('comic.' + item.kind);
+                div.appendChild(tag);
+            }
             div.addEventListener('click', () => selectItem(item, type));
             container.appendChild(div);
 
@@ -719,8 +728,10 @@ function selectItem(item, type) {
             state.meta.stats = formatArabicPlural(item.episodes, 'episode');
         } else if (type === 'manga') {
             let statsParts = [];
+            if (item.kind) statsParts.push(t('comic.' + item.kind));
             if (item.chapters) statsParts.push(formatArabicPlural(item.chapters, 'chapter'));
             if (item.volumes) statsParts.push(formatArabicPlural(item.volumes, 'volume'));
+            if (item.issues) statsParts.push(formatArabicPlural(item.issues, 'issue'));   // Comic Vine
             if (statsParts.length > 0) state.meta.stats = statsParts.join(' • ');
         }
         
@@ -729,7 +740,9 @@ function selectItem(item, type) {
 
         // Translate genre
         const genreText = item.genres ? item.genres.map(g => g.name).join(', ') : '';
-        state.meta.genre = translateGenres(genreText);
+        // Comic Vine has no genres: the publisher and first year instead («Marvel · 1990»)
+        state.meta.genre = genreText ? translateGenres(genreText)
+            : [item.publisher, item.year].filter(Boolean).join(' · ');
 
         // Translate synopsis (without source credits like "(Source: Crunchyroll)")
         const cleanSynopsis = cleanSourceNotes(item.synopsis || '');

@@ -22,9 +22,14 @@ require_once __DIR__ . '/lib/works.php';
 require_once __DIR__ . '/lib/guide.php';   // GUIDE_VERSION
 
 /**
- * Filter out anime/Japanese content from TMDB results
- * For TV/Movie searches, we exclude all Japanese content to keep anime separate
+ * Keep anime out of TMDB movie/TV results: it lives under «أنمي» (AniList), so showing it here too
+ * would make the same work twice. Anime = animated (TMDB genre 16) AND Japanese or Chinese.
+ * Japanese live action (Godzilla Minus One, Shogun-era dramas) stays: AniList doesn't have it.
+ * Western animation stays too (AniList doesn't have that either). Before 12-08 every Japanese
+ * title was dropped, which left Japanese live action findable nowhere.
  */
+const ANIME_COUNTRIES = ['JP', 'CN'];
+const ANIME_LANGS = ['ja', 'zh', 'cn'];
 function filterAnimeFromTMDB($data)
 {
     if (!isset($data['results']) || !is_array($data['results'])) {
@@ -33,22 +38,10 @@ function filterAnimeFromTMDB($data)
 
     $filtered = [];
     foreach ($data['results'] as $item) {
-        $isJapanese = false;
-
-        // Check if it's from Japan
-        if (isset($item['origin_country']) && is_array($item['origin_country']) && in_array('JP', $item['origin_country'])) {
-            $isJapanese = true;
-        }
-
-        // Also check original_language for Japanese
-        if (isset($item['original_language']) && $item['original_language'] === 'ja') {
-            $isJapanese = true;
-        }
-
-        // Only include non-Japanese items
-        if (!$isJapanese) {
-            $filtered[] = $item;
-        }
+        $animated = in_array(16, (array)($item['genre_ids'] ?? []), true);
+        $asian = array_intersect((array)($item['origin_country'] ?? []), ANIME_COUNTRIES)
+              || in_array($item['original_language'] ?? '', ANIME_LANGS, true);
+        if (!($animated && $asian)) $filtered[] = $item;
     }
 
     $data['results'] = $filtered;
@@ -483,7 +476,7 @@ function cleanText($s, $max, $multiline = false)
  */
 function canonicalTitle($type, $id)
 {
-    global $TMDB_KEY, $RAWG_KEY;
+    global $TMDB_KEY, $RAWG_KEY, $COMICVINE_KEY;
     // fetchUrl() wraps any non-200 reply as {"error":"Upstream API returned status N", ...}:
     // a 404 means "no such work", anything else (timeout, 429, 5xx) means "couldn't check".
     $get = function ($url, $headers = [], $post = null) {
@@ -518,6 +511,12 @@ function canonicalTitle($type, $id)
         if ($t) return $found(($t['english'] ?? '') ?: ($t['romaji'] ?? ''));
         return $st === 404 ? ['found' => false] : null;
     }
+    if ($type === 'manga' && preg_match('/^cv:(\d+)$/', $id, $m) && $COMICVINE_KEY && cvAllowed('volume')) {
+        $d = json_decode((string)fetchUrl('https://comicvine.gamespot.com/api/volume/4050-' . (int)$m[1] . '/?format=json&field_list=name&api_key=' . $COMICVINE_KEY,
+            [CV_UA], null, 4), true);
+        if (!empty($d['results']['name'])) return $found($d['results']['name']);
+        return (int)($d['status_code'] ?? 0) === 101 ? ['found' => false] : null;   // 101 = "Object Not Found"
+    }
     if (($type === 'movie' || $type === 'tv') && ctype_digit($id) && $TMDB_KEY) {
         [$st, $d] = $get("https://api.themoviedb.org/3/$type/$id?api_key=$TMDB_KEY&language=en-US");
         $t = $type === 'movie' ? ($d['title'] ?? '') : ($d['name'] ?? '');
@@ -546,7 +545,7 @@ function canonicalTitle($type, $id)
  * CACHE_VERSION is part of every key: bump it when filtering/sorting/slimming changes, so old
  * answers are never served. Each bucket keeps at most CACHE_MAX_FILES (oldest dropped first).
  */
-const CACHE_VERSION = 4;   // 4: anime/manga results say whether the work is still coming out (airing)
+const CACHE_VERSION = 5;   // 5: TMDB drops only Japanese/Chinese animation (Japanese live action stays); comics origin tags
 const CACHE_MAX_FILES = 3000;
 const SEARCH_TYPES = ['movie', 'tv', 'game', 'anime', 'manga', 'book'];
 function cacheFile($bucket, $key)
@@ -600,6 +599,91 @@ function searchCachePut($type, $query, $response, $complete = true)
     $key = ['anime' => 'data', 'manga' => 'data', 'book' => 'docs'][$type] ?? 'results';
     if (!is_array($d) || isset($d['error']) || empty($d[$key])) return;
     cachePut('search', searchKey($type, $query), $response, searchTtl($type), $complete ? null : 600);
+}
+
+/**
+ * Comic Vine: Western comics (Marvel, DC, Image, ...) for «مصوّرة», merged after AniList's
+ * results. One result = a volume (a series run, like a manga series). Its terms: non-commercial
+ * use only, link back on pages that use the data (the credit under the search box, the work
+ * page's source link), 200 requests per resource per hour. So: searches cached 24 h, a site-wide
+ * budget under that limit, and a per-visitor one so a single script can't spend it.
+ * Translation reprints (Panini, ...) are ranked after English publishers; manga licensors are
+ * dropped (AniList already has those works).
+ */
+const CV_UA = 'User-Agent: muhafid.com (CCCC content ratings)';
+const CV_HOURLY = 150;
+const CV_PUBLISHERS = ['marvel', 'dc comics', 'image', 'dark horse', 'idw', 'boom', 'dynamite', 'valiant', 'archie',
+    'oni press', 'vertigo', 'fantagraphics', 'drawn & quarterly', 'top shelf', 'first second', 'scholastic',
+    'graphix', 'aftershock', 'mad cave', 'abrams', 'humanoids', 'ahoy', 'vault', 'skybound', 'wildstorm'];
+const CV_SKIP = ['viz', 'yen press', 'kodansha', 'seven seas', 'tokyopop', 'square enix manga', 'vertical',
+    'panini'];   // manga licensors (AniList has those works) and translation reprints
+function cvAllowed($resource)
+{
+    $f = sys_get_temp_dir() . "/cccc-cv-$resource";
+    $h = @fopen($f, 'c+');
+    if (!$h) return true;
+    flock($h, LOCK_EX);
+    $d = json_decode((string)stream_get_contents($h), true);
+    $hour = intdiv(time(), 3600);
+    if (!is_array($d) || ($d['h'] ?? 0) !== $hour) $d = ['h' => $hour, 'n' => 0];
+    $ok = $d['n'] < CV_HOURLY;
+    if ($ok) {
+        $d['n']++;
+        ftruncate($h, 0); rewind($h); fwrite($h, json_encode($d));
+    }
+    flock($h, LOCK_UN);
+    fclose($h);
+    return $ok;
+}
+function fetchComicVine($query)
+{
+    global $COMICVINE_KEY;
+    $query = trim((string)$query);
+    if (!$COMICVINE_KEY || mb_strlen($query, 'UTF-8') < 3) return [];
+    $key = 'cv|' . mb_strtolower($query, 'UTF-8');
+    $hit = cacheGet('cv', $key, 86400);
+    if ($hit !== false) return json_decode($hit, true) ?: [];
+    if (upstreamDown('comicvine') || rateLimited('cv', 20, 600) || !cvAllowed('search')) return [];
+    $d = json_decode((string)fetchUrl('https://comicvine.gamespot.com/api/search/?format=json&resources=volume&limit=20'
+        . '&field_list=id,name,start_year,publisher,count_of_issues,image,deck,description'
+        . '&query=' . urlencode($query) . '&api_key=' . $COMICVINE_KEY, [CV_UA], null, 5), true);
+    if (!is_array($d) || (int)($d['status_code'] ?? 0) !== 1 || !is_array($d['results'] ?? null)) {
+        upstreamMark('comicvine', false, (int)($d['status_code'] ?? 0) === 107 ? 600 : 60);   // 107 = rate limited
+        return [];
+    }
+    upstreamMark('comicvine', true);
+    $q = normalizeSearchTitle($query);
+    $out = [];
+    foreach ($d['results'] as $v) {
+        $pub = (string)($v['publisher']['name'] ?? '');
+        $lp = strtolower($pub);
+        $has = fn($list) => (bool)array_filter($list, fn($p) => strpos($lp, $p) !== false);
+        if ($has(CV_SKIP)) continue;
+        $img = $v['image'] ?? [];
+        $syn = cvSynopsis($v['deck'] ?? '', $v['description'] ?? '');   // lib/works.php
+        $name = (string)($v['name'] ?? '');
+        $n = normalizeSearchTitle($name);
+        $out[] = [
+            'mal_id' => (int)($v['id'] ?? 0), 'id_source' => 'cv',   // a Comic Vine volume id — see id_source
+            'title' => $name, 'title_english' => $name,
+            'images' => ['jpg' => [
+                'image_url' => $img['thumb_url'] ?? '', 'small_image_url' => $img['thumb_url'] ?? '',
+                'large_image_url' => $img['super_url'] ?? ($img['medium_url'] ?? ''),
+            ]],
+            'synopsis' => $syn, 'score' => 0, 'episodes' => 0, 'chapters' => 0, 'volumes' => 0,
+            'issues' => (int)($v['count_of_issues'] ?? 0), 'genres' => [], 'airing' => null,
+            'kind' => 'comic', 'publisher' => $pub, 'year' => (int)($v['start_year'] ?? 0) ?: null,
+            'members' => 0,
+            '_rank' => ($has(CV_PUBLISHERS) ? 100 : 0) + ($n === $q ? 10 : (strpos($n, $q) === 0 ? 5 : 0))
+                       + log10((int)($v['count_of_issues'] ?? 0) + 1),
+        ];
+    }
+    usort($out, fn($a, $b) => $b['_rank'] <=> $a['_rank']);
+    // Any English-language publisher found: the rest are mostly foreign reprints of the same runs
+    if ($out && $out[0]['_rank'] >= 100) $out = array_filter($out, fn($x) => $x['_rank'] >= 100);
+    $out = array_map(function ($x) { unset($x['_rank']); return $x; }, array_slice($out, 0, 5));
+    cachePut('cv', $key, json_encode($out), 86400);
+    return $out;
 }
 
 /**
@@ -769,6 +853,7 @@ $RAWG_KEY = getenv('RAWG_KEY') ?: '';
 $STEAMGRIDDB_KEY = getenv('STEAMGRIDDB_KEY') ?: '';
 $DEEPL_KEY = getenv('DEEPL_KEY') ?: '';
 $GOOGLE_BOOKS_KEY = getenv('GOOGLE_BOOKS_KEY') ?: ''; // Optional, works without it
+$COMICVINE_KEY = getenv('COMICVINE_KEY') ?: '';      // Optional: Western comics in «مصوّرة» (non-commercial use only)
 
 // Safety net: no response may ever carry one of our API keys (e.g. inside an upstream
 // pagination URL or error message). Every byte we send passes through this filter.
@@ -978,6 +1063,7 @@ switch ($type) {
             'media.rawg.io',                                         // RAWG key art
             'cdn2.steamgriddb.com', 'cdn.steamgriddb.com',           // SteamGridDB covers
             's4.anilist.co',                                         // AniList covers
+            'comicvine.gamespot.com',                                // Comic Vine covers (Western comics)
             'media.kitsu.app',                                       // Kitsu covers (anime/manga backup)
             'covers.openlibrary.org',                                // Open Library covers
             'books.google.com', 'books.googleusercontent.com',       // Google Books thumbnails
@@ -1198,7 +1284,7 @@ switch ($type) {
 
         // The work's id must look like the ids the site itself sends for that type
         $idPatterns = [
-            'anime' => '/^(anilist|kitsu|mal):\d{1,10}$/', 'manga' => '/^(anilist|kitsu|mal):\d{1,10}$/',
+            'anime' => '/^(anilist|kitsu|mal):\d{1,10}$/', 'manga' => '/^(anilist|kitsu|mal|cv):\d{1,10}$/',
             'movie' => '/^\d{1,10}$/', 'tv' => '/^\d{1,10}$/',
             'game'  => '/^[a-z0-9-]{1,200}$/i',
             'book'  => '#^/works/OL\d{1,12}W$#',
@@ -1684,6 +1770,8 @@ function fetchAniListFallback($query, $type) {
           volumes
           genres
           status
+          format
+          countryOfOrigin
         }
       }
     }';
@@ -1728,12 +1816,33 @@ function fetchAniListFallback($query, $type) {
                 'volumes' => $item['volumes'] ?? 0,
                 'genres' => array_map(function($g) { return ['name' => $g]; }, $item['genres'] ?? []),
                 'airing' => workAiring($item['status'] ?? null),
+                'kind' => $type === 'manga' ? comicKind($item['format'] ?? '', $item['countryOfOrigin'] ?? '') : null,
                 'members' => 0 // Fallback for SmartSort
             ];
         }
     }
     
     return $jikanFormat;
+}
+
+/**
+ * Which kind of comic a «مصوّرة» result is, shown as a small tag: manga (Japan), manhwa (Korea),
+ * manhua (China/Taiwan), novel (light novels, which AniList files under MANGA), or comic (anything
+ * else). AniList gives format + countryOfOrigin; Kitsu (backup) only a subtype like "manhwa".
+ */
+function comicKind($format, $country)
+{
+    $format = strtoupper((string)$format);
+    if ($format === 'NOVEL') return 'novel';
+    if (in_array($format, ['MANHWA', 'MANHUA'], true)) return strtolower($format);   // Kitsu subtypes
+    if ($format === 'OEL') return 'comic';
+    switch (strtoupper((string)$country)) {
+        case 'JP': return 'manga';
+        case 'KR': return 'manhwa';
+        case 'CN': case 'TW': case 'HK': return 'manhua';
+        case '':   return $format === 'MANGA' || $format === 'ONESHOT' ? 'manga' : null;   // Kitsu
+        default:   return 'comic';
+    }
 }
 
 /**
@@ -1806,6 +1915,7 @@ function fetchKitsu($query, $type) {
             'volumes' => $a['volumeCount'] ?? 0,
             'genres' => $genres,
             'airing' => workAiring($a['status'] ?? null),
+            'kind' => $type === 'manga' ? comicKind(strtoupper($a['subtype'] ?? ''), '') : null,
             'members' => $a['userCount'] ?? 0,   // popularity, for SmartSort
         ];
     }
@@ -1826,10 +1936,10 @@ if ($url === 'ANILIST_PRIMARY') {
         } else {
             $data = ['data' => []];
         }
-        $response = json_encode($data);
-    } else {
-        $response = json_encode($data);
     }
+    // «مصوّرة»: Western comics from Comic Vine join the manga/manhwa results (SmartSort orders them)
+    if ($type === 'manga' && ($cv = fetchComicVine($query))) $data['data'] = array_merge($data['data'] ?? [], $cv);
+    $response = json_encode($data);
 } else if ($url) {
     // Open Library: up to 6 s to connect / 10 s in all (it answered in 3-4 s at times, and the
     // old 3 s connect limit turned those into empty book results)

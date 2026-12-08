@@ -39,11 +39,11 @@ function normTitle($s)
     return mb_substr(trim($s), 0, 500, 'UTF-8');
 }
 
-/** Whose id this is: anilist, kitsu, mal, tmdb, rawg, openlibrary or manual (same as 002's CASE). */
+/** Whose id this is: anilist, kitsu, mal, cv (Comic Vine), tmdb, rawg, openlibrary or manual (002's CASE predates cv). */
 function workSourceName($type, $cid)
 {
     if ($type === 'anime' || $type === 'manga') {
-        return preg_match('/^(anilist|kitsu|mal):/', $cid, $m) ? $m[1] : 'mal';
+        return preg_match('/^(anilist|kitsu|mal|cv):/', $cid, $m) ? $m[1] : 'mal';
     }
     return ['movie' => 'tmdb', 'tv' => 'tmdb', 'game' => 'rawg', 'book' => 'openlibrary'][$type] ?? 'manual';
 }
@@ -92,3 +92,23 @@ function saveTitleNorm(PDO $pdo, $workId, $title)
         error_log('CCCC title_norm not saved: ' . $e->getMessage());
     }
 }
+
+/**
+ * A Comic Vine volume's synopsis, for the card and the work page. Its "deck" is often a filing
+ * note ("Volume 1.", "Mexican publication.") and its description often publishing history, so:
+ * the deck if it reads like a sentence (60+ chars), else the first description paragraph that
+ * isn't a run note ("Followed by…", "Collects…"), cut at 700 chars. Empty when nothing fits.
+ */
+function cvSynopsis($deck, $description)
+{
+    $deck = trim((string)$deck);
+    if (mb_strlen($deck, 'UTF-8') >= 60) return $deck;
+    foreach (preg_split('#</(?:p|h[1-6]|li|div|blockquote)>|<br\s*/?>|\n{2,}#i', (string)$description) as $p) {
+        $p = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($p), ENT_QUOTES, 'UTF-8')));
+        if (mb_strlen($p, 'UTF-8') < 60) continue;
+        if (preg_match('/^(followed|preceded|continued|continues|collect|reprint|volume|vol\.|published|this (volume|series|title) (is|was) (a )?(collect|reprint|publish)|note)/i', $p)) continue;
+        return mb_strlen($p, 'UTF-8') > 700 ? rtrim(mb_substr($p, 0, 700, 'UTF-8')) . '…' : $p;
+    }
+    return '';
+}
+

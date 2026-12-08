@@ -2,12 +2,19 @@ import { initUI, updatePreview, renderControls, updateDisplayedInfo, reAdjustLay
 import { initPhone, syncTypeChips } from './phone.js';
 import { handleSearch } from './api.js';
 import { handleExport, handleCopyToClipboard } from './export.js';
-import { debounce } from './utils.js';
+import { debounce, typeName } from './utils.js';
 
 // RAWG's credit link under the search box: only while the Games tab is selected
+// Sources whose terms ask for a link wherever their data is used: RAWG (games), Comic Vine (comics)
+const CREDITS = { game: 'https://rawg.io', manga: 'https://comicvine.gamespot.com' };
 function syncDataCredit() {
     const credit = document.getElementById('data-credit');
-    if (credit) credit.hidden = state.type !== 'game';
+    if (!credit) return;
+    credit.hidden = !CREDITS[state.type];
+    if (CREDITS[state.type]) {
+        credit.href = CREDITS[state.type];
+        credit.textContent = t('credit.' + state.type);
+    }
 }
 import { state } from './state.js';
 import { config } from './config.js';
@@ -93,9 +100,9 @@ function setupEventListeners() {
             // Update Button Text
             const labelSpan = currentTypeBtn.querySelector('span');
             if (labelSpan) {
-                labelSpan.textContent = item.textContent;
+                labelSpan.textContent = typeName(item);
             } else {
-                currentTypeBtn.textContent = item.textContent;
+                currentTypeBtn.textContent = typeName(item);
             }
 
             // Close Menu

@@ -1,4 +1,4 @@
-import { initUI, updatePreview, renderControls, updateDisplayedInfo, reAdjustLayout, preloadStickers, syncManualForm } from './ui.js';
+import { initUI, updatePreview, renderControls, updateDisplayedInfo, reAdjustLayout, preloadStickers, syncManualForm, softCheck } from './ui.js';
 import { initPhone, syncTypeChips } from './phone.js';
 import { handleSearch } from './api.js';
 import { handleExport, handleCopyToClipboard } from './export.js';
@@ -108,6 +108,8 @@ function setupEventListeners() {
             // RESET STATE GLOBALLY
             state.ratings = {};
             state.badges = {};
+            state.finished = null;
+            state.checkedClean = false;
 
             // Manual starts empty (the card shows dimmed hints until filled in);
             // a new type always starts fresh — nothing carries over between works.
@@ -200,9 +202,9 @@ function setupEventListeners() {
     });
 
     // Export & Copy
-    el.exportBtn.addEventListener('click', handleExport);
+    el.exportBtn.addEventListener('click', () => softCheck(handleExport));
     if (el.copyBtn) {
-        el.copyBtn.addEventListener('click', handleCopyToClipboard);
+        el.copyBtn.addEventListener('click', () => softCheck(handleCopyToClipboard));
     }
 
     // Synopsis — editing it marks it as the classifier's own (stored on export)

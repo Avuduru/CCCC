@@ -5,7 +5,7 @@ import { handleSearch } from './api.js';
 import { countEvent } from './analytics.js';
 import { translateGenres, translateText } from './translations.js';
 import { debounce } from './utils.js';
-import { initCard, renderCard, fitCard, scalePreview } from './card.js';
+import { initCard, renderCard, fitCard, scalePreview, isIntro } from './card.js';
 
 // Cache for prefetched game covers
 const gameCoverCache = {};
@@ -114,6 +114,7 @@ export function renderControls() {
                     ${[3, 2, 1].map(v => [v, t('level.' + v)]).map(([v, name]) =>
                         `<button type="button" class="level-btn lvl-${v}${currentLevel === v ? ' active' : ''}" data-id="${cat.id}" data-val="${v}" aria-pressed="${currentLevel === v}">${name}</button>`).join('')}
                 </div>
+                <p class="row-hint">${t('hint.' + cat.id)}</p>
             `;
             list.appendChild(row);
 
@@ -131,15 +132,41 @@ export function renderControls() {
                 tag.className = 'category-tag';
                 tag.dataset.id = cat.id;
                 tag.innerHTML = `<span class="plus-icon">+</span> ${cat.label}`;
+                tag.title = t('hint.' + cat.id);   // hover hint; the full line shows once it's added (row-hint)
                 availableCloud.appendChild(tag);
             }
         }
     });
 
+    // An all-empty rating is confirmed as "clean" in the check before export (softCheck); marking anything undoes it
+    if (CATEGORIES.Mawjoodat.some(c => parseInt(state.ratings[c.id], 10) > 0)) state.checkedClean = false;
+
+    // 1c. «هل أكملته؟» — "No" makes the rating preliminary and locks the badges
+    const finishRow = extraRow('finish-row', toggles, 'before');
+    if (finishRow) {
+        if (state.finished !== null) finishRow.classList.remove('needs-answer');
+        // "Ongoing" only where a work keeps coming out: series, anime, manga (and manual, which can be any of them)
+        const canOngoing = ['tv', 'anime', 'manga', 'manual'].includes(state.type);
+        if (!canOngoing && state.finished === 'ongoing') state.finished = null;
+        const f = state.finished;
+        const btn = (v, val, label, cls) => `<button type="button" data-finished="${v}" class="${f === val ? 'active ' + cls : ''}" aria-pressed="${f === val}">${label}</button>`;
+        finishRow.innerHTML = `<div class="finish-line"><span class="finish-q">${t('finish.q')}</span>
+            <div class="finish-seg" role="group" aria-label="${t('finish.q')}">
+              ${btn('yes', true, t('finish.yes'), '')}${canOngoing ? btn('ongoing', 'ongoing', t('finish.ongoing'), 'ongoing') : ''}${btn('no', false, t('finish.no'), 'no')}
+            </div></div>` + (canOngoing ? `<p class="finish-hint">${t('finish.hint')}</p>` : '')
+            + (f === false ? `<p class="finish-note">${t('finish.note.no')}</p>` : f === 'ongoing' ? `<p class="finish-note ongoing">${t('finish.note.ongoing')}</p>` : '')
+            + `<p class="finish-required">${t('finish.required')}</p>`;
+    }
+    const locked = state.finished === false;
+    toggles.classList.toggle('locked', locked);
+    const lockNote = extraRow('badges-lock', toggles, 'after');
+    if (lockNote) { lockNote.hidden = !locked; lockNote.textContent = t('badges.locked'); }
+
     // 2. Render Toggles (Mustathniyat)
     CATEGORIES.Mustathniyat.forEach(item => {
         const div = document.createElement('div');
-        div.className = 'toggle-badge';
+        div.className = 'toggle-badge' + (state.badges[item.id] ? ' active' : '');
+        if (locked) div.setAttribute('aria-disabled', 'true');
         div.dataset.id = item.id;
         div.innerHTML = `
             <div class="toggle-square"></div>
@@ -151,7 +178,30 @@ export function renderControls() {
     attachControlListeners();
 }
 
+// A row the panel adds next to a static container (created once, reused on every render)
+function extraRow(id, anchor, where) {
+    let el = document.getElementById(id);
+    if (!el && anchor) {
+        el = document.createElement('div');
+        el.id = id;
+        el.className = id;
+        anchor.insertAdjacentElement(where === 'before' ? 'beforebegin' : 'afterend', el);
+    }
+    return el;
+}
+
 function attachControlListeners() {
+    // «هل أكملته؟»
+    document.querySelectorAll('[data-finished]').forEach(b => {
+        b.addEventListener('click', () => {
+            const v = b.dataset.finished;
+            state.finished = v === 'ongoing' ? 'ongoing' : v === 'yes';
+            if (!state.finished) state.badges = {};   // badges are for raters who finished the work
+            renderControls();
+            updatePreview();
+        });
+    });
+
     // 1. Tag Cloud Addition Logic
     document.querySelectorAll('.category-tag').forEach(tag => {
         tag.addEventListener('click', () => {
@@ -251,6 +301,7 @@ function attachControlListeners() {
     document.querySelectorAll('.toggle-badge').forEach(btn => {
         btn.addEventListener('click', () => {
             const id = btn.dataset.id;
+            if (state.finished === false) return;     // locked: see «هل أكملته؟»
             state.badges[id] = !state.badges[id];
 
             // Update UI
@@ -735,4 +786,40 @@ export function preloadStickers() {
     CATEGORIES.Mustathniyat.forEach(item => {
         cacheImage(iconSrc(item, 0));
     });
+}
+
+// Before export / copy: «هل أكملته؟» must be answered (the row turns red and scrolls into view);
+// a rating with nothing marked asks once whether the work really is clean (state.checkedClean).
+// `go` runs inside a click, so the iOS clipboard still sees a user gesture.
+export function softCheck(go) {
+    if (isIntro()) return go();
+    if (state.finished === null) {
+        document.querySelector('.preview-sheet-close')?.click();   // phones: close the enlarged preview
+        const row = document.getElementById('finish-row');
+        if (row) {
+            row.classList.remove('needs-answer');
+            void row.offsetWidth;                                // restart the shake
+            row.classList.add('needs-answer');
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        countEvent('finish-required');
+        return;
+    }
+    const marked = CATEGORIES.Mawjoodat.some(c => parseInt(state.ratings[c.id], 10) > 0);
+    // A rater who didn't finish can't know the work is clean, so they aren't asked (their empty rating isn't counted)
+    if (marked || state.checkedClean || state.finished === false) return go();
+    let dlg = document.getElementById('soft-check');
+    if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'soft-check';
+        dlg.className = 'soft-check';
+        document.body.appendChild(dlg);
+    }
+    dlg.innerHTML = `<h3>${t('check.empty.title')}</h3><p>${t('check.empty.q')}</p><p class="sc-note">${t('check.empty.note')}</p>
+        <div class="soft-check-btns"><button type="button" class="sc-back">${t('check.back')}</button>
+        <button type="button" class="sc-go">${t('check.empty.yes')}</button></div>`;
+    dlg.querySelector('.sc-back').onclick = () => dlg.close();
+    dlg.querySelector('.sc-go').onclick = () => { state.checkedClean = true; dlg.close(); go(); };
+    dlg.showModal();
+    countEvent('empty-check');
 }

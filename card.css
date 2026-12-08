@@ -316,3 +316,14 @@
 .cd-intro-lvl.lvl-1 { color: #ff8a8a; } .cd-intro-lvl.lvl-1 i { background: #ff5a5a; }
 .cd-intro-lvl.lvl-2 { color: #ffb874; } .cd-intro-lvl.lvl-2 i { background: #ff9a3c; }
 .cd-intro-lvl.lvl-3 { color: #ffe68a; } .cd-intro-lvl.lvl-3 i { background: #ffd84a; }
+
+/* «تصنيف أولي» (rater didn't finish the work): a dashed pill before the genres (js/card.js renderPrelim).
+   Plain border only: html2canvas draws it reliably. */
+.cd-prelim { display: none; }
+.cd-is-prelim .cd-prelim {
+    display: inline-block; flex: none; font-size: 34px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+    color: #ffb874; border: 2px dashed #ffb874; border-radius: 8px; padding: 0 14px 4px;
+}
+.cd-tall.cd-is-prelim .cd-prelim { font-size: 26px; }
+.cd-is-ongoing .cd-prelim { color: #6fb4ff; border-color: #6fb4ff; }
+.cd-intro .cd-prelim { display: none !important; }

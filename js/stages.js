@@ -1,0 +1,149 @@
+// Three stages in the side panel (PROTOTYPE, Arabic only): العمل → التصنيف → البطاقة.
+// Each stage shows only its part of the panel, so the questions start at the top next to the card.
+// Picking a work moves to التصنيف; changing the type goes back to العمل. The step bar
+// (red · yellow · green, from the logo) lets the rater jump back.
+import { state } from './state.js';
+import { CATEGORIES } from './constants.js';
+import { EN } from './i18n.js';
+import { isIntro } from './card.js';
+
+const STAGES = [['work', 'العمل'], ['rate', 'التصنيف'], ['card', 'البطاقة']];
+const P = (d) => `<path d="${d}"/>`;
+const TYPES = [  // value, label, icon (24px line drawing)
+    ['anime', 'أنمي', P('M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z')],
+    ['manga', 'مانجا', P('M4 4h16v16H4zM4 11h9M13 4v16M13 14h7')],
+    ['movie', 'فيلم', P('M3 9h18v11H3zM3 9l2-5h16l-2 5M8 4l-2 5M14 4l-2 5')],
+    ['tv', 'مسلسل', P('M3 7h18v12H3zM8 3l4 4 4-4M7 22h10')],
+    ['game', 'لعبة', P('M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6h-6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10.5v4M5 12.5h4M16 11.5h.01M18 13.5h.01')],
+    ['book', 'كتاب', P('M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M9 8h5')],
+    ['manual', 'يدوي', P('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3')],
+];
+const PH = { anime: 'اكتب اسم الأنمي…', manga: 'اكتب اسم المانجا…', movie: 'اكتب اسم الفيلم…', tv: 'اكتب اسم المسلسل…', game: 'اكتب اسم اللعبة…', book: 'اكتب اسم الكتاب…' };
+let stage = 'work';
+let key = null;
+const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+const hasWork = () => !isIntro();   // manual counts as soon as it's chosen
+
+// A work was picked from the search (ui.js selectItem), or the panel was redrawn (renderControls)
+export function syncStages() {
+    if (EN) return;
+    build();
+    const k = state.type + '|' + (state.meta.id || '');
+    if (k !== key) { key = k; stage = state.meta.id ? 'rate' : 'work'; paint(true); return; }
+    paint();
+}
+
+export function showStage(s) {
+    if (EN || (s !== 'work' && !hasWork())) return;
+    stage = s; paint(true);
+}
+
+function build() {
+    const aside = document.querySelector('.top-controls');
+    if (!aside || aside.querySelector('.st-steps')) return;
+    const tsec = document.querySelector('.type-row')?.closest('.panel-section');
+    const wsec = document.getElementById('search-row')?.closest('.panel-section');
+    tsec?.classList.add('st-tsec'); wsec?.classList.add('st-wsec');
+    tsec?.querySelector('.control-row:not(.type-row)')?.classList.add('st-tpl');
+
+    const nav = document.createElement('nav');
+    nav.className = 'st-steps'; nav.setAttribute('aria-label', 'مراحل التصنيف');
+    nav.innerHTML = STAGES.map(([s, l], i) => `${i ? '<i aria-hidden="true">←</i>' : ''}<button type="button" class="st-${s}" data-s="${s}">${l}</button>`).join('');
+    nav.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b && !b.disabled) showStage(b.dataset.s); });
+    aside.prepend(nav);
+
+    const work = document.createElement('div');
+    work.className = 'st-workline';
+    nav.after(work);
+
+    // العمل: a heading, the types as tiles (they click the real dropdown items), and the guide as one line
+    const intro = document.createElement('div');
+    intro.className = 'st-intro';
+    intro.innerHTML = `<h2 class="st-h">ما الذي تصنّفه؟</h2><p class="st-sub">اختر النوع، ثم ابحث عن العمل باسمه.</p>
+        <div class="st-types" role="group" aria-label="نوع المحتوى">${TYPES.map(([v, l, svg]) =>
+            `<button type="button" data-type="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${l}</span></button>`).join('')}</div>`;
+    work.after(intro);
+    intro.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-type]');
+        if (b) document.querySelector(`#type-dropdown .dropdown-item[data-value="${b.dataset.type}"]`)?.click();
+    });
+    wsec?.insertAdjacentHTML('afterend', `<a href="#" class="st-guide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h4a2 2 0 0 1 2 2v8.5a1.5 1.5 0 0 0-1.5-1.5h-4.5zM13.5 3h-4a2 2 0 0 0-1.5.7M13.5 3v9h-4.5A1.5 1.5 0 0 0 8 13.5"/></svg>
+        <span>أول مرة تصنّف؟ <b>اقرأ دليل التصنيف المحافظ</b></span><i>←</i></a>`);
+    aside.querySelector('.st-guide').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('open-info-modal')?.click(); });
+
+    // العمل with a work already picked (came back via «تغيير»): show it, with the way on
+    wsec?.insertAdjacentHTML('beforeend', '<div class="st-picked"><p class="st-pk">اخترت</p><div class="st-workline st-pickline"></div><button type="button" class="st-next" data-go="rate">التالي: التصنيف ←</button></div>');
+    // العمل (manual): a "next" under the form, since nothing is picked from a search
+    document.getElementById('manual-panel')?.insertAdjacentHTML('afterend',
+        '<button type="button" class="st-next st-next-manual" data-go="rate">التالي: التصنيف ←</button>');
+    // التصنيف (choose-it-yourself mode): a "next" under the panel; the guided summary has its own
+    document.querySelector('.ratings-section')?.insertAdjacentHTML('beforeend',
+        '<button type="button" class="st-next st-next-rate" data-go="card">التالي: البطاقة ←</button>');
+    // البطاقة: what was rated (with «تعديل»), then the card's look, name and score, then export
+    tsec?.insertAdjacentHTML('beforebegin', '<div class="st-cardsum"></div>');
+    const btns = document.createElement('div');
+    btns.className = 'st-cardbtns';
+    btns.innerHTML = '<button type="button" class="st-next" data-click="export-btn">صدّر البطاقة ↓</button><button type="button" class="st-next ghost" data-click="copy-btn">نسخ الصورة</button>';
+    (aside.querySelector('.phone-links') || aside.lastElementChild).before(btns);
+
+    aside.addEventListener('click', (e) => {
+        const go = e.target.closest('[data-go]');
+        if (go && go.closest('.top-controls')) { e.preventDefault(); showStage(go.dataset.go); return; }
+        const c = e.target.closest('[data-click]');
+        if (c) document.getElementById(c.dataset.click)?.click();
+    });
+}
+
+function paint(moved) {
+    const aside = document.querySelector('.top-controls');
+    if (!aside) return;
+    if (!hasWork()) stage = 'work';
+    document.body.classList.remove('st-on-work', 'st-on-rate', 'st-on-card');
+    document.body.classList.add('st-on', 'st-on-' + stage);
+    const at = STAGES.findIndex(([s]) => s === stage);
+    aside.querySelectorAll('.st-steps button').forEach((b, i) => {
+        b.classList.toggle('on', i === at);
+        b.classList.toggle('done', i < at);
+        b.disabled = i > 0 && !hasWork();
+        b.setAttribute('aria-current', i === at ? 'step' : 'false');
+    });
+
+    aside.querySelectorAll('.st-types [data-type]').forEach(b => { const on = b.dataset.type === state.type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const q = document.getElementById('search-query');
+    if (q && PH[state.type]) q.placeholder = PH[state.type];
+
+    // The picked work, with «تغيير» back to العمل
+    const typeName = document.querySelector(`.dropdown-item[data-value="${state.type}"]`)?.textContent.trim() || '';
+    const meta = [typeName, state.meta.year, state.meta.stats].filter(Boolean).join(' · ');
+    const title = state.meta.title || (state.type === 'manual' ? 'بلا عنوان' : '');
+    aside.querySelectorAll('.st-workline').forEach(wl => fillWork(wl, title, meta));
+
+    // البطاقة: one line on what was rated
+    const n = CATEGORIES.Mawjoodat.filter(c => parseInt(state.ratings[c.id], 10) > 0).length;
+    const nb = Object.values(state.badges).filter(Boolean).length;
+    const cats = n === 0 ? 'خالٍ من كل الفئات' : n === 1 ? 'فئة واحدة' : n === 2 ? 'فئتان' : `${n} فئات`;
+    const bad = nb === 0 ? 'بلا شارات' : nb === 1 ? 'شارة واحدة' : nb === 2 ? 'شارتان' : `${nb} شارات`;
+    const f = state.finished;
+    const fin = f === true ? 'أكملته' : f === 'ongoing' ? 'العمل مستمر' : f === false ? 'تصنيف أولي' : 'لم تجب عن «هل أكملته؟»';
+    aside.querySelector('.st-cardsum').innerHTML = `<div class="st-sumline"><span>تصنيفك: <b>${cats} · ${bad} · ${fin}</b></span><a href="#" data-go="rate">تعديل</a></div>
+        <p class="st-note">اختر شكل البطاقة، وأضف اسمك وتقييمك إن أردت، ثم صدّرها.</p>`;
+
+    if (moved) {
+        // Bring the step bar into view: on phones just below the pinned card
+        const stageEl = isPhone() && document.querySelector('.stage');
+        const off = stageEl ? stageEl.getBoundingClientRect().bottom + 8 : 12;
+        const top = aside.querySelector('.st-steps').getBoundingClientRect().top;
+        if (top < off || top > window.innerHeight * 0.5) window.scrollBy({ top: top - off, behavior: 'smooth' });
+        if (stage === 'work' && !isPhone() && state.type !== 'manual') document.getElementById('search-query')?.focus({ preventScroll: true });
+    }
+}
+
+function fillWork(wl, title, meta) {
+    const pick = wl.classList.contains('st-pickline');
+    wl.innerHTML = `${state.meta.poster ? `<img src="${state.meta.poster}" alt="">` : '<span class="st-noimg"></span>'}
+        <div><b></b><small></small>${pick && state.meta.genre ? '<em></em>' : ''}</div>${pick ? '' : '<a href="#" data-go="work">تغيير</a>'}`;
+    if (wl.querySelector('em')) wl.querySelector('em').textContent = state.meta.genre;
+    wl.querySelector('img')?.addEventListener('error', (e) => e.target.replaceWith(Object.assign(document.createElement('span'), { className: 'st-noimg' })));
+    wl.querySelector('b').textContent = title;
+    wl.querySelector('small').textContent = meta;
+}

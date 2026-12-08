@@ -6,6 +6,8 @@ import { countEvent } from './analytics.js';
 import { translateGenres, translateText } from './translations.js';
 import { debounce } from './utils.js';
 import { initCard, renderCard, fitCard, scalePreview, isIntro } from './card.js';
+import { renderGuided, guidedNeedsFinish } from './guided.js';
+import { syncStages, showStage } from './stages.js';
 
 // Cache for prefetched game covers
 const gameCoverCache = {};
@@ -183,6 +185,8 @@ export function renderControls() {
     });
 
     attachControlListeners();
+    renderGuided();   // the step-by-step panel reads the same state (guided.js)
+    syncStages();     // which part of the panel shows (stages.js)
 }
 
 // A row the panel adds next to a static container (created once, reused on every render)
@@ -561,6 +565,7 @@ export function resultId(item, type) {
 function selectItem(item, type) {
     countEvent(`picked-${type}`);
     state.meta.id = resultId(item, type);
+    queueMicrotask(syncStages);   // on to التصنيف once this pick is set up (some branches return early)
     state.meta.title = item.title || item.name || item.title_english || (item.volumeInfo ? item.volumeInfo.title : 'No Title');
     state.meta.score = '';
     state.meta.stats = '';
@@ -772,6 +777,7 @@ function selectItem(item, type) {
     updateDisplayedInfo();
     els.searchResults().classList.add('hidden');
     els.searchQuery().value = state.meta.title;
+    syncStages();     // a work is picked: on to التصنيف
 }
 
 export function updateDisplayedInfo() {
@@ -820,6 +826,8 @@ export function softCheck(go) {
     if (isIntro()) return go();
     if (state.finished === null) {
         document.querySelector('.preview-sheet-close')?.click();   // phones: close the enlarged preview
+        showStage('rate');                                        // the question lives in التصنيف
+        if (guidedNeedsFinish()) { countEvent('finish-required'); return; }
         const row = document.getElementById('finish-row');
         if (row) {
             row.classList.remove('needs-answer');

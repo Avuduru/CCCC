@@ -8,6 +8,8 @@ export const state = {
     badges: {},    // { nomusic: true }
     finished: null,       // «هل أكملته؟»: null = not answered, true, false (→ preliminary, no badges)
     checkedClean: false,  // "I checked every category: it has none" (only while nothing is marked)
+    airing: null,         // the picked work still comes out (true) / has ended (false) / unknown (null), from its source:
+                          // the finish row then hides «أكملته» (true) or «العمل مستمر» (false)
     meta: {
         title: t('card.default.title'),
         year: '2023',

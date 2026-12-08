@@ -366,6 +366,9 @@ A page shows the **community result** (`lib/community.php`, full rules at the to
 - only ratings made under one guide version count together: the current one once it has a full result, otherwise the newest older version that does (the page says so);
 - a badge (no music…) shows when more than half of the finishers gave it.
 - a rating that marks **no category** counts only when a rater who finished confirmed the work is free of all of them (the tool asks); other empty ratings aren't counted (mostly cards made without rating). The page says how many were left out.
+- **new content after the ratings:** when most of the counted ratings were made on or before the day a new season started (TMDB, season 2 on) or the work finished coming out (ended series, finished anime/manga), the "Not in it" heading says so («حسب تقييمات حتى الموسم 4» / «حسب تقييمات قبل اكتماله»). Nothing is recounted; dates come from each rating's `updated_at` and the stored details (`seasons_aired`).
+
+In the tool, the "did you finish it?" choices follow the source's status (`workAiring` in `proxy.php`; TMDB tv `status` in `js/ui.js`): a work still coming out asks «هل وصلت إلى آخر ما صدر؟» instead (yes = saved and shown as «العمل مستمر»), an ended one offers «نعم» / «لا» to «هل أكملته؟», and an unknown one (manual entries, no status) all three.
 
 Each category row shows a thin **vote bar** (how the ratings split, core → not in it) and opens a **panel** (`js/sheet.js`, a `<dialog>`): the count for each level and what the agreed level means in the guide (story and games wording), or why it's disputed. On phones, jump tabs (Content · Story · Details) stay pinned at the top.
 

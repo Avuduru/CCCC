@@ -546,7 +546,7 @@ function canonicalTitle($type, $id)
  * CACHE_VERSION is part of every key: bump it when filtering/sorting/slimming changes, so old
  * answers are never served. Each bucket keeps at most CACHE_MAX_FILES (oldest dropped first).
  */
-const CACHE_VERSION = 3;   // 3: book searches slimmed to the fields the site uses
+const CACHE_VERSION = 4;   // 4: anime/manga results say whether the work is still coming out (airing)
 const CACHE_MAX_FILES = 3000;
 const SEARCH_TYPES = ['movie', 'tv', 'game', 'anime', 'manga', 'book'];
 function cacheFile($bucket, $key)
@@ -1683,6 +1683,7 @@ function fetchAniListFallback($query, $type) {
           chapters
           volumes
           genres
+          status
         }
       }
     }';
@@ -1726,12 +1727,28 @@ function fetchAniListFallback($query, $type) {
                 'chapters' => $item['chapters'] ?? 0,
                 'volumes' => $item['volumes'] ?? 0,
                 'genres' => array_map(function($g) { return ['name' => $g]; }, $item['genres'] ?? []),
+                'airing' => workAiring($item['status'] ?? null),
                 'members' => 0 // Fallback for SmartSort
             ];
         }
     }
     
     return $jikanFormat;
+}
+
+/**
+ * Is the work still coming out, by its source's status? true (airing, between seasons, on a break,
+ * not out yet), false (ended or cancelled), null (unknown). The tool offers «أكملته» only when it
+ * isn't still coming out, and «العمل مستمر» only when it isn't over (js/ui.js, finish row).
+ * AniList: RELEASING/HIATUS/NOT_YET_RELEASED/FINISHED/CANCELLED; Kitsu: current/upcoming/tba/
+ * unreleased/finished; TMDB tv (read in the browser from tv_details): see js/ui.js tmdbAiring.
+ */
+function workAiring($status)
+{
+    $s = strtolower((string)$status);
+    if (in_array($s, ['releasing', 'hiatus', 'not_yet_released', 'current', 'upcoming', 'tba', 'unreleased'], true)) return true;
+    if (in_array($s, ['finished', 'cancelled'], true)) return false;
+    return null;
 }
 
 /**
@@ -1788,6 +1805,7 @@ function fetchKitsu($query, $type) {
             'chapters' => $a['chapterCount'] ?? 0,
             'volumes' => $a['volumeCount'] ?? 0,
             'genres' => $genres,
+            'airing' => workAiring($a['status'] ?? null),
             'members' => $a['userCount'] ?? 0,   // popularity, for SmartSort
         ];
     }

@@ -110,6 +110,7 @@ function setupEventListeners() {
             state.badges = {};
             state.finished = null;
             state.checkedClean = false;
+            state.airing = null;
 
             // Manual starts empty (the card shows dimmed hints until filled in);
             // a new type always starts fresh — nothing carries over between works.

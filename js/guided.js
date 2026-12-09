@@ -30,8 +30,9 @@ const EX = {  // short "counts / doesn't count" examples per category, from the 
           ['شراء اللعبة نفسها وتوسعاتها', 'الشراء العشوائي ← في «قمار»']],
 };
 const LV = { 1: 'أساسي', 2: 'متكرر', 3: 'عابر' };
-// How much of the work each level covers, drawn as a strip of 16 cells under the answer
-const STRIP = { 1: '1111111011111111', 2: '0100101001010010', 3: '0000001000000000' };
+// How much of the work each level covers, drawn as a strip of 10 cells under the answer:
+// core ~80%, recurring a few spread out, passing one
+const STRIP = { 1: '1110111101', 2: '0100101001', 3: '0000010000' };
 const KEY = 'cccc-rate-mode';
 
 let mode = 'guided';
@@ -138,12 +139,13 @@ function draw(moved) {
     let h = '';
     const strip = (lv) => `<span class="gd-strip lv${lv}">${[...STRIP[lv]].map(x => `<i${x === '1' ? ' class="on"' : ''}></i>`).join('')}</span>`;
     const opt = (v, label, sub, lv, sel) => `<button type="button" class="gd-opt${sel ? ' sel' : ''}" data-v="${v}"><b>${label}${lv ? `<span class="gd-lvn lv${lv}">${LV[lv]}</span>` : ''}</b>${sub ? `<small>${sub}</small>` : ''}${lv ? strip(lv) : ''}</button>`;
-    // The head: what this step is about in a small pill, then the question as the title
-    const head = (pill, q, icon) => `<div class="gd-hd"><span class="gd-pill">${icon ? `<img src="${icon}" alt="">` : ''}${pill}</span><p class="gd-q">${q}</p></div>`;
+    // The head: the question as the title; on a level question, its category in a small pill above
+    // (the other steps are already named in the bar above)
+    const head = (pill, q, icon) => `<div class="gd-hd">${pill ? `<span class="gd-pill">${icon ? `<img src="${icon}" alt="">` : ''}${pill}</span>` : ''}<p class="gd-q">${q}</p></div>`;
 
     if (cur.k === 'fin') {
         const f = finishOpts(); const v = state.finished;
-        h += head('قبل البدء', f.airing ? 'هل وصلت إلى آخر ما صدر؟' : 'هل أكملته؟');
+        h += head('', f.airing ? 'هل وصلت إلى آخر ما صدر؟' : 'هل أكملته؟');
         h += `<p class="gd-note${G.flash ? ' gd-flash' : ''}">${G.flash ? 'أجب عن هذا السؤال قبل التصدير. ' : ''}${isGame() ? 'في اللعبة بلا نهاية، «أكملته» تعني أنك جرّبت كل أسلوب اللعب.' : `إذا لم تكمله فصنّف ما ${verb()} فقط، وسيظهر تصنيفك على أنه أولي.`}</p><div class="gd-opts">`;
         if (f.canYes) h += opt('yes', 'نعم', '', 0, v === true);
         if (f.canOngoing) h += opt('ongoing', f.airing ? 'نعم' : 'العمل مستمر', f.airing ? 'سيظهر على البطاقة أن العمل مستمر' : 'لا يزال يصدر، ووصلت إلى آخر ما صدر منه', 0, v === 'ongoing');
@@ -174,7 +176,7 @@ function draw(moved) {
     }
     if (cur.k === 'list') {
         const left = cats().filter(c => !G.seen[c.id]).length;
-        h += head('الفئات', `ما الذي في ما ${verb()}؟`)
+        h += head('', `ما الذي في ما ${verb()}؟`)
           + '<p class="gd-note">لكل فئة: نعم أو لا. «لست متأكدا» نعدّها «نعم»: الأفضل أن تحذّر.</p><div class="gd-list">';
         cats().forEach(c => {
             const s = G.seen[c.id]; const [y, n] = EX[c.id]; const v = parseInt(state.ratings[c.id], 10) || 0;
@@ -192,7 +194,7 @@ function draw(moved) {
     }
     if (cur.k === 'bds') {
         const left = badgeQs().filter(b => !G.badge[b.id]).length;
-        h += head('الشارات', 'ما الذي يخلو منه؟')
+        h += head('', 'ما الذي يخلو منه؟')
           + '<p class="gd-note">تُضاف الشارة إذا كان الجواب «لا، ولا مرة». لا تضفها إلا إذا كنت متأكدا.</p><div class="gd-list">';
         badgeQs().forEach(b => {
             const item = CATEGORIES.Mustathniyat.find(x => x.id === b.id); const a = G.badge[b.id];
@@ -208,7 +210,7 @@ function draw(moved) {
         const marked = cats().filter(c => parseInt(state.ratings[c.id], 10) > 0);
         const f = state.finished;
         const fl = f === true ? 'أكملته' : f === 'ongoing' ? 'العمل مستمر' : f === false ? 'لم أكمله · تصنيف أولي' : 'لم تجب';
-        h += head('الملخص', 'هذا تصنيفك. اضغط سطرا لتعدّله.');
+        h += head('', 'هذا تصنيفك') + '<p class="gd-sub">اضغط أي سطر لتعدّله.</p>';
         h += `<div class="gd-sum"><button type="button" class="gd-sr" data-go="fin"><span class="gd-t gd-t0"></span><b>هل أكملته؟</b><span>${fl}</span></button></div>`;
         if (!marked.length && f !== false && f !== null) h += '<p class="gd-note">قلت «لا» لكل الفئات، فسيُحسب تصنيفك على أنه «خالٍ» من كل الفئات.</p>';
         h += '<p class="gd-sec">الفئات</p><div class="gd-sum">';

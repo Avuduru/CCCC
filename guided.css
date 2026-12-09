@@ -25,12 +25,11 @@
 .gd-body.gd-anim { animation: gdIn .2s ease; }
 @keyframes gdIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gd-body.gd-anim { animation: none; } }
-.gd-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.gd-hd img { width: 40px; height: 36px; object-fit: contain; flex: none; }
-.gd-hd img.gd-bi { background: #eef0f5; border-radius: 4px; padding: 3px; width: 36px; }
-.gd-hd small { display: block; font-size: 13px; color: var(--text-2); }
-.gd-hd strong { display: block; font-size: 28px; line-height: 1; }
-.gd-q { text-wrap: balance; margin: 0 0 10px; font-size: 20px; font-weight: 700; line-height: 1.35; }
+.gd-hd { margin-bottom: 12px; }
+.gd-pill { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 3px 10px; border: 1px solid var(--line-bright); border-radius: 999px; background: var(--ink-3); font-size: 17px; font-weight: 700; line-height: 1.3; }
+.gd-pill img { width: 22px; height: 20px; object-fit: contain; margin-inline-start: -4px; }
+.gd-pill small { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.gd-q { text-wrap: balance; margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
 .gd-note { margin: 0 0 10px; padding: 8px 10px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; font-size: 15.5px; line-height: 1.45; color: var(--text-1); }
 .gd-note.gd-flash { border-color: var(--accent-red); color: var(--text-0); }
 .gd-ex { display: grid; gap: 6px; margin-bottom: 8px; }
@@ -39,18 +38,23 @@
 .gd-ex .y span { color: var(--acc); } .gd-ex .n span { color: var(--text-2); }
 .gd-ex ul { margin: 2px 0 0; padding-inline-start: 16px; }
 .gd-opts { display: grid; gap: 6px; }
-.gd-yn { grid-template-columns: 1fr 1fr; }
-.gd-yn .gd-opt:last-child { grid-column: 1 / -1; }
-.gd-yn .gd-opt { text-align: center; } .gd-yn .gd-opt b { justify-content: center; }
 .gd-opt { display: block; width: 100%; text-align: start; padding: 9px 12px; border: 1px solid var(--line-bright); border-radius: 4px; background: var(--ink-3); color: var(--text-0); cursor: pointer; font-family: var(--font-ar); transition: border-color .12s, background .12s; }
 @media (hover: hover) { .gd-opt:hover { border-color: var(--acc-dim); background: var(--ink-4); } }
 .gd-opt.sel { border-color: var(--acc); background: var(--acc-deep); }
 .gd-opt b { display: flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.15; }
 .gd-opt small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--text-1); }
+.gd-lvn { margin-inline-start: auto; align-self: flex-start; font-size: 14px; font-weight: 700; }
+.gd-lvn.lv1 { color: var(--accent-red); } .gd-lvn.lv2 { color: var(--accent-orange); } .gd-lvn.lv3 { color: var(--accent-yellow); }
+.gd-strip { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; height: 8px; margin-top: 8px; }
+.gd-strip i { border-radius: 1.5px; background: var(--line); }
+.gd-strip.lv1 i.on { background: var(--accent-red); } .gd-strip.lv2 i.on { background: var(--accent-orange); } .gd-strip.lv3 i.on { background: var(--accent-yellow); }
+/* An answer changed the card: one soft blink round it, so you notice it filling */
+.stage-frame.gd-cardflash { animation: gdFlash .7s ease; }
+@keyframes gdFlash { 0% { box-shadow: 0 0 0 0 transparent; } 25% { box-shadow: 0 0 0 3px var(--acc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .stage-frame.gd-cardflash { animation: none; } }
 .gd-lv { margin-inline-start: auto; font-size: 13px; padding: 1px 8px; border-radius: 3px; color: #14110b; }
 .gd-lv.lv1 { background: var(--accent-red); } .gd-lv.lv2 { background: var(--accent-orange); } .gd-lv.lv3 { background: var(--accent-yellow); }
 .gd-hint { margin: 8px 0 0; font-size: 15px; color: var(--text-2); line-height: 1.4; }
-.gd-hint a { color: var(--acc); }
 .gd-skip { display: block; margin: 6px auto 0; background: none; border: 0; font: 600 14px var(--font-ar); color: var(--text-2); cursor: pointer; }
 @media (hover: hover) { .gd-skip:hover { color: var(--text-0); } }
 .gd-sec { margin: 12px 0 6px; font-size: 13.5px; color: var(--text-2); }
@@ -174,11 +178,7 @@
    always scroll a question's top to just under them (a short page couldn't, and the answers stayed below) */
 @media (max-width: 640px) { .st-on-rate .ratings-section.gd-on .gd { min-height: calc(100dvh - var(--stage-h, 0px) - 70px); } }
 
-/* ── «للتجربة» switch + the list design (PROTOTYPE) ── */
-.gd-proto { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 5px 8px; border: 1px dashed var(--accent-orange); border-radius: 4px; font: 600 14px var(--font-ar); color: var(--accent-orange); }
-.gd-proto button { font: 600 14px var(--font-ar); padding: 3px 10px; border: 1px solid var(--line-bright); border-radius: 3px; background: var(--ink-3); color: var(--text-1); cursor: pointer; }
-.gd-proto button.active { border-color: var(--accent-orange); color: var(--text-0); background: var(--ink-4); }
-.ratings-section:not(.gd-on) .gd-proto { display: none; }
+/* ── The lists (categories, badges) ── */
 .gd-list { display: grid; gap: 6px; }
 .gd-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 10px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; }
 .gd-row.ans { border-color: var(--line-bright); }
@@ -202,7 +202,7 @@
 .gd-bq { text-wrap: balance; margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
 .gd-seg3 { width: 100%; } .gd-seg3 button { flex: 1; }
 .gd-next:disabled { background: var(--ink-3); color: var(--text-2); border-color: var(--line-bright); cursor: default; }
-@media (hover: hover) { .gd-seg button:not(.sel):hover { color: var(--text-0); background: var(--ink-4); } .gd-proto button:hover { color: var(--text-0); } }
+@media (hover: hover) { .gd-seg button:not(.sel):hover { color: var(--text-0); background: var(--ink-4); } }
 @media (max-width: 640px) {
   .gd-seg button { font-size: 16px; padding: 8px 9px; }
   .gd-next { position: sticky; bottom: 8px; box-shadow: 0 -6px 14px rgba(0,0,0,.45); }

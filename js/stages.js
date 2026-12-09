@@ -1,4 +1,5 @@
-// Three stages in the side panel (PROTOTYPE, Arabic only): العمل → التصنيف → البطاقة.
+// Three stages in the side panel (PROTOTYPE): العمل → التصنيف → البطاقة (Work → Rating → Card).
+// Strings are T(Arabic, English) here; move them into i18n.js when this ships.
 // Each stage shows only its part of the panel, so the questions start at the top next to the card.
 // Picking a work moves to التصنيف; changing the type goes back to العمل. The step bar
 // (red · yellow · green, from the logo) lets the rater jump back.
@@ -7,7 +8,10 @@ import { CATEGORIES } from './constants.js';
 import { EN } from './i18n.js';
 import { isIntro } from './card.js';
 
-const STAGES = [['work', 'العمل'], ['rate', 'التصنيف'], ['card', 'البطاقة']];
+const T = (ar, en) => (EN ? en : ar);
+const NEXT = T('←', '→');   // arrows point the way the page reads
+
+const STAGES = [['work', T('العمل', 'Work')], ['rate', T('التصنيف', 'Rating')], ['card', T('البطاقة', 'Card')]];
 const P = (d) => `<path d="${d}"/>`;
 const TYPES = [  // value, label (the real name comes from the type menu), icon (24px line drawing)
     // أنمي: a big anime eye with lashes and a star-shaped shine (our own drawing, 12-08)
@@ -26,7 +30,9 @@ const TYPES = [  // value, label (the real name comes from the type menu), icon 
 const menuItem = (v) => document.querySelector(`#type-dropdown .dropdown-item[data-value="${v}"]`);
 const menuName = (v) => menuItem(v)?.querySelector('.dd-name')?.textContent.trim() || '';
 const coverOf = (v) => menuItem(v)?.querySelector('.dd-sub')?.textContent.trim() || '';
-const PH = { anime: 'اكتب اسم الأنمي…', manga: 'اكتب اسم المانجا أو الكوميكس…', movie: 'اكتب اسم الفيلم…', tv: 'اكتب اسم المسلسل…', game: 'اكتب اسم اللعبة…', book: 'اكتب اسم الكتاب…' };
+const PH = EN ? { anime: 'Type the anime\'s name…', manga: 'Type the manga or comic\'s name…', movie: 'Type the film\'s name…', tv: 'Type the series\' name…', game: 'Type the game\'s name…', book: 'Type the book\'s name…' }
+    : { anime: 'اكتب اسم الأنمي…', manga: 'اكتب اسم المانجا أو الكوميكس…', movie: 'اكتب اسم الفيلم…', tv: 'اكتب اسم المسلسل…', game: 'اكتب اسم اللعبة…', book: 'اكتب اسم الكتاب…' };
+const SUB = () => (state.type === 'manual' ? T('اكتب بيانات العمل بنفسك، ثم صنّفه.', "Write the work's details yourself, then rate it.") : T('اختر النوع، ثم ابحث عن العمل باسمه.', 'Pick the type, then search for the work by name.'));
 let stage = 'work';
 let key = null;
 const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
@@ -34,7 +40,6 @@ const hasWork = () => !isIntro();   // manual counts as soon as it's chosen
 
 // A work was picked from the search (ui.js selectItem), or the panel was redrawn (renderControls)
 export function syncStages() {
-    if (EN) return;
     build();
     const k = state.type + '|' + (state.meta.id || '');
     if (k !== key) { key = k; stage = state.meta.id ? 'rate' : 'work'; paint(true); return; }
@@ -42,7 +47,7 @@ export function syncStages() {
 }
 
 export function showStage(s) {
-    if (EN || (s !== 'work' && !hasWork())) return;
+    if (s !== 'work' && !hasWork()) return;
     stage = s; paint(true);
 }
 
@@ -55,8 +60,8 @@ function build() {
     tsec?.querySelector('.control-row:not(.type-row)')?.classList.add('st-tpl');
 
     const nav = document.createElement('nav');
-    nav.className = 'st-steps'; nav.setAttribute('aria-label', 'مراحل التصنيف');
-    nav.innerHTML = STAGES.map(([s, l], i) => `${i ? '<i aria-hidden="true">←</i>' : ''}<button type="button" class="st-${s}" data-s="${s}">${l}</button>`).join('');
+    nav.className = 'st-steps'; nav.setAttribute('aria-label', T('مراحل التصنيف', 'Rating steps'));
+    nav.innerHTML = STAGES.map(([s, l], i) => `${i ? `<i aria-hidden="true">${NEXT}</i>` : ''}<button type="button" class="st-${s}" data-s="${s}">${l}</button>`).join('');
     nav.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b && !b.disabled) showStage(b.dataset.s); });
     aside.prepend(nav);
     // Phones: the step bar stays pinned just under the pinned card (guided.css reads --stage-h)
@@ -72,8 +77,8 @@ function build() {
     // العمل: a heading, the types as tiles (they click the real dropdown items), and the guide as one line
     const intro = document.createElement('div');
     intro.className = 'st-intro';
-    intro.innerHTML = `<h2 class="st-h">ما الذي تصنّفه؟</h2><p class="st-sub">اختر النوع، ثم ابحث عن العمل باسمه.</p>
-        <div class="st-types" role="group" aria-label="نوع المحتوى">${TYPES.map(([v, l, svg]) =>
+    intro.innerHTML = `<h2 class="st-h">${T('ما الذي تصنّفه؟', 'What are you rating?')}</h2><p class="st-sub">${SUB()}</p>
+        <div class="st-types" role="group" aria-label="${T('نوع المحتوى', 'Content type')}">${TYPES.map(([v, l, svg]) =>
             `<button type="button" data-type="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${menuName(v) || l}</span></button>`).join('')}</div>
         <p class="st-cover" aria-live="polite"></p>`;
     work.after(intro);
@@ -86,22 +91,22 @@ function build() {
         if (b) document.querySelector(`#type-dropdown .dropdown-item[data-value="${b.dataset.type}"]`)?.click();
     });
     wsec?.insertAdjacentHTML('afterend', `<a href="#" class="st-guide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h4a2 2 0 0 1 2 2v8.5a1.5 1.5 0 0 0-1.5-1.5h-4.5zM13.5 3h-4a2 2 0 0 0-1.5.7M13.5 3v9h-4.5A1.5 1.5 0 0 0 8 13.5"/></svg>
-        <span>أول مرة تصنّف؟ <b>اقرأ دليل التصنيف المحافظ</b></span><i>←</i></a>`);
+        <span>${T('أول مرة تصنّف؟ <b>اقرأ دليل التصنيف المحافظ</b>', 'First time rating? <b>Read the conservative rating guide</b>')}</span><i>${NEXT}</i></a>`);
     aside.querySelector('.st-guide').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('open-info-modal')?.click(); });
 
     // العمل with a work already picked (came back via «تغيير»): show it, with the way on
-    wsec?.insertAdjacentHTML('beforeend', '<div class="st-picked"><p class="st-pk">اخترت</p><div class="st-workline st-pickline"></div><button type="button" class="st-next" data-go="rate">التالي: التصنيف ←</button></div>');
+    wsec?.insertAdjacentHTML('beforeend', `<div class="st-picked"><p class="st-pk">${T('اخترت', 'You picked')}</p><div class="st-workline st-pickline"></div><button type="button" class="st-next" data-go="rate">${T('التالي: التصنيف', 'Next: rating')} ${NEXT}</button></div>`);
     // العمل (manual): a "next" under the form, since nothing is picked from a search
     document.getElementById('manual-panel')?.insertAdjacentHTML('afterend',
-        '<button type="button" class="st-next st-next-manual" data-go="rate">التالي: التصنيف ←</button>');
+        `<button type="button" class="st-next st-next-manual" data-go="rate">${T('التالي: التصنيف', 'Next: rating')} ${NEXT}</button>`);
     // التصنيف (choose-it-yourself mode): a "next" under the panel; the guided summary has its own
     document.querySelector('.ratings-section')?.insertAdjacentHTML('beforeend',
-        '<button type="button" class="st-next st-next-rate" data-go="card">التالي: البطاقة ←</button>');
+        `<button type="button" class="st-next st-next-rate" data-go="card">${T('التالي: البطاقة', 'Next: the card')} ${NEXT}</button>`);
     // البطاقة: what was rated (with «تعديل»), then the card's look, name and score, then export
     tsec?.insertAdjacentHTML('beforebegin', '<div class="st-cardsum"></div>');
     const btns = document.createElement('div');
     btns.className = 'st-cardbtns';
-    btns.innerHTML = '<button type="button" class="st-next" data-click="export-btn">صدّر البطاقة ↓</button><button type="button" class="st-next ghost" data-click="copy-btn">نسخ الصورة</button>';
+    btns.innerHTML = `<button type="button" class="st-next" data-click="export-btn">${T('صدّر البطاقة', 'Export the card')} ↓</button><button type="button" class="st-next ghost" data-click="copy-btn">${T('نسخ الصورة', 'Copy image')}</button>`;
     (aside.querySelector('.phone-links') || aside.lastElementChild).before(btns);
 
     aside.addEventListener('click', (e) => {
@@ -120,7 +125,7 @@ function paint(moved) {
     document.body.classList.add('st-on', 'st-on-' + stage);
     document.body.classList.toggle('st-manual', state.type === 'manual');   // nothing to pick: the form has its own «التالي»
     const sub = document.querySelector('.st-intro .st-sub');
-    if (sub) sub.textContent = state.type === 'manual' ? 'اكتب بيانات العمل بنفسك، ثم صنّفه.' : 'اختر النوع، ثم ابحث عن العمل باسمه.';
+    if (sub) sub.textContent = SUB();
     const at = STAGES.findIndex(([s]) => s === stage);
     aside.querySelectorAll('.st-steps button').forEach((b, i) => {
         b.classList.toggle('on', i === at);
@@ -137,18 +142,20 @@ function paint(moved) {
     // The picked work, with «تغيير» back to العمل
     const typeName = menuName(state.type);
     const meta = [typeName, state.meta.year, state.meta.stats].filter(Boolean).join(' · ');
-    const title = state.meta.title || (state.type === 'manual' ? 'بلا عنوان' : '');
+    const title = state.meta.title || (state.type === 'manual' ? T('بلا عنوان', 'Untitled') : '');
     aside.querySelectorAll('.st-workline').forEach(wl => fillWork(wl, title, meta));
 
     // البطاقة: one line on what was rated
     const n = CATEGORIES.Mawjoodat.filter(c => parseInt(state.ratings[c.id], 10) > 0).length;
     const nb = Object.values(state.badges).filter(Boolean).length;
-    const cats = n === 0 ? 'خالٍ من كل الفئات' : n === 1 ? 'فئة واحدة' : n === 2 ? 'فئتان' : `${n} فئات`;
-    const bad = nb === 0 ? 'بلا شارات' : nb === 1 ? 'شارة واحدة' : nb === 2 ? 'شارتان' : `${nb} شارات`;
+    const cats = EN ? (n === 0 ? 'free of every category' : n === 1 ? '1 category' : `${n} categories`)
+        : n === 0 ? 'خالٍ من كل الفئات' : n === 1 ? 'فئة واحدة' : n === 2 ? 'فئتان' : `${n} فئات`;
+    const bad = EN ? (nb === 0 ? 'no badges' : nb === 1 ? '1 badge' : `${nb} badges`)
+        : nb === 0 ? 'بلا شارات' : nb === 1 ? 'شارة واحدة' : nb === 2 ? 'شارتان' : `${nb} شارات`;
     const f = state.finished;
-    const fin = f === true ? 'أكملته' : f === 'ongoing' ? 'العمل مستمر' : f === false ? 'تصنيف أولي' : 'لم تجب عن «هل أكملته؟»';
-    aside.querySelector('.st-cardsum').innerHTML = `<div class="st-sumline"><span>تصنيفك: <b>${cats} · ${bad} · ${fin}</b></span><a href="#" data-go="rate">تعديل</a></div>
-        <p class="st-note">اختر شكل البطاقة، وأضف اسمك وتقييمك إن أردت، ثم صدّرها.</p>`;
+    const fin = f === true ? T('أكملته', 'finished') : f === 'ongoing' ? T('العمل مستمر', 'ongoing') : f === false ? T('تصنيف أولي', 'preliminary') : T('لم تجب عن «هل أكملته؟»', '"Did you finish it?" not answered');
+    aside.querySelector('.st-cardsum').innerHTML = `<div class="st-sumline"><span>${T('تصنيفك', 'Your rating')}: <b>${cats} · ${bad} · ${fin}</b></span><a href="#" data-go="rate">${T('تعديل', 'Edit')}</a></div>
+        <p class="st-note">${T('اختر شكل البطاقة، وأضف اسمك وتقييمك إن أردت، ثم صدّرها.', "Pick the card's look, add your name and score if you like, then export it.")}</p>`;
 
     if (moved) {
         // Bring the stage's start into view: on phones just below the pinned card (the step bar,
@@ -164,7 +171,7 @@ function paint(moved) {
 function fillWork(wl, title, meta) {
     const pick = wl.classList.contains('st-pickline');
     wl.innerHTML = `${state.meta.poster ? `<img src="${state.meta.poster}" alt="">` : '<span class="st-noimg"></span>'}
-        <div><b></b><small></small>${pick && state.meta.genre ? '<em></em>' : ''}</div>${pick ? '' : '<a href="#" data-go="work">تغيير</a>'}`;
+        <div><b></b><small></small>${pick && state.meta.genre ? '<em></em>' : ''}</div>${pick ? '' : `<a href="#" data-go="work">${T('تغيير', 'Change')}</a>`}`;
     if (wl.querySelector('em')) wl.querySelector('em').textContent = state.meta.genre;
     wl.querySelector('img')?.addEventListener('error', (e) => e.target.replaceWith(Object.assign(document.createElement('span'), { className: 'st-noimg' })));
     wl.querySelector('b').textContent = title;

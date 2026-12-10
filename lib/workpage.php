@@ -16,6 +16,7 @@ require_once __DIR__ . '/works.php';
 require_once __DIR__ . '/guide.php';
 require_once __DIR__ . '/community.php';
 require_once __DIR__ . '/details.php';
+require_once __DIR__ . '/ai.php';
 
 const WORK_PAGE_TYPES = ['anime', 'manga', 'movie', 'tv', 'game', 'book'];
 const WORK_PAGE_TTL = 60;
@@ -157,9 +158,13 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $s = $pdo->prepare("SELECT id, content_type, content_id, title, rater_count FROM works WHERE id = ?");
     $s->execute([$id]);
     $w = $s->fetch(PDO::FETCH_ASSOC);
-    if (!$w || (int)$w['rater_count'] < 1 || !in_array($w['content_type'], WORK_PAGE_TYPES, true)) return false;
+    if (!$w || !in_array($w['content_type'], WORK_PAGE_TYPES, true)) return false;
+    // A page needs a visitor's rating or an AI rating (lib/ai.php)
+    $ai = aiResult($pdo, $id, $w['content_type'] === 'game');
+    if ((int)$w['rater_count'] < 1 && !$ai) return false;
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
-    if ($result['total'] < 1) return false;
+    if ($result['total'] < 1 && !$ai) return false;
+    $result['ai'] = $ai;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
     $result['since'] = wpSince($pdo, $id, $w['content_type'], $details, $result);
     // The tool's search (anime/manga) returns AniList ids: link with one when the work has it, so the
@@ -275,6 +280,10 @@ function wpText($en)
                 'VIDEO_GAME' => 'Video game', 'NOVEL' => 'Novel', 'WEB_NOVEL' => 'Web novel', 'DOUJINSHI' => 'Doujinshi', 'ANIME' => 'Anime',
                 'GAME' => 'Game', 'COMIC' => 'Comic', 'MULTIMEDIA_PROJECT' => 'Multimedia project', 'PICTURE_BOOK' => 'Picture book', 'LIVE_ACTION' => 'Live action', 'OTHER' => 'Other'],
         ],
+        'no_ratings' => 'No ratings yet', 'ai_label' => 'Starter AI rating', 'ai_none' => 'No visitor ratings yet.',
+        'ai_some' => 'Until visitors have a result: {n} of {min} so far.', 'ai_wait' => 'Until visitors have a result.', 'grade_details' => 'Details', 'grade_clear' => 'None of the content categories', 'ai_vary' => 'Raters may differ by one level on close calls.',
+        'ai_fold' => 'AI rating', 'all_clear_ai' => 'The AI rating found none of the content categories in it.', 'ai_why' => 'Why this level?', 'ai_short' => 'AI rating',
+        'ai_about' => 'Written by an AI from published sources, following the guide, and checked by a second AI.',
         'badge_names' => ['nomusic' => 'No music', 'noprofanity' => 'No profanity', 'noaffairs' => 'No dating/affairs'],
         'flag_names' => ['kufr' => 'Blasphemy', 'sex' => 'Sexual content', 'nudity' => 'Nudity', 'vices' => 'Vices',
             'magic' => 'Magic', 'lgbt' => 'LGBTQ+ themes', 'gore' => 'Disturbing', 'addiction' => 'Addictive design',
@@ -332,6 +341,10 @@ function wpText($en)
                 'VIDEO_GAME' => 'لعبة فيديو', 'NOVEL' => 'رواية', 'WEB_NOVEL' => 'رواية ويب', 'DOUJINSHI' => 'دوجينشي', 'ANIME' => 'أنمي',
                 'GAME' => 'لعبة', 'COMIC' => 'قصص مصورة', 'MULTIMEDIA_PROJECT' => 'مشروع متعدد الوسائط', 'PICTURE_BOOK' => 'كتاب مصور', 'LIVE_ACTION' => 'عمل حي', 'OTHER' => 'أخرى'],
         ],
+        'no_ratings' => 'لا تقييمات بعد', 'ai_label' => 'تقدير آلي مبدئي', 'ai_none' => 'لا تقييمات من الزوار بعد.',
+        'ai_some' => 'حتى يكتمل تقييم الزوار: {n} من {min} حتى الآن.', 'ai_wait' => 'حتى يكتمل تقييم الزوار.', 'grade_details' => 'التفاصيل', 'grade_clear' => 'لا شيء من فئات المحتوى', 'ai_vary' => 'قد يختلف المقيّمون في الحالات القريبة بدرجة.',
+        'ai_fold' => 'التقدير الآلي', 'all_clear_ai' => 'لم يجد التقدير الآلي فيه شيئًا من فئات المحتوى.', 'ai_why' => 'لماذا هذه الدرجة؟', 'ai_short' => 'تقدير آلي',
+        'ai_about' => 'كتبه ذكاء اصطناعي من مصادر منشورة وفق الدليل، وراجعه ذكاء ثانٍ.',
         'badge_names' => ['nomusic' => 'لا موسيقى', 'noprofanity' => 'لا ألفاظ نابية', 'noaffairs' => 'لا علاقات حب'],
         'flag_names' => ['kufr' => 'كفريات', 'sex' => 'جنس', 'nudity' => 'تعري', 'vices' => 'مفاسد', 'magic' => 'سحر',
             'lgbt' => 'شذوذ', 'gore' => 'صادم', 'addiction' => 'إدمانيات', 'lootbox' => 'قمار', 'p2w' => 'تبذير'],
@@ -613,6 +626,96 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
 }
 
 /**
+ * The grade under the title: one icon per category in it, coloured by level (core → passing), so it
+ * can be read and quoted at a glance; the rows below hold the breakdown. A split shows the level most
+ * raters picked, dashed (like a level only from raters who didn't finish). Each icon opens its panel.
+ * Shown for a full result (the visitors', or the AI's until they have one); not for a preliminary one.
+ */
+function wpGrade(array $r, array $t, $en)
+{
+    $isAi = !empty($r['ai']) && $r['version'] === null;
+    $g = $isAi ? $r['ai'] : $r;
+    if ($g['version'] === null || $g['prelim']) return '';
+    $items = [];
+    foreach ($g['flags'] as $f => $res) {
+        if ($res['state'] === 'agreed') { $l = $res['level']; $dash = !empty($res['partial']); }
+        else { $l = $res['top'][0]['level']; $dash = true; }
+        if ($l > 0) $items[$f] = [$l, $dash, $res['state'] !== 'agreed'];
+    }
+    uasort($items, fn($a, $b) => $a[0] <=> $b[0]);
+    $src = $isAi ? $t['ai_label'] : $t['visitors'] . ' · ' . wpFill($t['ratings'], ['n' => $r['total']]);
+    $out = '';
+    if ($items) {
+        $out .= '                <ul class="wp-grade">';
+        foreach ($items as $f => [$l, $dash, $split]) {
+            $label = $t['flag_names'][$f] . ': ' . $t['levels'][$l] . ($split ? ' (' . $t['disputed'] . ')' : '');
+            $out .= '<li><button type="button" class="wp-g' . ($dash ? ' wp-g-dash' : '') . '" data-sheet="sheet-' . $f . '" aria-haspopup="dialog" title="' . h($label) . '">'
+                  . '<img src="' . h(wpIcon($f, $l, $en)) . '" alt="' . h($label) . '" width="64" height="64"></button></li>';
+        }
+        $out .= "</ul>\n";
+    } else {
+        $src = $t['grade_clear'] . ' · ' . $src;
+    }
+    return $out . '                <p class="wp-grade-src">' . h($src) . ' · <a href="#rating">' . h($t['grade_details']) . "</a></p>\n";
+}
+
+/** The panel an AI-rated category opens: the level, the AI's reason, what the level means. */
+function wpAiSheet($f, array $res, $note, $isGame, $en, $cta)
+{
+    $t = wpText($en);
+    $name = $t['flag_names'][$f];
+    $l = $res['level'];
+    ob_start();
+?>
+                    <dialog class="wp-sheet" id="sheet-<?= $f ?>" aria-labelledby="sheet-<?= $f ?>-h">
+                        <div class="wp-sheet-in">
+                            <div class="wp-sheet-head">
+                                <img src="<?= h(wpIcon($f, $l, $en)) ?>" alt="" width="60" height="60">
+                                <div>
+                                    <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-l<?= $l ?>"><?= h($t['levels'][$l]) ?></span></h2>
+                                    <p><?= h($t['ai_label']) ?></p>
+                                </div>
+                                <form method="dialog"><button class="wp-sheet-x" aria-label="<?= h($t['close']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+                            </div>
+<?php if ($note !== ''): ?>
+                            <h3><?= h($t['ai_why']) ?></h3>
+                            <p class="wp-ai-why" dir="auto"><?= h($note) ?></p>
+<?php endif; ?>
+                            <div class="wp-meaning">
+                                <h3><?= h(wpFill($t['level_q'], ['level' => $t['levels'][$l]])) ?></h3>
+                                <p><?= h($t['level_help'][$l][$isGame ? 1 : 0]) ?></p>
+                                <p class="wp-ai-about"><?= h($t['ai_about']) ?> <?= h($t['ai_vary']) ?></p>
+                                <a href="<?= $t['guide_url'] ?>"><?= h(wpFill($t['what_counts'], ['name' => $name])) ?></a>
+                            </div>
+                            <a class="wp-sheet-cta" href="<?= h($cta) ?>"><?= h($t['rate_self']) ?></a>
+                        </div>
+                    </dialog>
+<?php
+    return ob_get_clean();
+}
+
+/** After visitors have a result: the AI rating folded into one line that opens to its levels. */
+function wpAiFold(array $ai, $isGame, $en)
+{
+    $t = wpText($en);
+    $in = array_filter($ai['flags'], fn($res) => $res['level'] > 0);
+    uasort($in, fn($a, $b) => $a['level'] <=> $b['level']);
+    $given = array_filter($ai['badges'], fn($b) => $b['given']);
+    $out = '<details class="wp-ai-fold"><summary>' . h($t['ai_fold']) . '</summary>'
+         . '<p class="wp-ai-about">' . h($t['ai_about']) . ' ' . h($t['ai_vary']) . '</p><ul class="wp-chips wp-ai-chips">';
+    foreach ($in as $f => $res) {
+        $note = aiNote($ai, $f, $en);
+        $out .= '<li' . ($note !== '' ? ' title="' . h($note) . '"' : '') . '><img src="' . h(wpIcon($f, $res['level'], $en)) . '" alt="" width="24" height="24" loading="lazy">'
+              . h($t['flag_names'][$f]) . ' <span class="wp-flag-level wp-l' . $res['level'] . '">' . h($t['levels'][$res['level']]) . '</span></li>';
+    }
+    if (!$in) $out .= '<li>' . h($t['all_clear_ai']) . '</li>';
+    foreach ($given as $b => $res) {
+        $out .= '<li class="wp-ai-badge"><img src="' . h(wpIcon($b, 0, $en)) . '" alt="" width="24" height="24" loading="lazy">' . h($t['badge_names'][$b]) . '</li>';
+    }
+    return $out . '</ul></details>';
+}
+
+/**
  * The community result in the short form js/fit.js reads (data-fit="…"): "sex:0 magic:1 gore:0/3".
  * id:level when agreed (0 = not in it), id:a/b for a disputed one (its top two levels), id:? not known yet
  * (a preliminary result). "" = no result yet.
@@ -792,6 +895,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php if ($keyline): ?>
                 <ul class="wp-keyline"><?php foreach ($keyline as $k): ?><li><bdi><?= h($k) ?></bdi></li><?php endforeach; ?></ul>
 <?php endif; ?>
+<?= wpGrade($r, $t, $en) ?>
                 <p class="wp-actions">
                     <a class="wp-cta" href="<?= h($cta) ?>"><?= h($t['cta']) ?></a>
                 </p>
@@ -810,16 +914,25 @@ function renderWorkPage(array $w, array $r, $d, $en)
                     <section class="wp-sec wp-rating" id="rating">
                         <div class="wp-sec-head">
                             <h2><?= h($t['rating_head']) ?></h2>
-                            <span class="wp-count"><?= h($t['visitors']) ?> · <?= h(wpFill($t['ratings'], ['n' => $r['total']])) ?></span>
+                            <span class="wp-count"><?= h($t['visitors']) ?> · <?= h($r['total'] ? wpFill($t['ratings'], ['n' => $r['total']]) : $t['no_ratings']) ?></span>
                         </div>
-<?php if ($r['empty'] > 0): ?>
-                        <p class="wp-note wp-note-empty"><?= h(wpFill($t['empty_note'], ['e' => $r['empty']])) ?></p>
+<?php
+        // Until visitors have a result, the AI rating (if any) takes its place; then it folds into one line
+        $ai = $r['ai'] ?? null;
+        $isAi = $ai && $r['version'] === null;
+        $vis = $r;
+        if ($isAi) $r = $ai;
+?>
+<?php if (!$isAi && $vis['empty'] > 0): ?>
+                        <p class="wp-note wp-note-empty"><?= h(wpFill($t['empty_note'], ['e' => $vis['empty']])) ?></p>
 <?php endif; ?>
 <?php if ($r['version'] === null): ?>
                         <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['current_n'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php else: ?>
                         <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
-<?php   if (!$r['current']): ?>
+<?php   if ($isAi): ?>
+                        <p class="wp-ai-note"><b><?= h($t['ai_label']) ?></b> · <?= h($vis['current_n'] > 0 ? wpFill($t['ai_some'], ['n' => $vis['current_n'], 'min' => COMMUNITY_MIN_VOTES]) : $t[$vis['total'] ? 'ai_wait' : 'ai_none']) ?> <?= h($t['ai_vary']) ?></p>
+<?php   elseif (!$r['current']): ?>
                         <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
 <?php   elseif ($r['prelim']): ?>
                         <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['current_n'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
@@ -832,17 +945,19 @@ function renderWorkPage(array $w, array $r, $d, $en)
         uasort($present, fn($a, $b) => $rank($a) <=> $rank($b));
         $given = array_filter($r['badges'], fn($b) => $b['given']);
         // Most ratings predate new content: said once, next to the first "isn't in it" part shown
-        $since = empty($r['since']) ? '' : ' <span class="wp-since">· ' . h(isset($r['since']['season'])
+        $since = $isAi || empty($r['since']) ? '' : ' <span class="wp-since">· ' . h(isset($r['since']['season'])
             ? wpFill($t['since_season'], ['n' => $r['since']['season'] - 1]) : $t['since_end']) . '</span>';
 ?>
 <?php   if ($present): ?>
                         <ul class="wp-flags">
 <?php     foreach ($present as $f => $res): ?>
 <?php       $agreed = $res['state'] === 'agreed'; ?>
-                            <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
+                            <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?><?= $isAi ? ' wp-flag-ai' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
                                 <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
-<?php       if ($agreed): ?>
+<?php       if ($isAi): ?>
+                                <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
+<?php       elseif ($agreed): ?>
                                 <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['k' => $res['counts'][$res['level']], 'n' => $res['of']])) ?></span>
                                 <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
 <?php       else: ?>
@@ -850,18 +965,18 @@ function renderWorkPage(array $w, array $r, $d, $en)
                                     'b' => $t['levels'][$res['top'][1]['level']], 'kb' => $res['counts'][$res['top'][1]['level']]])) ?></span>
                                 <span class="wp-flag-level"><?= h($t['disputed']) ?></span>
 <?php       endif; ?>
-                                <?= wpVoteBar($res['counts']) ?>
+                                <?= $isAi ? '' : wpVoteBar($res['counts']) ?>
                             </button></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   elseif (!$r['prelim']): ?>
-                        <p class="wp-clear"><?= h($t['all_clear']) ?><?= $since ?></p><?php $since = ''; ?>
+                        <p class="wp-clear"><?= h($t[$isAi ? 'all_clear_ai' : 'all_clear']) ?><?= $since ?></p><?php $since = ''; ?>
 <?php   endif; ?>
 <?php   if ($absent && $present): ?>
                         <h3><?= h($t['absent']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-absent">
 <?php     foreach ($absent as $f => $res): ?>
-                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
+                            <li<?= $isAi ? '' : ' title="' . h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) . '"' ?>><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   endif; ?>
@@ -869,14 +984,16 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <h3><?= h($t['exceptions']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-badges">
 <?php     foreach ($given as $b => $res): ?>
-                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['k'], 'n' => $res['of']])) ?>"><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="28" height="28" loading="lazy"><?= h($t['badge_names'][$b]) ?></li>
+                            <li<?= $isAi ? '' : ' title="' . h(wpFill($t['agree'], ['k' => $res['k'], 'n' => $res['of']])) . '"' ?>><img src="<?= h(wpIcon($b, 0, $en)) ?>" alt="" width="28" height="28" loading="lazy"><?= h($t['badge_names'][$b]) ?></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   endif; ?>
 <?php endif; ?>
+<?php if ($ai && !$isAi) echo wpAiFold($ai, $type === 'game', $en); ?>
                         <p class="wp-help"><a href="<?= $t['guide_url'] ?>"><?= h($t['guide']) ?></a></p>
                     </section>
-<?php if ($r['version'] !== null) foreach ($present as $f => $res) echo wpSheet($f, $res, $r['votes'], $type === 'game', $en, $cta); ?>
+<?php if ($r['version'] !== null) foreach ($present as $f => $res) echo $isAi ? wpAiSheet($f, $res, aiNote($ai, $f, $en), $type === 'game', $en, $cta)
+                                                                          : wpSheet($f, $res, $r['votes'], $type === 'game', $en, $cta); ?>
 
 <?php if ($synText !== ''): ?>
                     <section class="wp-sec wp-synopsis" id="story">

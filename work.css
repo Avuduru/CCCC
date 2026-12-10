@@ -3,7 +3,7 @@
    backdrop, chips for the key facts, the button pinned to the bottom. */
 
 /* ── Hero ── */
-.wp-hero { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 1fr auto auto;
+.wp-hero { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 1fr auto auto auto auto;
     column-gap: 28px; margin: 18px 0 0; padding: 28px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--ink-2); overflow: hidden; isolation: isolate; }
 .wp-nocover { grid-template-columns: minmax(0, 1fr); }
@@ -22,6 +22,15 @@
 .wp-keyline { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; }
 .wp-keyline li { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08);
     font-family: var(--font-body); font-size: 14px; color: var(--text-0); white-space: nowrap; }
+/* the grade: what's in it at a glance, one icon per category (lib/workpage.php wpGrade) */
+.wp-grade { grid-column: 2; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
+.wp-nocover .wp-grade, .wp-nocover .wp-grade-src { grid-column: 1; }
+.wp-g { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.wp-g img { display: block; width: 64px; height: 64px; border-radius: 7px; }
+.wp-g:hover img { filter: brightness(1.1); }
+.wp-g-dash { outline: 2px dashed var(--text-1); outline-offset: 2px; }
+.wp-grade-src { grid-column: 2; margin: 8px 0 0; font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
+.wp-grade-src a { color: var(--acc); }
 .wp-actions { margin: 20px 0 0; }
 .wp-cta { display: inline-block; padding: 12px 26px; background: var(--acc); color: var(--ink-0); border-radius: 6px;
     text-decoration: none; font-size: 21px; font-weight: 700; text-align: center; }
@@ -133,6 +142,25 @@ html.sheet-open { overflow: hidden; }
 /* «حسب تقييمات حتى الموسم 4»: most ratings predate new content (lib/workpage.php wpSince) */
 .wp-since { color: #6fb4ff; font-weight: 400; font-size: .85em; }
 .wp-badges li { color: var(--text-0); border-color: color-mix(in srgb, #3fbf5a 35%, var(--line)); background: color-mix(in srgb, #3fbf5a 8%, var(--ink-2)); }
+
+/* «تقدير آلي»: an AI rating stands in until visitors have a result (lib/ai.php), then folds into one line */
+.wp-ai-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 6px; font-family: var(--font-body); font-size: 14px; line-height: 1.8;
+    color: var(--text-1); background: color-mix(in srgb, var(--accent-blue) 7%, var(--ink-2));
+    border: 1px solid color-mix(in srgb, var(--accent-blue) 28%, var(--line)); }
+.wp-ai-note b { color: var(--accent-blue); font-weight: 700; }
+.wp-flag-ai { padding-top: 10px; padding-bottom: 10px; }
+.wp-flag-ai .wp-flag-name { grid-row: 1 / span 2; align-self: center; }
+.wp-ai-why { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.8; color: var(--text-0); }
+.wp-ai-about { margin: 8px 0 0; font-family: var(--font-body); font-size: 12.5px; line-height: 1.7; color: var(--text-2); }
+.wp-ai-fold { margin-top: 18px; }
+.wp-ai-fold summary { display: inline-block; cursor: pointer; list-style: none; font-family: var(--font-body); font-size: 14px;
+    color: var(--accent-blue); border-bottom: 1px dashed currentColor; }
+.wp-ai-fold summary::-webkit-details-marker { display: none; }
+.wp-ai-fold[open] summary { margin-bottom: 4px; }
+.wp-ai-fold .wp-ai-about { margin: 6px 0 10px; }
+.wp-ai-chips .wp-flag-level { font-size: 13px; padding: 1px 8px; }
+.wp-ai-chips img { width: 24px; height: 24px; object-fit: contain; }
+.wp-ai-badge { color: var(--text-0); border-color: color-mix(in srgb, #3fbf5a 35%, var(--line)) !important; }
 .wp-badges img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
 
 /* ── Synopsis, folded when long (no script: a checkbox + label) ── */
@@ -188,6 +216,7 @@ html.sheet-open { overflow: hidden; }
     .wp h1 { font-size: 30px; margin-bottom: 4px; text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
     .wp-alt { font-size: 13px; }
     .wp-keyline { grid-column: 1 / -1; margin-top: 16px; }
+    .wp-grade, .wp-grade-src { grid-column: 1 / -1; }
     .wp-keyline li { font-size: 13px; padding: 4px 11px; background: var(--ink-3); border-color: var(--line); }
 
     /* the button floats just above the tab bar */

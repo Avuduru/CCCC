@@ -26,7 +26,7 @@ function libText($en)
         'types' => ['anime' => 'Anime', 'movie' => 'Movies', 'tv' => 'TV', 'game' => 'Games', 'manga' => 'Manga', 'book' => 'Books'],
         'top' => 'Most rated',
         'recent' => 'Rated recently', 'see_all' => 'See all',
-        'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings',
+        'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings', 'ai' => 'AI rating',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
         'first' => 'Not here? Be the first to rate it', 'first_lead' => 'Search “{q}” in the sources, as:',
         'empty' => 'Nothing here yet.', 'page' => 'Page {p} of {n}', 'prev' => 'Previous', 'next' => 'Next',
@@ -44,7 +44,7 @@ function libText($en)
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
         'top' => 'الأكثر تقييمًا',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
-        'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر',
+        'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر', 'ai' => 'تقدير آلي',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
         'first' => 'لم تجده؟ كن أول من يقيّمه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
         'empty' => 'لا شيء هنا بعد.', 'page' => 'صفحة {p} من {n}', 'prev' => 'السابق', 'next' => 'التالي',
@@ -181,7 +181,10 @@ function libRedirect($to)
 function libWorks(PDO $pdo, $q = '')
 {
     $types = "'" . implode("','", WORK_PAGE_TYPES) . "'";
-    $sql = "SELECT id, content_type, content_id, title FROM works WHERE rater_count >= 1 AND content_type IN ($types)";
+    // Works visitors rated, and works with an AI rating (lib/ai.php: shown until visitors have a result)
+    $ai = aiRows($pdo);
+    $aiIds = $ai ? ' OR id IN (' . implode(',', array_map('intval', array_keys($ai))) . ')' : '';
+    $sql = "SELECT id, content_type, content_id, title FROM works WHERE (rater_count >= 1$aiIds) AND content_type IN ($types)";
     $args = [];
     if ($q !== '') {
         if (normTitle($q) === '') return [];   // only symbols / emoji: nothing to look for (not "everything")
@@ -208,9 +211,14 @@ function libWorks(PDO $pdo, $q = '')
         $works[$id]['last'] = max($works[$id]['last'], (int)$row['ts']);
     }
     foreach ($works as $id => &$w) {
-        if (!$w['rows']) { unset($works[$id]); continue; }
+        if (!$w['rows'] && !isset($ai[$id])) { unset($works[$id]); continue; }
         $w['n'] = count($w['rows']);
         $w['r'] = summarizeVotes($w['rows'], $w['type'] === 'game', GUIDE_VERSION);
+        $w['ai'] = false;
+        if ($w['r']['version'] === null && isset($ai[$id])) {   // no visitor result yet: the AI's
+            $w['r'] = aiShape($ai[$id], $w['type'] === 'game');
+            $w['ai'] = true;
+        }
         unset($w['rows']);
     }
     unset($w);
@@ -333,7 +341,8 @@ function libCard(array $w, $d, $en, array $L, $row = false)
     $t = wpText($en);
     $fit = wpFitAttr($w['r']);
     $year = $d['year'] ?? null;
-    $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . libRatings($w['n'], $L);
+    $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . ($w['n'] ? libRatings($w['n'], $L) : $L['ai'])
+          . (!empty($w['ai']) && $w['n'] ? ' · ' . $L['ai'] : '');
     $line = $fit === '' ? '<span class="fit-line fit-few">' . h($L['few']) . '</span>' : '<span class="fit-line"></span>';
     return '<li class="lb-card' . ($row ? ' lb-row' : '') . '"' . ($fit !== '' ? ' data-fit="' . h($fit) . '"' : '') . '>'
         . '<a href="' . h(workPath($w['type'], $w['id'], $w['title'], $en)) . '">'

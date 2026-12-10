@@ -345,8 +345,10 @@ database don't care where a book came from.
   gave, else the title. A single exact title match (listed first) becomes the work's book id
   (`works.content_type` → `book`, a `work_sources` row, the book's own title); several, or a book someone
   already rated under its own id, is marked `unsure` with the candidate. **The owner decides `unsure` ones**
-  in the database: set `status` to `confirm` (link it at the next run) or `reject` (keep waiting; that
-  candidate is never offered again). Nothing found: tried again after 1, 2, 4 … days (at most 30), `gave_up`
+  on the home dashboard ("Books to check", Yes / No; a quiet Telegram message when one appears), through
+  `type=book_check`: locked by `OWNER_KEY`, answers 404 without it. Yes links it at once (`confirm`); if that
+  book already has its own work, it's marked `duplicate` (two works, one book: joined later, no rating moved).
+  No (`reject`) keeps it waiting, and that candidate is never offered again. Nothing found: tried again after 1, 2, 4 … days (at most 30), `gave_up`
   after 8 tries. `type=stats` shows the counts per status (`books_waiting`).
 - **Goodreads** has no API and its robots.txt forbids `/search`, so it's never searched. It's read only for a
   pasted link and for the one gap-filling look per rated book (above): a normal browser User-Agent, at most
@@ -363,6 +365,7 @@ database don't care where a book came from.
 | `STEAMGRIDDB_KEY` | Game covers | [steamgriddb.com](https://www.steamgriddb.com) → Preferences → API |
 | `HARDCOVER_TOKEN` | Books, first source | [hardcover.app/account/api](https://hardcover.app/account/api) (the token after "Bearer"; either form works). Free: 60 calls/min, 5,000/day; the site stays under 50/min and 4,500/day |
 | `GOOGLE_BOOKS_KEY` | Books, second source | Google Cloud console → APIs & Services → Books API → Credentials → API key (restrict it to the Books API). Free: about 1,000 calls/day; the site stays under 900 |
+| `OWNER_KEY` | *(optional)* the owner's home dashboard: "Books to check" (`type=book_check`). Put the same value in the dashboard's `dash.env`. Unset or under 32 characters = off | You: `openssl rand -hex 32` |
 | `APP_ENV` | `local` on your machine, `production` on the server | — |
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` | Saving classifications to MySQL (`DB_HOST` can include `:port`) | Your database |
 | `DB_TLS` | *(optional)* encrypt the DB connection: `prefer` (default; plain if TLS fails, logged), `require` (TLS or no connection), `off`. The server certificate isn't verified (CranL's is self-signed and regenerated) | You |

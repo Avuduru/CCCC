@@ -777,10 +777,11 @@ $STEAMGRIDDB_KEY = getenv('STEAMGRIDDB_KEY') ?: '';
 $DEEPL_KEY = getenv('DEEPL_KEY') ?: '';
 $GOOGLE_BOOKS_KEY = getenv('GOOGLE_BOOKS_KEY') ?: ''; // Book search, second source (lib/books.php)
 $HARDCOVER_TOKEN = hcToken();                          // Book search, first source (lib/books.php)
+$OWNER_KEY = getenv('OWNER_KEY') ?: '';                // The owner's home dashboard only (book_check)
 
 // Safety net: no response may ever carry one of our API keys (e.g. inside an upstream
 // pagination URL or error message). Every byte we send passes through this filter.
-$secrets = array_values(array_filter([$TMDB_KEY, $RAWG_KEY, $STEAMGRIDDB_KEY, $DEEPL_KEY, $GOOGLE_BOOKS_KEY, $HARDCOVER_TOKEN, getenv('DB_PASS') ?: ''],
+$secrets = array_values(array_filter([$TMDB_KEY, $RAWG_KEY, $STEAMGRIDDB_KEY, $DEEPL_KEY, $GOOGLE_BOOKS_KEY, $HARDCOVER_TOKEN, $OWNER_KEY, getenv('DB_PASS') ?: ''],
     function ($s) { return strlen($s) >= 8; }));
 if ($secrets) {
     ob_start(function ($buffer) use ($secrets) { return str_replace($secrets, '[redacted]', $buffer); });
@@ -818,7 +819,7 @@ if (!$type) {
 }
 
 // Ensure query is present for API searches
-$needsQuery = !in_array($type, ['log', 'stats', 'lookup']);
+$needsQuery = !in_array($type, ['log', 'stats', 'lookup', 'book_check']);
 if (!is_string($query) || !is_string($type) || ($needsQuery && $query === '')) {
     http_response_code(400);
     echo json_encode(['error' => 'Missing query parameter']);
@@ -1211,6 +1212,63 @@ switch ($type) {
         $out = json_encode(['docs' => $b ? [$b] : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if ($b) cachePut('book', $ckey, $out, 7 * 86400);
         echo $out;
+        exit;
+
+    case 'book_check':
+        // The owner's home dashboard: hand-entered books the daily look-up isn't sure about
+        // (book_waiting 'unsure'), and the owner's yes / no. Locked by OWNER_KEY (CranL Environment,
+        // the same value in the dashboard's dash.env), sent as the X-Owner-Key header.
+        // No key set (or shorter than 32 characters), or the wrong one: answers as if it didn't exist.
+        // A long random key can't be guessed, so there's nothing to rate-limit.
+        $given = $_SERVER['HTTP_X_OWNER_KEY'] ?? '';
+        if (strlen($OWNER_KEY) < 32 || !is_string($given) || $given === '' || !hash_equals($OWNER_KEY, $given)) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Not found']);
+            exit;
+        }
+        $pdo = getDB();
+        if (!$pdo) { http_response_code(503); echo json_encode(['error' => 'No database']); exit; }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // {"work_id": 123, "answer": "yes" | "no"}: yes = link it to the found book, no = keep looking (not that one)
+            $in = json_decode(file_get_contents('php://input', false, null, 0, 1025), true);
+            $wid = (int)($in['work_id'] ?? 0);
+            $ans = $in['answer'] ?? '';
+            if ($wid < 1 || !in_array($ans, ['yes', 'no'], true)) {
+                http_response_code(400);
+                echo json_encode(['error' => 'work_id and answer (yes/no) needed']);
+                exit;
+            }
+            $st = $pdo->prepare("UPDATE book_waiting SET status = ? WHERE work_id = ? AND status = 'unsure'");
+            $st->execute([$ans === 'yes' ? 'confirm' : 'reject', $wid]);
+            if (!$st->rowCount()) { http_response_code(409); echo json_encode(['error' => 'Not waiting for an answer']); exit; }
+            $done = bookWaitRun($pdo);   // apply it now (answers go first), not at tomorrow's run
+            echo json_encode(['work_id' => $wid, 'result' => $done[$wid] ?? 'saved']);
+            exit;
+        }
+        $rows = [];
+        try {
+            $q = $pdo->query("SELECT bw.work_id, bw.title, bw.link, bw.candidate, bw.candidate_title, bw.candidate_author,
+                                     bw.updated_at, w.rater_count
+                              FROM book_waiting bw JOIN works w ON w.id = bw.work_id
+                              WHERE bw.status = 'unsure' ORDER BY bw.updated_at LIMIT 20");
+            foreach ($q as $r) {
+                $b = $r['candidate'] ? bookById($r['candidate']) : null;   // a few a month: cheap
+                $rows[] = [
+                    'work_id' => (int)$r['work_id'], 'typed' => $r['title'], 'link' => $r['link'],
+                    'raters' => (int)$r['rater_count'], 'since' => $r['updated_at'],
+                    'found' => ['id' => $r['candidate'], 'title' => $b['title'] ?? $r['candidate_title'],
+                                'author' => $b['author_name'][0] ?? $r['candidate_author'],
+                                'year' => $b['first_publish_year'] ?? null, 'url' => $b['url'] ?? null,
+                                'cover' => $b['thumb_url'] ?? ($b['cover_url'] ?? null),
+                                'source' => bookSourceName((string)$r['candidate']),
+                                // already someone's own work under that id: yes stays "unsure" (a duplicate)
+                                'taken' => (bool)findWorkId($pdo, 'book', (string)$r['candidate'])],
+                ];
+            }
+        } catch (PDOException $e) {
+            error_log('CCCC book_check: ' . $e->getMessage());   // migration 008 not run yet: nothing to show
+        }
+        echo json_encode(['unsure' => $rows], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
 
     case 'log':

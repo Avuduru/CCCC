@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS book_waiting (
     work_id          INT UNSIGNED NOT NULL PRIMARY KEY,
     title            VARCHAR(500) NOT NULL,
     link             VARCHAR(1000) NULL,
-    status           VARCHAR(12)  NOT NULL DEFAULT 'waiting',   -- waiting | unsure | confirm | reject | linked | gave_up
+    status           VARCHAR(12)  NOT NULL DEFAULT 'waiting',   -- waiting | unsure | confirm | reject | linked | duplicate | gave_up
     candidate        VARCHAR(255) NULL,                         -- unsure/confirm: the source id we think it is
     candidate_title  VARCHAR(500) NULL,
     candidate_author VARCHAR(300) NULL,

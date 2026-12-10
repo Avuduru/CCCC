@@ -623,6 +623,14 @@ function bookWaitOne(PDO $pdo, array $r, callable $set, array &$done)
 {
     $id = (int)$r['work_id'];
     if ($r['status'] === 'confirm') {
+        // The owner says it's that book, but it already has its own work: the same book twice, kept for a
+        // later merge (asking again would never end)
+        $other = $r['candidate'] ? findWorkId($pdo, 'book', (string)$r['candidate']) : null;
+        if ($other && $other !== $id) {
+            $set($id, "status = 'duplicate'");
+            $done[$id] = "duplicate of work $other";
+            return;
+        }
         $b = $r['candidate'] ? bookById($r['candidate']) : null;
         if ($b && bookWaitLink($pdo, $id, $b)) { $done[$id] = 'linked (owner)'; return; }
         $set($id, "status = 'unsure'");   // couldn't read it now / duplicate: stays with the owner

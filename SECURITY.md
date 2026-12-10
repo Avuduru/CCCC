@@ -39,6 +39,10 @@ Everything else is static HTML/CSS/JS.
   A pasted book link (`type=book_link`) is never fetched as given: only known hosts are read, and only
   through addresses the server builds from the id it parsed out of the link (a Hardcover slug, a Google
   volume id, an Open Library key, a Goodreads number). So a request can't be steered to other upstream endpoints.
+- **The one owner-only endpoint** (`type=book_check`: list the hand-entered books waiting for a yes/no, and answer
+  one) needs the `X-Owner-Key` header equal to `OWNER_KEY` (32+ random characters, compared with `hash_equals`);
+  without it, it answers 404 like an unknown address. `OWNER_KEY` is in the response redaction list. Only the
+  owner's home dashboard (LAN only) holds the key; its answer button refuses form posts and other sites' Origin.
 - **AniList** search text is passed as a GraphQL **variable**, never spliced into the query.
 - **Work pages** — the address is parsed to a type from a fixed list and a number; anything else is a 404.
   Every stored text (titles were typed by visitors on manual works, or come from a source) goes through

@@ -5,12 +5,15 @@
 --   book with that source id (status 'linked');
 --   a likely match that isn't certain -> 'unsure', with the candidate, for the owner to confirm:
 --   set status to 'confirm' (link it) or 'reject' (keep waiting, never offer that candidate again);
+--   the owner answers on the home dashboard (proxy.php type=book_check, locked by OWNER_KEY);
+--   confirmed, but that book already has its own work (rated under its real id) -> 'duplicate': the
+--   same book on two works, left for a later merge (ratings are never moved or deleted here);
 --   nothing yet -> tried again later, less often each time; 'gave_up' after BOOK_WAIT_TRIES tries.
 CREATE TABLE IF NOT EXISTS book_waiting (
     work_id          INT UNSIGNED NOT NULL PRIMARY KEY,
     title            VARCHAR(500) NOT NULL,
     link             VARCHAR(1000) NULL,
-    status           VARCHAR(12)  NOT NULL DEFAULT 'waiting',   -- waiting | unsure | confirm | reject | linked | gave_up
+    status           VARCHAR(12)  NOT NULL DEFAULT 'waiting',   -- waiting | unsure | confirm | reject | linked | duplicate | gave_up
     candidate        VARCHAR(255) NULL,                         -- unsure/confirm: the source id we think it is
     candidate_title  VARCHAR(500) NULL,
     candidate_author VARCHAR(300) NULL,

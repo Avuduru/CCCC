@@ -24,8 +24,8 @@ const EX = {  // short "counts / doesn't count" examples per category, from the 
 };
 const LV = { 1: t('level.1'), 2: t('level.2'), 3: t('level.3') };
 // How much of the work each level covers, drawn as a strip of 10 cells under the answer:
-// core ~80%, recurring a few spread out, passing one
-const STRIP = { 1: '1110111101', 2: '0100101001', 3: '0000010000' };
+// core most of it (with gaps, so it looks balanced), recurring a few spread out, passing one
+const STRIP = { 1: '1110110101', 2: '0100101001', 3: '0000010000' };
 const KEY = 'cccc-rate-mode';
 
 let mode = 'guided';

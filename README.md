@@ -112,7 +112,7 @@ Conservative Classification of Creative Content (CCCC)
 - **الأنمي والمانجا:** [AniList](https://anilist.co)، ثم [Kitsu](https://kitsu.io) بديلًا احتياطيًّا
 - **الأفلام والمسلسلات:** [TMDB](https://www.themoviedb.org) — يستخدم الموقع بيانات TMDB، دون أن يكون معتمدًا منها.
 - **الألعاب:** [RAWG](https://rawg.io) للمعلومات، و[SteamGridDB](https://www.steamgriddb.com) للأغلفة، و[HowLongToBeat](https://howlongtobeat.com) لساعات إنهاء القصة الرئيسية
-- **الكتب:** [Open Library](https://openlibrary.org)
+- **الكتب:** [Hardcover](https://hardcover.app)، ثم [Google Books](https://books.google.com)، ثم [Open Library](https://openlibrary.org)؛ و[Goodreads](https://www.goodreads.com) لرابط يلصقه الزائر أو لإكمال وصف أو غلاف ناقص
 - **الترجمة إلى العربية:** Google Translate، و[MyMemory](https://mymemory.translated.net) بديلًا احتياطيًّا
 
 ### حالة المشروع والمساهمة
@@ -228,7 +228,7 @@ Muhafid uses these services and is not affiliated with any of them:
 - **Anime & manga:** [AniList](https://anilist.co), with [Kitsu](https://kitsu.io) as the backup
 - **Movies & TV:** [TMDB](https://www.themoviedb.org) — This product uses the TMDB API but is not endorsed or certified by TMDB.
 - **Games:** [RAWG](https://rawg.io) for game info, [SteamGridDB](https://www.steamgriddb.com) for covers, [HowLongToBeat](https://howlongtobeat.com) for main-story hours
-- **Books:** [Open Library](https://openlibrary.org)
+- **Books:** [Hardcover](https://hardcover.app), then [Google Books](https://books.google.com), then [Open Library](https://openlibrary.org); [Goodreads](https://www.goodreads.com) only for a link a visitor pastes, or to fill a missing description or cover
 - **Translation to Arabic:** Google Translate, with [MyMemory](https://mymemory.translated.net) as a backup
 
 ### Status and contributing
@@ -326,6 +326,34 @@ gh pr create --fill                  # open a pull request to Avuduru/cccc
 
 To report a bug or suggest a change without code: `gh issue create --repo Avuduru/cccc`. Please say what you changed and why.
 
+### Books
+
+`lib/books.php` turns every book source into one shape (`bookDoc`), so the tool, the work pages and the
+database don't care where a book came from.
+- **Search** (`type=book`): Hardcover first. Google Books is asked too when Hardcover fails or none of its
+  results matches the title, then Open Library the same way. Same title + first author twice → kept once.
+  Typing an ISBN finds that edition's book. Cached 24 h (10 min if a source failed). A visitor over 40 searches
+  / 10 min (200 / day) gets Open Library only. The source used is in the `X-Book-Source` header.
+- **One book** (`type=book_details`: description + cover; `type=book_item`: the whole book, for a work page's
+  "rate it" when the search no longer lists that id). A book without a description or cover borrows one from
+  the same book (by ISBN) at Google Books, then Open Library.
+- **A pasted link** (`type=book_link`, base64url in `q` like translate): Hardcover, Google Books, Open Library
+  (work or edition) or Goodreads. A Goodreads link is looked up by its ISBN at the other three first.
+- **Not found:** under the results, "add it yourself" switches to manual entry and remembers it's a book.
+  The rating is saved as a manual work plus a `book_waiting` row (migration 008). Once a day (the first book
+  search or save after 24 h, after the answer is sent) up to 5 of them are looked up again: the link they
+  gave, else the title. A single exact title match (listed first) becomes the work's book id
+  (`works.content_type` → `book`, a `work_sources` row, the book's own title); several, or a book someone
+  already rated under its own id, is marked `unsure` with the candidate. **The owner decides `unsure` ones**
+  in the database: set `status` to `confirm` (link it at the next run) or `reject` (keep waiting; that
+  candidate is never offered again). Nothing found: tried again after 1, 2, 4 … days (at most 30), `gave_up`
+  after 8 tries. `type=stats` shows the counts per status (`books_waiting`).
+- **Goodreads** has no API and its robots.txt forbids `/search`, so it's never searched. It's read only for a
+  pasted link and for the one gap-filling look per rated book (above): a normal browser User-Agent, at most
+  200 pages a day for the whole site, and a full day's pause the first time it refuses (403/429/503).
+- **Budgets for the whole site** (`bookSiteLimited`): Hardcover 50/min and 4,500/day, Google Books 900/day.
+  Past them a search simply moves on to the next source.
+
 ### Environment variables
 
 | Variable | Needed for | Where to get it |
@@ -333,13 +361,15 @@ To report a bug or suggest a change without code: `gh issue create --repo Avudur
 | `TMDB_KEY` | Movies & TV | [themoviedb.org](https://www.themoviedb.org) → Settings → API → API Key (v3 auth) |
 | `RAWG_KEY` | Games | [rawg.io/apidocs](https://rawg.io/apidocs) |
 | `STEAMGRIDDB_KEY` | Game covers | [steamgriddb.com](https://www.steamgriddb.com) → Preferences → API |
+| `HARDCOVER_TOKEN` | Books, first source | [hardcover.app/account/api](https://hardcover.app/account/api) (the token after "Bearer"; either form works). Free: 60 calls/min, 5,000/day; the site stays under 50/min and 4,500/day |
+| `GOOGLE_BOOKS_KEY` | Books, second source | Google Cloud console → APIs & Services → Books API → Credentials → API key (restrict it to the Books API). Free: about 1,000 calls/day; the site stays under 900 |
 | `APP_ENV` | `local` on your machine, `production` on the server | — |
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` | Saving classifications to MySQL (`DB_HOST` can include `:port`) | Your database |
 | `DB_TLS` | *(optional)* encrypt the DB connection: `prefer` (default; plain if TLS fails, logged), `require` (TLS or no connection), `off`. The server certificate isn't verified (CranL's is self-signed and regenerated) | You |
 | `IP_HASH_SECRET` | Keys the stored visitor-IP hash so a leaked database can't be reversed into IPs. Generate once with `openssl rand -hex 32`; don't change it casually | You |
 | `TRUSTED_IP_HEADER` | *(optional)* the header your host's edge sets to the real client IP, e.g. `X-Real-IP` — used for vote dedup and rate limiting. Unset = last `X-Forwarded-For` entry | Ask your host |
 
-Anime, manga, books, HowLongToBeat, and translation need no keys. On the server, set these in the hosting dashboard instead of a `.env` file.
+Anime, manga, HowLongToBeat, and translation need no keys; without the two book keys, book search uses Open Library alone. On the server, set these in the hosting dashboard instead of a `.env` file.
 
 ### Database
 
@@ -376,7 +406,7 @@ A page also shows the work's **details**, like any catalogue site (`lib/details.
 - **anime / manga** (AniList, else Kitsu): format, episodes + length or chapters + volumes, status, season, aired / published dates, studio or authors, based on, country, genres, cover + banner;
 - **movie / TV** (TMDB): release / air dates, runtime, seasons + episodes, status, director or creators, studios, country, genres, poster + backdrop;
 - **game** (RAWG): release date, platforms, developer, publisher, average playtime, genres; the cover from SteamGridDB like the card, RAWG's background as the banner;
-- **book** (Open Library): authors, first published, pages, subjects, cover.
+- **book** (Hardcover, Google Books or Open Library — whichever the book was rated from): authors, first published, pages, publisher, language, genres, cover. A book missing its description or with no (or only a tiny) cover gets **one** look at its Goodreads page (by ISBN); that answer is kept with the details and reused at every weekly refresh, so Goodreads is read once per book.
 
 They're stored in `work_details` and read again after **7 days**; a failed or partial read is tried again after an hour, and an old copy is kept until a new one arrives. Images are **linked** from the source, never copied. On Arabic pages the synopsis is the source's own Arabic (TMDB) when it has one, else a machine translation (Google), marked "ترجمة آلية"; genres use the card's Arabic names.
 
@@ -416,8 +446,8 @@ The stored `synopsis` is **user-generated text**: it's kept as plain text (contr
 - **HowLongToBeat has no official API.** `proxy.php` reads the current search endpoint from HowLongToBeat's own website code and caches it for 24 hours, so it keeps working when they move it. If they change the request format itself, `searchHltb()` needs an update.
 - **Caching:** only versioned **static files** (`*.css`, `*.js`, images, fonts, `*.wasm`, `*.json` with `?v=`) are cached for a year; the `?v=` list of extensions is in the `Caddyfile`. Pages and `proxy.php` are never long-cached (a `?v=` on them would otherwise let the edge cache a dynamic response under an attacker-chosen URL). Pages send `no-cache`, `proxy.php` sends `no-store`.
 - **Translate:** the frontend sends the synopsis to `proxy.php?type=translate` **base64url-encoded** in `q=` (only `A–Z a–z 0–9 _ -`), so a synopsis with a `%`, quote or `<` can't trip the edge WAF's URL-encoding / XSS / SQLi rules. `proxy.php` decodes `q`; plain `?query=` still works as a fallback. See `SECURITY.md`.
-- **Security:** see **[`SECURITY.md`](SECURITY.md)** for the full model. In short: `proxy.php?type=image_proxy` only fetches from the image hosts in `$allowedImageHosts` (TMDB, RAWG, SteamGridDB, AniList, Kitsu, MyAnimeList, Open Library, Google Books; archive.org only as Open Library's own redirect), re-checks every redirect, and only passes on real images. **If you add a data source, add its image host there**, or its covers won't load. Detail endpoints accept only plain ids/slugs, no response can contain an API key (output filter), and pages are served with a Content-Security-Policy (`index.php`): new external scripts, fonts or fetch targets must be added to it. Per-visitor rate limits (`rateLimited()` in `proxy.php`, counters in `data/ratelimit/`): 240 API calls and 100 images per 10 minutes (TMDB images only in sizes w92–w1280, 5 MB max), 30 rated works per 10 minutes, and calls that reach RAWG (its free plan is 20,000 a month): 30 per 10 minutes and 100 a day. **Caching** (temp dir, `cacheGet/cachePut` in `proxy.php`): searches 10 min, game searches 24 h (10 min if the number-swapped second search was needed but failed), game details 7 days, the chosen SteamGridDB cover 7 days; game results are slimmed to the fields the site uses (~2 KB instead of ~32 KB); max 3,000 files per bucket. Bump `CACHE_VERSION` when filtering, sorting or slimming changes. Data sources are credited on the About page; RAWG also under the search box on the Games tab (its free plan requires a link). In production the site is also behind the host's edge WAF (OWASP Core Rule Set, in Block mode).
+- **Security:** see **[`SECURITY.md`](SECURITY.md)** for the full model. In short: `proxy.php?type=image_proxy` only fetches from the image hosts in `$allowedImageHosts` (TMDB, RAWG, SteamGridDB, AniList, Kitsu, MyAnimeList, Open Library, Google Books, Hardcover; archive.org only as Open Library's own redirect; Amazon's image server only for Goodreads' book-cover folder), re-checks every redirect, and only passes on real images. **If you add a data source, add its image host there**, or its covers won't load. Detail endpoints accept only plain ids/slugs, no response can contain an API key (output filter), and pages are served with a Content-Security-Policy (`index.php`): new external scripts, fonts or fetch targets must be added to it. Per-visitor rate limits (`rateLimited()` in `proxy.php`, counters in `data/ratelimit/`): 240 API calls and 100 images per 10 minutes (TMDB images only in sizes w92–w1280, 5 MB max), 30 rated works per 10 minutes, and calls that reach RAWG (its free plan is 20,000 a month): 30 per 10 minutes and 100 a day. **Caching** (temp dir, `cacheGet/cachePut` in `proxy.php`): searches 10 min, game searches 24 h (10 min if the number-swapped second search was needed but failed), game details 7 days, the chosen SteamGridDB cover 7 days; game results are slimmed to the fields the site uses (~2 KB instead of ~32 KB); max 3,000 files per bucket. Bump `CACHE_VERSION` when filtering, sorting or slimming changes. Data sources are credited on the About page; RAWG also under the search box on the Games tab (its free plan requires a link). In production the site is also behind the host's edge WAF (OWASP Core Rule Set, in Block mode).
 - **Search and link previews:** each page's `<head>` has a block between `<!-- SEO -->` and `<!-- /SEO -->`. Edit the wording in `tools/i18n/seo.py`, run it (it rewrites the Arabic pages), then run `tools/i18n/build_en.py` for the English ones. Keep descriptions under ~155 characters so Google shows them whole. Add new pages to `sitemap.xml`.
 - **English site:** the Arabic pages are the source. After changing `index.html`, `guide.html` or `about.html`, run `python tools/i18n/build_en.py`: it rebuilds `lang/en/` and stops with the exact text it couldn't translate if the Arabic changed (add the English wording to the script, then run it again). `--check` only reports whether `lang/en/` is up to date. Text the scripts show (buttons, card placeholders, length pills) lives in `js/i18n.js`. On `/en` the genres and synopsis come straight from the sources, untranslated.
 - **English icons:** `python tools/en-icons/make_icons.py` (needs Playwright) repaints the label areas of the Arabic icons and writes `assets/icons/en/`. Change a word in `LABELS` and re-run.
-- **Saved IDs are namespaced:** anime/manga use `anilist:<id>` or `mal:<id>`, books use the Open Library key (`/works/OL…W`), games use the RAWG slug, movies/TV use the TMDB ID, and manual entries use `manual:<title>`.
+- **Saved IDs are namespaced:** anime/manga use `anilist:<id>` or `mal:<id>`, books use `hc:<id>` (Hardcover), `gb:<volume id>` (Google Books), the Open Library key (`/works/OL…W`, older ratings) or `gr:<id>` (Goodreads, only for a pasted link no other source has), games use the RAWG slug, movies/TV use the TMDB ID, and manual entries use `manual:<title>`.

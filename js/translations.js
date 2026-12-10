@@ -186,10 +186,18 @@ try {
     }
 } catch (e) { /* storage blocked: nothing cached anyway */ }
 
+// Mostly Arabic letters (a book's own Arabic description from Google Books / Goodreads): nothing to translate
+const mostlyArabic = (s) => {
+    const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+    const latin = (s.match(/[A-Za-z]/g) || []).length;
+    return ar > 0 && ar >= latin * 2;
+};
+
 export async function translateText(text) {
     if (!text || text.length === 0) return text;
     // The sources write in English, so the English site uses their text as is
     if (EN) return text;
+    if (mostlyArabic(text)) return text;
 
     const cacheKey = textKey(text);
     try {

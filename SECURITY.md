@@ -26,14 +26,19 @@ Everything else is static HTML/CSS/JS.
 ## Application-level controls (in this repo)
 
 - **Image proxy (`type=image_proxy`)** — fetches only from the hosts in `$allowedImageHosts`
-  (TMDB, RAWG, SteamGridDB, AniList, MyAnimeList, Open Library's covers, Google Books). `archive.org`
+  (TMDB, RAWG, SteamGridDB, AniList, MyAnimeList, Open Library's covers, Google Books, Hardcover). `archive.org`
   is accepted **only** as the redirect an Open Library cover issues (`/download/*_covers_*` →
-  `iaNNN.us.archive.org`), never as a starting point. Every redirect hop is re-checked, the connection
+  `iaNNN.us.archive.org`), never as a starting point. `m.media-amazon.com` (where Goodreads keeps its
+  covers) is accepted only as a starting point and only under `/images/S/compressed.photo.goodreads.com/books/`
+  (no `..`), never the rest of that host. Every redirect hop is re-checked, the connection
   is pinned to the IP that was checked (no DNS-rebinding swap), only raster images are returned, and
   each response carries `nosniff` + `Content-Security-Policy: default-src 'none'; sandbox`. 10 s timeout,
   5 MB cap; TMDB only in the sizes the site uses (w92–w1280, never `original`), since every relayed byte counts against the plan's monthly bandwidth. **Adding a data source means adding its image host here**, or covers won't load.
 - **Upstream parameters** — `movie_details`/`tv_details` take a numeric id only, `game_details` a slug,
-  Open Library a `/works/OL…W` key. So a request can't be steered to other upstream endpoints.
+  books an id of one fixed shape (`hc:<n>`, `gb:<id>`, `/works/OL…W`, `gr:<n>`; `BOOK_ID_RE` in `lib/books.php`).
+  A pasted book link (`type=book_link`) is never fetched as given: only known hosts are read, and only
+  through addresses the server builds from the id it parsed out of the link (a Hardcover slug, a Google
+  volume id, an Open Library key, a Goodreads number). So a request can't be steered to other upstream endpoints.
 - **AniList** search text is passed as a GraphQL **variable**, never spliced into the query.
 - **Work pages** — the address is parsed to a type from a fixed list and a number; anything else is a 404.
   Every stored text (titles were typed by visitors on manual works, or come from a source) goes through
@@ -86,10 +91,13 @@ Everything else is static HTML/CSS/JS.
   totals only and a per-IP rate limit.
 - **Rate limits** (`rateLimited()`, per hashed visitor IP, counters in `data/ratelimit/`):
   240 API calls / 10 min, 100 images / 10 min, 30 rated works / 10 min; calls that reach RAWG 30 / 10 min and
-  100 / day (one script can't spend the site's 20,000-a-month RAWG quota). Server-side caches (searches, game details,
+  100 / day (one script can't spend the site's 20,000-a-month RAWG quota). Books: 40 keyed-source searches / 10 min and
+  200 / day (past that, Open Library only), 60 single-book look-ups and 20 pasted links / 10 min; and for the whole site
+  Hardcover 50 / min + 4,500 / day, Google Books 900 / day, Goodreads 200 pages / day with a day's pause after a refusal
+  (`bookSiteLimited()` in `lib/books.php`), so no visitor can use up a shared quota. Server-side caches (searches, game details,
   covers) are capped at 3,000 files per bucket, so unique queries can't fill the disk.
 - **Rating integrity** — a new work's title is taken from its source by id (AniList — also for older MyAnimeList ids —, Kitsu, TMDB, RAWG,
-  Open Library — `canonicalTitle()`), never from the browser (the card title is editable and the API can be
+  Open Library, Hardcover, Google Books — `canonicalTitle()`), never from the browser (the card title is editable and the API can be
   called directly); an id the source says doesn't exist is refused. If the source can't be reached the sent
   title is kept (capped) so a real vote isn't lost — the residual gap. Manual entries keep their typed title
   and are left out of the public `stats` top list.

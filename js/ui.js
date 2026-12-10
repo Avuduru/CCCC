@@ -467,7 +467,7 @@ export function showSearchResults(data, type) {
     if (type === 'movie' || type === 'tv') results = data.results || [];
     else if (type === 'game') results = data.results || [];
     else if (type === 'anime' || type === 'manga') results = data.data || [];
-    else if (type === 'book') results = data.docs || []; // Open Library uses 'docs'
+    else if (type === 'book') results = data.docs || []; // proxy.php: Hardcover → Google Books → Open Library, one shape
 
     // Opened from a work page: pick that work straight away when the search finds it
     if (state.autoPick) {
@@ -475,6 +475,14 @@ export function showSearchResults(data, type) {
         state.autoPick = null;
         const hit = results.find(it => resultId(it, type) === want);
         if (hit) { selectItem(hit, type); return; }
+        // A book rated under another source's id (an older Open Library one) isn't listed first any
+        // more: fetch that very book, so the rating joins the same work
+        if (type === 'book' && want) {
+            fetch(`proxy.php?query=${encodeURIComponent(want)}&type=book_item`).then(r => r.json()).then(d => {
+                const b = d && d.docs && d.docs[0];
+                if (b && state.type === 'book' && !state.meta.id) selectItem(b, 'book');
+            }).catch(() => {});
+        }
     }
 
     const container = els.searchResults();
@@ -500,6 +508,7 @@ export function showSearchResults(data, type) {
             else if (item.thumbnail) poster = item.thumbnail; // FreeToGame (legacy)
             else if (item.images?.jpg?.small_image_url) poster = item.images.jpg.small_image_url;
             else if (item.volumeInfo?.imageLinks?.thumbnail) poster = item.volumeInfo.imageLinks.thumbnail;
+            else if (item.thumb_url) poster = item.thumb_url; // books (Hardcover / Google / Open Library)
             else if (item.cover_i) poster = `https://covers.openlibrary.org/b/id/${item.cover_i}-S.jpg`; // Open Library covers
 
             const div = document.createElement('div');
@@ -507,6 +516,8 @@ export function showSearchResults(data, type) {
             
             const img = document.createElement('img');
             img.src = poster;
+            img.loading = 'lazy';
+            img.decoding = 'async';
             
             const span = document.createElement('span');
             span.textContent = title;
@@ -529,7 +540,39 @@ export function showSearchResults(data, type) {
             }
         });
     }
+    if (type === 'book') container.appendChild(bookNotFoundRow());
     container.classList.remove('hidden');
+}
+
+// Books: under the results (or instead of them), the way on when the book isn't there: paste its
+// link, or enter it yourself. A hand-entered book is saved as waiting and looked up again daily
+// (book_waiting, lib/books.php). `link`: a pasted link we couldn't read, kept with it.
+export function bookNotFoundRow(link = '') {
+    const row = document.createElement('div');
+    row.className = 'search-result-item search-book-miss';
+    const hint = document.createElement('span');
+    hint.textContent = t('book.miss');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'search-book-add';
+    btn.textContent = t('book.add_self');
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const typed = link ? '' : els.searchQuery().value.trim();
+        const manual = document.querySelector('.dropdown-item[data-value="manual"]');
+        if (!manual) return;
+        manual.click();                  // the normal switch to manual (resets the card)
+        state.manualKind = 'book';       // ...but remembered as a book (export.js sends it)
+        state.bookLink = link || '';
+        if (typed) state.meta.title = typed;
+        state.meta.genre = t('book.genre');
+        updateDisplayedInfo();
+        syncManualForm();
+        countEvent('book-add-self');
+    });
+    row.appendChild(hint);
+    row.appendChild(btn);
+    return row;
 }
 
 // TMDB tv status -> still comes out (true) / ended (false) / unknown (null); see workAiring in proxy.php
@@ -554,7 +597,7 @@ export function resultId(item, type) {
         // AniList, Kitsu and (older ratings) MyAnimeList use different ID spaces — namespace them
         return item.mal_id ? `${item.id_source || 'mal'}:${item.mal_id}` : '';
     }
-    if (type === 'book') return item.key || ''; // Open Library work key, e.g. /works/OL893414W
+    if (type === 'book') return item.key || ''; // hc:123 · gb:AbC… · gr:123 · /works/OL893414W (lib/books.php)
     return String(item.slug || item.id || '');
 }
 
@@ -739,19 +782,18 @@ function selectItem(item, type) {
     } else if (type === 'book') {
         if (item.ratings_average) state.meta.score = parseFloat(item.ratings_average).toFixed(1);
         if (item.number_of_pages_median) state.meta.stats = formatArabicPlural(item.number_of_pages_median, 'page');
-        // Open Library format
-        const rawPoster = item.cover_i ? `https://covers.openlibrary.org/b/id/${item.cover_i}-L.jpg` : (item.volumeInfo?.imageLinks?.thumbnail || '');
-        state.meta.poster = rawPoster ? `proxy.php?query=${encodeURIComponent(rawPoster)}&type=image_proxy` : '';
+        const rawPoster = item.cover_url || (item.cover_i ? `https://covers.openlibrary.org/b/id/${item.cover_i}-L.jpg` : '');
+        state.meta.poster = proxied(rawPoster);
 
-        // Genre pill: categories when present, otherwise the first publication year
-        const categories = item.volumeInfo?.categories?.join(', ');
+        // Genre pill: the source's genres when it has them, otherwise the first publication year
+        const categories = (item.categories || []).join(', ');
         state.meta.genre = categories ? translateGenres(categories)
             : (item.first_publish_year ? t('card.book_published', { year: item.first_publish_year }) : translateGenres('Book'));
 
-        // Description: the Open Library work page has one for many books; search
-        // results only carry a first sentence. With neither, the synopsis stays empty.
-        const fallback = item.first_sentence?.join(' ') || item.volumeInfo?.description || '';
-        const selectedKey = item.key;
+        // Description and (for a book without one) a cover: book_details looks at the book's own source,
+        // then the same book (by ISBN) elsewhere. The search's own text is the fallback.
+        const fallback = item.description || item.first_sentence?.join?.(' ') || '';
+        const selectedKey = state.meta.id;
         state.meta.synopsis = t('card.loading');
         updateDisplayedInfo();
         const detailsPromise = selectedKey
@@ -759,6 +801,11 @@ function selectItem(item, type) {
             : Promise.resolve(null);
         detailsPromise.then(details => {
             if (state.meta.id !== selectedKey) return; // user picked something else meanwhile
+            // No cover, or only a small one (some of Hardcover's are 98 px wide): use the one found elsewhere
+            if ((!rawPoster || item.cover_small) && details && details.cover && details.cover !== item.cover_url) {
+                state.meta.poster = proxied(details.cover);
+                updatePreview();
+            }
             const description = (details && details.description) || fallback;
             if (!description) { state.meta.synopsis = ''; updateDisplayedInfo(); return; }
             translateText(description).then(translated => {

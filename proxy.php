@@ -20,6 +20,7 @@ header_remove('X-Powered-By');
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/works.php';
 require_once __DIR__ . '/lib/guide.php';   // GUIDE_VERSION
+require_once __DIR__ . '/lib/books.php';   // book search: Hardcover → Google Books → Open Library
 
 /**
  * Filter out anime/Japanese content from TMDB results
@@ -532,7 +533,13 @@ function canonicalTitle($type, $id)
     if ($type === 'book' && preg_match('#^/works/OL\d{1,12}W$#', $id)) {
         [$st, $d] = $get("https://openlibrary.org$id.json");
         if (!empty($d['title'])) return $found($d['title']);
+        if (($d['type']['key'] ?? '') === '/type/redirect') return null;   // merged into another work: still real
         return $st === 404 ? ['found' => false] : null;
+    }
+    if ($type === 'book' && preg_match(BOOK_ID_RE, $id)) {
+        // Hardcover / Google Books / Goodreads: a book that can't be read now may still exist
+        $b = bookById($id);
+        return $b && $b['title'] !== '' ? $found($b['title']) : null;
     }
     return null;   // manual entries (and sources without a key): nothing to check against
 }
@@ -546,7 +553,7 @@ function canonicalTitle($type, $id)
  * CACHE_VERSION is part of every key: bump it when filtering/sorting/slimming changes, so old
  * answers are never served. Each bucket keeps at most CACHE_MAX_FILES (oldest dropped first).
  */
-const CACHE_VERSION = 4;   // 4: anime/manga results say whether the work is still coming out (airing)
+const CACHE_VERSION = 5;   // 4: anime/manga results say whether the work is still coming out (airing); 5: books from Hardcover/Google
 const CACHE_MAX_FILES = 3000;
 const SEARCH_TYPES = ['movie', 'tv', 'game', 'anime', 'manga', 'book'];
 function cacheFile($bucket, $key)
@@ -768,11 +775,12 @@ $TMDB_KEY = getenv('TMDB_KEY') ?: '';
 $RAWG_KEY = getenv('RAWG_KEY') ?: '';
 $STEAMGRIDDB_KEY = getenv('STEAMGRIDDB_KEY') ?: '';
 $DEEPL_KEY = getenv('DEEPL_KEY') ?: '';
-$GOOGLE_BOOKS_KEY = getenv('GOOGLE_BOOKS_KEY') ?: ''; // Optional, works without it
+$GOOGLE_BOOKS_KEY = getenv('GOOGLE_BOOKS_KEY') ?: ''; // Book search, second source (lib/books.php)
+$HARDCOVER_TOKEN = hcToken();                          // Book search, first source (lib/books.php)
 
 // Safety net: no response may ever carry one of our API keys (e.g. inside an upstream
 // pagination URL or error message). Every byte we send passes through this filter.
-$secrets = array_values(array_filter([$TMDB_KEY, $RAWG_KEY, $STEAMGRIDDB_KEY, $DEEPL_KEY, $GOOGLE_BOOKS_KEY, getenv('DB_PASS') ?: ''],
+$secrets = array_values(array_filter([$TMDB_KEY, $RAWG_KEY, $STEAMGRIDDB_KEY, $DEEPL_KEY, $GOOGLE_BOOKS_KEY, $HARDCOVER_TOKEN, getenv('DB_PASS') ?: ''],
     function ($s) { return strlen($s) >= 8; }));
 if ($secrets) {
     ob_start(function ($buffer) use ($secrets) { return str_replace($secrets, '[redacted]', $buffer); });
@@ -797,7 +805,8 @@ $type = isset($_GET['type']) ? $_GET['type'] : '';
 // Translate receives its text base64url-encoded in `q` (only A-Z a-z 0-9 _ -, so a
 // synopsis with "%", quotes or <> can't trip the WAF). Decode it into $query so the rest
 // of the handler is unchanged. Plain ?query= still works as a fallback.
-if ($type === 'translate' && isset($_GET['q']) && is_string($_GET['q']) && strlen($_GET['q']) <= 12000) {
+// A pasted book link (type=book_link) comes the same way: a URL in a query string trips the WAF.
+if (($type === 'translate' || $type === 'book_link') && isset($_GET['q']) && is_string($_GET['q']) && strlen($_GET['q']) <= 12000) {
     $decoded = base64_decode(strtr($_GET['q'], '-_', '+/'), true);
     if ($decoded !== false && preg_match('//u', $decoded) === 1) $query = $decoded;  // valid UTF-8
 }
@@ -816,7 +825,7 @@ if (!is_string($query) || !is_string($type) || ($needsQuery && $query === '')) {
     exit;
 }
 // Long inputs only make sense for translation (a synopsis) and image URLs
-$maxQuery = $type === 'translate' ? 6000 : ($type === 'image_proxy' ? 2048 : 300);
+$maxQuery = $type === 'translate' ? 6000 : (in_array($type, ['image_proxy', 'book_link'], true) ? 2048 : 300);
 if (strlen($query) > $maxQuery) {
     http_response_code(413);
     echo json_encode(['error' => 'Query too long']);
@@ -826,7 +835,7 @@ if (strlen($query) > $maxQuery) {
 // Rate limits per visitor: calls that use our API quotas or fetch from other sites.
 // A person searching and making cards stays far below these.
 $apiTypes = ['movie', 'tv', 'movie_details', 'tv_details', 'game', 'game_details', 'game_cover', 'hltb',
-             'anime', 'manga', 'book', 'book_details', 'translate'];
+             'anime', 'manga', 'book', 'book_details', 'book_item', 'book_link', 'translate'];
 if ((in_array($type, $apiTypes, true) && rateLimited('api', 240, 600))
     || ($type === 'image_proxy' && rateLimited('img', 100, 600))) {
     http_response_code(429);
@@ -981,7 +990,10 @@ switch ($type) {
             'media.kitsu.app',                                       // Kitsu covers (anime/manga backup)
             'covers.openlibrary.org',                                // Open Library covers
             'books.google.com', 'books.googleusercontent.com',       // Google Books thumbnails
+            'assets.hardcover.app',                                  // Hardcover covers
         ];
+        // Goodreads covers sit on Amazon's image server: only Goodreads' book-cover folder there
+        // (bookGrImageOk in lib/books.php), never the rest of that host
         // Open Library stores its covers on archive.org: covers.openlibrary.org redirects to
         // archive.org/download/<s|m|l>_covers_NNNN/..., which redirects to an iaNNN.us.archive.org
         // server. archive.org is allowed only as part of that chain, never as a starting point,
@@ -990,6 +1002,7 @@ switch ($type) {
         $hostAllowed = function ($host, $path, $hop) use ($allowedImageHosts, &$startHost) {
             $host = strtolower(rtrim((string)$host, '.'));
             if (in_array($host, $allowedImageHosts, true)) return true;
+            if ($host === 'm.media-amazon.com') return $hop === 0 && bookGrImageOk('https://m.media-amazon.com' . $path);
             if ($hop === 0 || $startHost !== 'covers.openlibrary.org') return false;
             if ($host === 'archive.org') return (bool)preg_match('#^/download/[sml]_covers_\d+/#', (string)$path);
             return (bool)preg_match('/^ia\d+\.us\.archive\.org$/', $host);
@@ -1144,34 +1157,60 @@ switch ($type) {
         break;
 
     case 'book':
-        // Open Library API - free, no key. Only the fields the site uses: answers 2-4x faster and
-        // ~90% smaller (measured 2026-11-19). Open Library is often slow to connect from CranL,
-        // so books get a longer connect timeout (see OPENLIBRARY_TIMEOUT below).
-        // Its general search refuses queries under 3 letters ("It", "Up"): search by title then.
-        $url = "https://openlibrary.org/search.json?" . (mb_strlen($query, 'UTF-8') < 3 ? 'title=' : 'q=') . urlencode($query) . "&limit=20"
-             . "&fields=key,title,cover_i,first_publish_year,ratings_average,ratings_count,readinglog_count,number_of_pages_median,first_sentence";
+        // Hardcover, then Google Books, then Open Library (lib/books.php). Over this visitor's budget
+        // for the keyed sources: Open Library only (the search still answers).
+        $url = 'BOOKS';
         break;
 
     case 'book_details':
-        // Open Library work description. Query must be a work key like /works/OL893414W
-        if (!preg_match('#^/works/OL\d+W$#', $query)) {
+    case 'book_item':
+        // One book by the id the site stores (hc:… gb:… gr:… /works/OL…W):
+        //  - book_details: its description and a cover (looked for at the other sources when it has none)
+        //  - book_item: the whole book, as a search result (a work page's "rate it" when the search
+        //    no longer lists that id first)
+        if (!preg_match(BOOK_ID_RE, $query)) {
             http_response_code(400);
-            echo json_encode(['error' => 'Invalid work key']);
+            echo json_encode(['error' => 'Invalid book id']);
             exit;
         }
-        $work = json_decode(fetchUrl('https://openlibrary.org' . $query . '.json', [], null, 10, 6), true);
-        $desc = $work['description'] ?? '';
-        if (is_array($desc)) $desc = $desc['value'] ?? '';
-        if (is_string($desc) && $desc !== '') {
-            $desc = preg_split('/\n-{3,}/', $desc)[0];                 // drop "----------" source/footnote sections
-            $desc = preg_replace('/\[([^\]]+)\]\((?:[^)]+)\)/', '$1', $desc); // [text](url) -> text
-            $desc = preg_replace('/\[([^\]]+)\]\[\d+\]/', '$1', $desc);     // [text][1] -> text
-            $desc = preg_replace('/^\s*\[\d+\]:.*$/m', '', $desc);            // [1]: url lines
-            $desc = trim(preg_replace("/\n{3,}/", "\n\n", $desc));
-        } else {
-            $desc = '';
+        $ckey = "$type|$query";
+        if (($hit = cacheGet('book', $ckey, 7 * 86400)) !== false) { header('X-Cache: HIT'); echo $hit; exit; }
+        // One visitor can't spend the site's daily Hardcover / Google budget on look-ups (a person picks a few books)
+        if (rateLimited('bookone', 60, 600)) {
+            http_response_code(429);
+            header('Retry-After: 600');
+            echo json_encode(['error' => 'Too many requests']);
+            exit;
         }
-        echo json_encode(['description' => $desc], JSON_UNESCAPED_UNICODE);
+        $b = bookById($query);
+        if (!$b) {
+            echo json_encode($type === 'book_item' ? ['docs' => []] : ['description' => '', 'cover' => null]);
+            exit;
+        }
+        if ($type === 'book_details') {
+            $out = json_encode(['description' => (string)bookFindDescription($b), 'cover' => bookFindCover($b)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } else {
+            $out = json_encode(['docs' => [$b]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        cachePut('book', $ckey, $out, 7 * 86400);
+        echo $out;
+        exit;
+
+    case 'book_link':
+        // A link to the book (Hardcover, Google Books, Open Library, Goodreads) or an ISBN, pasted
+        // into the book search when typing the title didn't find it
+        if (rateLimited('booklink', 20, 600)) {
+            http_response_code(429);
+            header('Retry-After: 600');
+            echo json_encode(['error' => 'Too many requests']);
+            exit;
+        }
+        $ckey = 'link|' . trim($query);
+        if (($hit = cacheGet('book', $ckey, 7 * 86400)) !== false) { header('X-Cache: HIT'); echo $hit; exit; }
+        $b = bookFromLink($query);
+        $out = json_encode(['docs' => $b ? [$b] : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($b) cachePut('book', $ckey, $out, 7 * 86400);
+        echo $out;
         exit;
 
     case 'log':
@@ -1201,7 +1240,7 @@ switch ($type) {
             'anime' => '/^(anilist|kitsu|mal):\d{1,10}$/', 'manga' => '/^(anilist|kitsu|mal):\d{1,10}$/',
             'movie' => '/^\d{1,10}$/', 'tv' => '/^\d{1,10}$/',
             'game'  => '/^[a-z0-9-]{1,200}$/i',
-            'book'  => '#^/works/OL\d{1,12}W$#',
+            'book'  => BOOK_ID_RE,
             'manual' => '/^manual:.{1,200}$/su',
         ];
         $cid = (string)($input['content_id'] ?? '');
@@ -1404,6 +1443,12 @@ switch ($type) {
                 error_log('CCCC finished/clean_confirmed not saved: ' . $e->getMessage());
             }
 
+            // A book nobody's source had, entered by hand from the book search: looked up again daily
+            // (book_waiting, lib/books.php). Only for a new hand-entered work.
+            if ($contentType === 'manual' && ($input['manual_kind'] ?? null) === 'book') {
+                bookWaitAdd($pdo, (int)$workId, $title, $input['book_link'] ?? null);
+            }
+
             // ── 5. Sync rater_count (unique IPs who rated this work) ─────
             $pdo->prepare(
                 "UPDATE works
@@ -1421,6 +1466,7 @@ switch ($type) {
                 error_log('CCCC saved note: ' . $e->getMessage());
             }
             echo json_encode(['status' => 'ok', 'work_id' => (int)$workId, 'storage' => 'mysql'] + ($note ?? []));
+            bookWaitDaily(fn() => $pdo);   // once a day, after the answer has gone out
 
         } catch (PDOException $e) {
             error_log('CCCC log error: ' . $e->getMessage());
@@ -1521,6 +1567,14 @@ switch ($type) {
                     $r = $pdo->query("SELECT $sel FROM classifications")->fetch();
                     $out['tiles'] = array_map('intval', $r);
                 } catch (PDOException $e) { error_log('CCCC stats timeline: ' . $e->getMessage()); }
+                // Hand-entered books still being looked up (book_waiting, migration 008): counts per status,
+                // so the owner's dashboard can show how many wait for a yes/no ('unsure')
+                try {
+                    $out['books_waiting'] = [];
+                    foreach ($pdo->query("SELECT status, COUNT(*) AS n FROM book_waiting GROUP BY status") as $row) {
+                        $out['books_waiting'][$row['status']] = (int)$row['n'];
+                    }
+                } catch (PDOException $e) { unset($out['books_waiting']); }
                 $json = json_encode($out);
                 cachePut('stats', 'stats', $json, 60);
                 echo $json;
@@ -1830,16 +1884,21 @@ if ($url === 'ANILIST_PRIMARY') {
     } else {
         $response = json_encode($data);
     }
+} else if ($url === 'BOOKS') {
+    $outside = !rateLimited('books', 40, 600) && !rateLimited('booksday', 200, 86400);
+    $found = bookSearch($query, $outside);
+    $searchComplete = $found['complete'] && $outside;
+    if ($found['source'] !== '') header('X-Book-Source: ' . $found['source']);
+    $data = ['docs' => $found['docs']];
+    $response = json_encode($data);
 } else if ($url) {
-    // Open Library: up to 6 s to connect / 10 s in all (it answered in 3-4 s at times, and the
-    // old 3 s connect limit turned those into empty book results)
-    $response = $type === 'book' ? fetchUrl($url, [], null, 10, 6) : fetchUrl($url);
+    $response = fetchUrl($url);
     $data = json_decode($response, true);
     // Games: also search the number-swapped text ("6" <-> "VI") and merge, de-duplicated by id.
     // Skipped when the first search already has the exact title (tested: the second one then
     // only adds spin-offs). If it was needed but failed or was over budget, the answer is
     // cached 10 min instead of 24 h.
-    $searchComplete = true;
+    $searchComplete = $searchComplete ?? true;
     $exactFirst = false;
     if ($type === 'game' && isset($gameQueries[1]) && is_array($data) && isset($data['results']) && is_array($data['results'])) {
         $want = normalizeSearchTitle($query);
@@ -1883,3 +1942,4 @@ if (isset($data) && $data && !isset($data['error'])) {
 
 if (in_array($type, SEARCH_TYPES, true) && isset($response)) searchCachePut($type, $query, $response, $searchComplete ?? true);
 echo $response ?? json_encode(['error' => 'Unknown error']);
+if ($type === 'book') bookWaitDaily('getDB');   // once a day, after the answer has gone out

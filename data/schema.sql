@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS works (
 CREATE TABLE IF NOT EXISTS work_sources (
     content_type  VARCHAR(20)  NOT NULL,
     content_id    VARCHAR(255) NOT NULL,
-    source        VARCHAR(20)  NOT NULL,   -- anilist kitsu mal tmdb rawg openlibrary manual
+    source        VARCHAR(20)  NOT NULL,   -- anilist kitsu mal tmdb rawg openlibrary hardcover google goodreads manual
     work_id       INT UNSIGNED NOT NULL,
     created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (content_type, content_id),
@@ -127,5 +127,23 @@ CREATE TABLE IF NOT EXISTS work_details (
     work_id     INT UNSIGNED PRIMARY KEY,
     data        MEDIUMTEXT NOT NULL,
     fetched_at  DATETIME NOT NULL,
+    FOREIGN KEY (work_id) REFERENCES works(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Hand-entered books still being looked up (data/migrations/008_book_waiting.sql has the notes)
+CREATE TABLE IF NOT EXISTS book_waiting (
+    work_id          INT UNSIGNED NOT NULL PRIMARY KEY,
+    title            VARCHAR(500) NOT NULL,
+    link             VARCHAR(1000) NULL,
+    status           VARCHAR(12)  NOT NULL DEFAULT 'waiting',   -- waiting | unsure | confirm | reject | linked | gave_up
+    candidate        VARCHAR(255) NULL,                         -- unsure/confirm: the source id we think it is
+    candidate_title  VARCHAR(500) NULL,
+    candidate_author VARCHAR(300) NULL,
+    rejected         TEXT NULL,                                 -- source ids the owner said it isn't (space-separated)
+    tries            SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    next_try         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at       DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_due (status, next_try),
     FOREIGN KEY (work_id) REFERENCES works(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

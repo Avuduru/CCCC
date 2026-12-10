@@ -24,7 +24,7 @@ function libText($en)
         'title' => 'Library', 'lead' => "Works visitors have rated: what's in them, before you watch, read or play.",
         'search_ph' => 'Search rated works…', 'search_btn' => 'Search', 'all' => 'All', 'types_label' => 'Type',
         'types' => ['anime' => 'Anime', 'movie' => 'Movies', 'tv' => 'TV', 'game' => 'Games', 'manga' => 'Manga', 'book' => 'Books'],
-        'top' => 'Most rated',
+        'top' => 'Most rated', 'popular' => 'Well-known works',
         'recent' => 'Rated recently', 'see_all' => 'See all',
         'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings', 'ai' => 'AI rating',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
@@ -42,7 +42,7 @@ function libText($en)
         'title' => 'المكتبة', 'lead' => 'أعمال قيّمها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
         'search_ph' => 'ابحث في الأعمال المقيّمة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
-        'top' => 'الأكثر تقييمًا',
+        'top' => 'الأكثر تقييمًا', 'popular' => 'أعمال مشهورة',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
         'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر', 'ai' => 'تقدير آلي',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
@@ -287,12 +287,25 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
     } else {
         $page = 1;   // the home has no pages
         $all = array_values($works);
-        $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null));
+        // Visitors' results first; works with only an AI rating («تقدير آلي») get their own shelf, one type after another
+        $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null && empty($w['ai'])));
         libSortTop($rated);
-        $recent = $all;
+        $byType = [];
+        foreach ($all as $w) if (!empty($w['ai'])) $byType[$w['type']][] = $w;
+        foreach ($byType as &$list) usort($list, fn($a, $b) => $a['id'] <=> $b['id']);   // import order = the list's rank
+        unset($list);
+        $popular = [];
+        for ($i = 0; count($popular) < LIB_SHELF && $byType; $i++) {
+            foreach ($byType as $type => $list) {
+                if (!isset($list[$i])) { unset($byType[$type]); continue; }
+                if (count($popular) < LIB_SHELF) $popular[] = $list[$i];
+            }
+        }
+        $recent = array_values(array_filter($all, fn($w) => $w['n'] > 0));
         usort($recent, fn($a, $b) => $b['last'] <=> $a['last']);
         $shelves = [
             'top' => array_slice($rated, 0, LIB_SHELF),
+            'popular' => $popular,
             'recent' => array_slice($recent, 0, 10),
         ];
         $shown = array_merge(...array_values($shelves));
@@ -426,11 +439,13 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
             </nav>
 <?php   endif; ?>
 <?php else: ?>
-<?php   foreach (['top'] as $s): if (!$shelves[$s]) continue; ?>
+<?php   foreach (['top', 'popular'] as $s): if (!$shelves[$s]) continue; ?>
             <section class="lb-shelf">
                 <div class="lb-shelf-head">
                     <h2><?= h($L[$s]) ?></h2>
+<?php     if ($s === 'top'): ?>
                     <a href="<?= "$base/$s" ?>"><?= h($L['see_all']) ?></a>
+<?php     endif; ?>
                 </div>
                 <ul class="lb-rail">
 <?php     foreach ($shelves[$s] as $w) echo '                    ' . libCard($w, $d($w), $en, $L) . "\n"; ?>

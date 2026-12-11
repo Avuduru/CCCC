@@ -1413,8 +1413,6 @@ CAT_EX = {
          'طقس تعميد كاثوليكي، مع أعراس وجنازات في الكنيسة.', 'A Catholic baptism rite, plus church weddings and funerals.'),
     ],
     'magic': [
-        ("Frieren: Beyond Journey's End", 'anime', 1, ANI + 'anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg',
-         'العمل قائم على السحر، والبطلة ساحرة.', 'The work is built on magic: the heroine is a sorceress.'),
         ('The Witcher 3: Wild Hunt', 'game', 1, SGDB + '4904f82c12cecf6ec070fe77d7e913ce.jpg',
          'اللعبة قائمة على السحر: البطل يلقي التعاويذ في كل معركة، والساحرات يُدرن القصة.', 'The game is built on magic: the hero casts spells in every fight and sorceresses run the story.'),
         ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',

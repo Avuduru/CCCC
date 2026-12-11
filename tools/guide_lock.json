@@ -1,7 +1,7 @@
 {
   "version": 3,
   "minor": 1,
-  "sha256": "b899e7dc3a48cd4eba6a791abeef2f0b41d2ebff6cff2d33c49bd3cca6a0cb3a",
+  "sha256": "e013cfc1b55f3f4bf0cfed744e7df129c7142385a229dfae80aa1d358b9a72b6",
   "history": [
     {
       "version": 1,
@@ -30,8 +30,8 @@
       "minor": 1,
       "date": "2026-12-08",
       "kind": "wording",
-      "note": "Doesn't-count items that belong to another category say so: '→ counts under X', with a link",
-      "sha256": "b899e7dc3a48cd4eba6a791abeef2f0b41d2ebff6cff2d33c49bd3cca6a0cb3a"
+      "note": "Doesn't-count items that belong to another category say so: '→ counts under X', with a link; folded in later the same day (owner, 12-08, no new version): Magic's mind reading moved to superpowers, LGBTQ+ Passing example no longer a plot disguise; the six-question quiz became a 50-case full test (skipped by the fingerprint, like the category tests); the ongoing-work note now names the tool's new question. 12-09 (owner, no new version: batched into v3, listed in the v3 changelog entry 'updated'): level test without numbers («جزءا معتادا تتوقع عودته»), «المحتوى لا الشخصية», long-stretch numbers removed, Nudity/Blasphemy/Disturbing clarifications, 5 new test cases; 12-10 (owner): Disturbing Core example = games with bloody missions or a story you can't follow skipping its bloody scenes; battle anime with blood in most fights = Recurring example; Core level line «قتل دموي لا تفهم القصة دون مشاهده»; 12-11 (owner): «لا موسيقى» isn't given to books and manga (read, not heard; replaces 'don't add it if playing is described or drawn'); the manga guitar test case became a novel case",
+      "sha256": "e013cfc1b55f3f4bf0cfed744e7df129c7142385a229dfae80aa1d358b9a72b6"
     }
   ]
 }

@@ -84,6 +84,7 @@
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
         .cl-ver { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--acc); }
         .cl-head time { font-family: var(--font-mono); font-size: 13px; color: var(--text-1); }
+        .cl-upd { font-size: 13px; color: var(--text-1); }
         /* Decimal versions (v2.1…) = wording only, meaning unchanged: shown quieter */
         .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 10px 16px 2px; }
         .changelog > li.cl-minor .cl-ver { color: var(--text-1); }
@@ -177,21 +178,22 @@
                         </ul>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time></div>
+                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">updated <time datetime="2026-12-10" dir="ltr">2026-12-10</time></span></div>
                         <ul class="cl-items">
-                            <li class="g-levels"><span class="cl-tag">How to rate</span><span class="cl-txt">A new section at the top of the guide: how to mark categories, what to do when unsure ("saw it? better to warn. didn't see it? don't guess"), and how to rate a work you haven't finished.</span></li>
-                            <li class="g-levels"><span class="cl-tag">Levels</span><span class="cl-txt">Now measured with the skip test: skip it and there's nothing left to follow (Core), you'd skip it a lot (Recurring), or only a few times (Passing). Added a scale for game mechanics, and rules for one long stretch, a single scene, and mentions.</span></li>
-                            <li class="g-belief"><span class="cl-tag">Blasphemy</span><span class="cl-txt">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do.</span></li>
-                            <li class="g-belief"><span class="cl-tag">Magic</span><span class="cl-txt">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen, including mind reading. Superpowers alone and sleight of hand don't count.</span></li>
+                            <li class="g-levels"><span class="cl-tag">How to rate</span><span class="cl-txt">A new section at the top of the guide: how to mark categories, what to do when unsure ("saw it? better to warn. didn't see it? don't guess"), and how to rate a work you haven't finished. Added a test for each category and a full test at the end of the guide.</span></li>
+                            <li class="g-levels"><span class="cl-tag">Levels</span><span class="cl-txt">Now measured with the skip test: skip it and there's nothing left to follow (Core), it has become a usual part of the work you expect to come back (Recurring), or it stays a few scattered moments (Passing). Added a scale for game mechanics, rules for one long stretch, a single scene and mentions, and "the content, not the character".</span></li>
+                            <li class="g-belief"><span class="cl-tag">Blasphemy</span><span class="cl-txt">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do. Human evolution from animals presented as fact counts, and so does the sign of the cross; a church wedding with no worship, and isekai, don't.</span></li>
+                            <li class="g-belief"><span class="cl-tag">Magic</span><span class="cl-txt">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen. Superpowers alone, mind reading among them, and sleight of hand don't count.</span></li>
                             <li class="g-moral"><span class="cl-tag">Sexual content</span><span class="cl-txt">Now only intercourse and its forms. Touching, harassment and sexual jokes moved to Vices.</span></li>
-                            <li class="g-moral"><span class="cl-tag">Nudity</span><span class="cl-txt">What counts for women is now spelled out; added skin-tight clothes that show the body's shape, and non-human bodies with covered human features.</span></li>
+                            <li class="g-moral"><span class="cl-tag">Nudity</span><span class="cl-txt">What counts for women is now spelled out; added skin-tight clothes that show the body's shape, and non-human bodies with covered human features. Nudity hidden by water or steam counts; ordinary clothes, a skirt near the knee and thick tights don't.</span></li>
                             <li class="g-moral"><span class="cl-tag">LGBTQ+ themes</span><span class="cl-txt">Now includes cross-dressing as identity or for laughs, and romance the work frames on screen without stating it.</span></li>
-                            <li class="g-moral"><span class="cl-tag">Disturbing</span><span class="cl-txt">Now includes monsters and animals, with a clear line for blood.</span></li>
+                            <li class="g-moral"><span class="cl-tag">LGBTQ+ themes</span><span class="cl-txt">The Passing example was a cross-dressing disguise, which contradicted the rule that a disguise the plot needs doesn't count. It's now a character cross-dressing for laughs in one scene.</span></li>
+                            <li class="g-moral"><span class="cl-tag">Disturbing</span><span class="cl-txt">Now includes monsters and animals, with a clear line for blood. Cruelty with no visible wound doesn't count. A battle anime where most fights draw blood is Recurring.</span></li>
                             <li class="g-moral"><span class="cl-tag">Vices</span><span class="cl-txt">Now includes touching, harassment and sexual jokes; kisses, even between a married couple; betting on screen; and bar scenes where people drink.</span></li>
                             <li class="g-games"><span class="cl-tag">Addictive design</span><span class="cl-txt">Now covers anything that pushes you to come back on a schedule, punishes you for being away, or pressures you socially.</span></li>
                             <li class="g-games"><span class="cl-tag">Squandering</span><span class="cl-txt">Now covers any push to spend real money inside the game, including cosmetics and battle passes. Renamed from Pay-to-win.</span></li>
                             <li class="g-games"><span class="cl-tag">Gambling</span><span class="cl-txt">Now only random items you get with real money. Gambling inside the story moved to Vices.</span></li>
-                            <li class="g-exc"><span class="cl-tag">Exceptions</span><span class="cl-txt">A badge means none at all, and each badge now has a clear line: the human voice alone doesn't block "No music", curses block "No profanity", and a crush shown on screen blocks "No dating/affairs".</span></li>
+                            <li class="g-exc"><span class="cl-tag">Exceptions</span><span class="cl-txt">A badge means none at all, and each badge now has a clear line: the human voice alone doesn't block "No music", curses block "No profanity", and a crush shown on screen blocks "No dating/affairs". "No music" isn't given to books and manga: nothing in them is heard.</span></li>
                         </ul>
                     </li>
                     <li>

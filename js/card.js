@@ -3,7 +3,7 @@
 // 1200×1500); the preview is the same element scaled down (scalePreview), so
 // what the user sees is exactly what is exported.
 import { state } from './state.js';
-import { CATEGORIES, iconSrc } from './constants.js';
+import { CATEGORIES, iconSrc, badgesFor } from './constants.js';
 import { EN, t as tr } from './i18n.js';
 
 export const CARD_SIZE = { h: { w: 1920, h: 1080 }, v: { w: 1200, h: 1500 } };
@@ -165,7 +165,7 @@ export function renderStickers(card = cardEl()) {
         const lvl = parseInt(state.ratings[cat.id], 10);
         if (lvl > 0) warn.push({ src: iconSrc(cat, lvl), alt: cat.label, fallback: `/assets/icons/${cat.icon}.png?v=2` });
     }
-    const free = CATEGORIES.Mustathniyat.filter(b => state.badges[b.id])
+    const free = badgesFor(state.type).filter(b => state.badges[b.id])
         .map(b => ({ src: iconSrc(b, 0), alt: b.label }));
 
     const fill = (grid, list) => {

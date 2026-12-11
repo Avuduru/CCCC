@@ -1,4 +1,4 @@
-import { CATEGORIES, iconSrc } from './constants.js';
+import { CATEGORIES, iconSrc, badgesFor, SILENT_TYPES } from './constants.js';
 import { EN, t, formatCount } from './i18n.js';
 import { state, updateState } from './state.js';
 import { handleSearch } from './api.js';
@@ -172,8 +172,9 @@ export function renderControls() {
     const lockNote = extraRow('badges-lock', toggles, 'after');
     if (lockNote) { lockNote.hidden = !locked; lockNote.textContent = t('badges.locked'); }
 
-    // 2. Render Toggles (Mustathniyat)
-    CATEGORIES.Mustathniyat.forEach(item => {
+    // 2. Render Toggles (Mustathniyat) — only the badges this type can have
+    if (SILENT_TYPES.includes(state.type)) delete state.badges.nomusic;
+    badgesFor(state.type).forEach(item => {
         const div = document.createElement('div');
         div.className = 'toggle-badge' + (state.badges[item.id] ? ' active' : '');
         if (locked) div.setAttribute('aria-disabled', 'true');

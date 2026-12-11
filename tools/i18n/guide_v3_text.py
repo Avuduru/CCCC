@@ -396,8 +396,8 @@ DETAILS = {
 # The three badges (guide.html + the guide modal)
 BADGES = [
     ('لا موسيقى', 'No music',
-     'لا آلات موسيقية ولا مؤثرات تشبهها في أي جزء من العمل، حتى في شارة البداية والنهاية. الصوت البشري وحده لا يمنعها: الأناشيد، والغناء بلا آلات، والدندنة. وأصوات الطبيعة والمعارك لا تهم. وإذا لم تستطع التمييز بين الصوت والآلة فاعتبره آلة.',
-     'No instruments, and no effects that sound like them, anywhere in the work, including the opening and ending. The human voice alone doesn\'t block it: nasheeds, singing without instruments, humming. Nature and battle sounds don\'t matter. If you can\'t tell it from an instrument, treat it as one.'),
+     'لا آلات موسيقية ولا مؤثرات تشبهها في أي جزء من العمل، حتى في شارة البداية والنهاية. الصوت البشري وحده لا يمنعها: الأناشيد، والغناء بلا آلات، والدندنة. وأصوات الطبيعة والمعارك لا تهم. وإذا لم تستطع التمييز بين الصوت والآلة فاعتبره آلة. وهي لا تخص الكتب والمانغا.',
+     'No instruments, and no effects that sound like them, anywhere in the work, including the opening and ending. The human voice alone doesn\'t block it: nasheeds, singing without instruments, humming. Nature and battle sounds don\'t matter. If you can\'t tell it from an instrument, treat it as one. It isn\'t for books and manga.'),
     ('لا ألفاظ نابية', 'No profanity',
      'لا ألفاظ فاحشة (جنسية أو متعلقة بقضاء الحاجة)، ولا لعن (مثل «اللعنة» و«إلى الجحيم»)، ولا طعن في العرض أو النسب، ولا شتم باسم الله. الشتائم الخفيفة مثل «يا غبي»، والتعجب مثل «يا إلهي»، لا تمنعها. أما الشتم بأسماء الحيوانات، مثل «يا كلب»، فيمنعها. وإذا لم تفهم ما يُقال فلا تضف الشارة. صنّف النسخة التي شاهدتها أو قرأتها.',
      'No obscene words (sexual or bathroom), no curses ("damn", "go to hell"), no insults to someone\'s honour or parentage ("bastard", "bitch"), no swearing with God\'s name. Mild insults like "idiot", and exclamations like "oh my God", don\'t block it. Animal insults, like "you dog", do. If you can\'t understand what\'s said, don\'t add the badge. Rate the version you watched or read.'),
@@ -505,8 +505,8 @@ HOW_SPECIAL += [
     (('لعبة بلا نهاية', 'Endless games'),
      ('هنا «أكملته» تعني أنك جرّبت كل أسلوب اللعب. واسأل نفسك: هل أستطيع اللعب المعتاد دونه؟', '"Finished" means you tried all of the gameplay. Ask yourself: could I play normally without it?')),
     (('الكتب والمانغا', 'Books and manga'),
-     ('ما يرويه النص أو ترسمه الصفحة يُعامَل كأنه ظاهر على الشاشة. ولا تضف «لا موسيقى» إذا وصف النص عزفا أو رسمته الصفحة.',
-      'What the text tells or the page draws counts as shown. Don\'t give "No music" if playing music is described or drawn.')),
+     ('ما يرويه النص أو ترسمه الصفحة يُعامَل كأنه ظاهر على الشاشة. وشارة «لا موسيقى» لا تخص الكتب والمانغا، فلا يُسمع فيها شيء.',
+      'What the text tells or the page draws counts as shown. The No music badge isn\'t for books and manga: nothing in them is heard.')),
 ]
 HOW += [(f'{t[0]}: {x[0]}', f'{t[1]}: {x[1]}') for t, x in HOW_SPECIAL[2:]]  # the guide pop-up shows them as one line each
 LEVEL_SPECIAL = [
@@ -674,11 +674,11 @@ GEN_QUIZ = {  # topic -> [(question, options ('levels' or 'yesno'), answer value
          'yesno', 'yes',
          ('أصوات الطبيعة والمعارك لا تمنع الشارة.',
           'Nature and battle sounds don\'t block the badge.')),
-        (('في مانغا، تُرسم شخصية تعزف على الجيتار في صفحة واحدة. هل تضيف شارة «لا موسيقى»؟',
-          'In a manga, a character is drawn playing the guitar on one page. Do you add the No music badge?'),
+        (('رواية لا يُذكر فيها عزف ولا غناء. هل تضيف شارة «لا موسيقى»؟',
+          'A novel with no playing or singing anywhere in it. Do you add the No music badge?'),
          'yesno', 'no',
-         ('لا تضف «لا موسيقى» إذا وصف النص عزفا أو رسمته الصفحة.',
-          'Don\'t add No music if the text describes playing or the page draws it.')),
+         ('شارة «لا موسيقى» لا تخص الكتب والمانغا، فلا يُسمع فيها شيء.',
+          'The No music badge isn\'t for books and manga: nothing in them is heard.')),
         (('شخصيات تقول «يا إلهي» و«يا غبي» في عدة مشاهد، ولا شيء غير ذلك. هل يأخذ شارة «لا ألفاظ نابية»؟',
           'Characters say "oh my God" and "you idiot" in several scenes, and nothing else. Does it get the No profanity badge?'),
          'yesno', 'yes',

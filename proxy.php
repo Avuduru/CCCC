@@ -1250,6 +1250,7 @@ switch ($type) {
             // A level is 0 (absent) or 1–3; anything else counts as absent
             $lvl = function ($k) use ($ratings) { $v = (int)($ratings[$k] ?? 0); return ($v >= 0 && $v <= 3) ? $v : 0; };
             $badges  = is_array($input['badges'])  ? $input['badges']  : [];
+            if (in_array($input['content_type'], ['book', 'manga'], true)) unset($badges['nomusic']);   // read, not heard
 
             $contentId   = cleanText($input['content_id'] ?? 'manual', 255);
             $contentType = $input['content_type'];

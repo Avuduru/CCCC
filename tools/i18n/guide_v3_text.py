@@ -1421,6 +1421,8 @@ CAT_EX = {
          'عرافة ولعنات وموتى يتحركون في بعض أجزاء القصة.', 'Fortune-telling, curses and animated dead in some arcs.'),
     ],
     'sex': [
+        ('Fifty Shades of Grey', 'book', 1, 'https://covers.openlibrary.org/b/id/12648183-M.jpg',
+         'الكتاب قائم على علاقة جنسية موصوفة بصراحة في أغلبه.', 'The book is built on a sexual relationship, described explicitly through most of it.'),
         ('The Wire', 'tv', 2, TMDB + '4lbclFySvugI51fwsyxBTOm4DqK.jpg',
          'مشاهد جنسية تتكرر.', 'Sex scenes keep coming up.'),
         ('Vinland Saga', 'anime', 3, ANI + 'anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg',
@@ -1445,6 +1447,8 @@ CAT_EX = {
          'بضعة مشاهد شرب في الحانة والحفلة، وقبلة واحدة.', 'A few pub and party drinking scenes, and one kiss.'),
     ],
     'lgbt': [
+        ('Heartstopper', 'tv', 1, TMDB + 'dQc0QbDiHjGmWxTfKtBgYtS4bj5.jpg',
+         'المسلسل قائم على علاقة حب بين البطلين، وفيه شخصيات شاذة ومتحولة كثيرة.', 'The series is built on a same-sex romance between its two leads, with many other LGBTQ+ characters.'),
         ('Steins;Gate', 'anime', 2, ANI + 'anime/cover/medium/bx9253-tIUXF2gfU8Sg.jpg',
          'فتى يلبس ثياب البنات ويميل إلى البطل، في عدة حلقات.', 'A cross-dressing boy with feelings for the hero, across several episodes.'),
         ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',
@@ -1461,6 +1465,8 @@ CAT_EX = {
          'بضعة مشاهد افتراس دامية وجيف أثناء الصيد.', 'A few bloody kills and carcasses among the hunts.'),
     ],
     'addiction': [
+        ('Genshin Impact', 'game', 1, SGDB + 'd1760f7755a3859b6323395fdcdef11d.jpg',
+         'اللعبة قائمة على العودة اليومية: طاقة تمتلئ مع الوقت، ومهام يومية، وتذكرة موسم تنتهي، وأحداث محدودة الوقت.', 'The game is built on daily returns: an energy bar that refills over time, daily tasks, a pass that expires and limited-time events.'),
         ('Counter-Strike: Global Offensive', 'game', 2, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',
          'اللعبة تدفعك إلى مهمات أسبوعية وجوائز متساقطة، لكن يمكنك اللعب دونها.', 'The game keeps pushing weekly missions and drops, but you can play without them.'),
         ('Red Dead Redemption 2', 'game', 2, SGDB + 'a5bff26f8f2adb1ec19661b4c4bc9f86.jpg',
@@ -1475,6 +1481,8 @@ CAT_EX = {
          'غرض مدفوع صغير في المتجر يعطي مكافأة عشوائية، ولا صناديق حظ فيها.', 'A small paid item in the shop gives a random bonus; there are no classic loot boxes.'),
     ],
     'p2w': [
+        ('Fortnite', 'game', 1, SGDB + '6c4d541fc68d426aa028bc05f38164d1.jpg',
+         'اللعبة مبنية حول متجر: عملة مدفوعة، ومتجر يتغير كل يوم، وتذكرة موسم، واشتراك شهري.', 'The game is built around a shop: a paid currency, a store that changes every day, a battle pass and a monthly membership.'),
         ('Red Dead Redemption 2', 'game', 2, SGDB + 'a5bff26f8f2adb1ec19661b4c4bc9f86.jpg',
          'الطور الجماعي يعرض عليك الذهب مقابل نقود حقيقية باستمرار، لكن يمكنك التقدم دونه.', 'The online mode keeps offering gold for real money, but you can progress without it.'),
         ('The Elder Scrolls V: Skyrim', 'game', 3, SGDB + 'd17f1582a4c9ae2078ae91ca7b5645ea.jpg',

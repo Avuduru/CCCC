@@ -221,22 +221,30 @@
         .g-ex .lv2 { background: var(--accent-orange); }
         .g-ex .lv3 { background: var(--accent-yellow); }
         /* Well-known works under the rules (tools/guide_examples.py): poster, level, title, type, one line */
-        .g-works { margin-top: 12px; background: var(--ink-1); border: 1px solid var(--line-dim); border-radius: 14px; padding: 16px 18px; }
-        .g-works h4 { margin: 0 0 12px; font-family: var(--font-ar); font-size: 22px; color: var(--text-0); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-        .g-works h4 small { font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
-        .g-works ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 660px; }
-        .g-works li { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-        .g-works img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: var(--ink-3); }
-        .g-works li div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-        .g-works .lv { align-self: flex-start; font-family: var(--font-ar); font-size: 15px; line-height: 1.3; padding: 1px 9px; border-radius: 6px; color: #0e1014; }
-        .g-works .lv1 { background: var(--accent-red); } .g-works .lv2 { background: var(--accent-orange); } .g-works .lv3 { background: var(--accent-yellow); }
-        .g-works strong { font-family: var(--font-body); font-size: 15px; line-height: 1.35; color: var(--text-0); }
-        .g-works small { font-size: 13px; color: var(--text-2); }
-        .g-works p { margin: 0; font-family: var(--font-body); font-size: 14px; line-height: 1.6; color: var(--text-1); }
+        /* Well-known works: a level ladder, one column per level (tools/guide_examples.py) */
+        .g-works { margin-top: 22px; }
+        .g-works h4 { margin: 0 0 4px; font-family: var(--font-ar); font-size: 22px; color: var(--text-0); }
+        .g-works-sub { margin: 0 0 14px; display: flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: 12.5px; color: var(--text-2); }
+        .g-works-sub::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+        .g-ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .g-ladder section { --lc: var(--accent-red); display: flex; flex-direction: column; min-width: 0; border-radius: 14px;
+            background: var(--ink-2); border: 1px solid var(--line-dim); overflow: hidden; }
+        .g-ladder .lv2 { --lc: var(--accent-orange); } .g-ladder .lv3 { --lc: var(--accent-yellow); }
+        .g-ladder h5 { margin: 0; padding: 10px 14px; border-top: 3px solid var(--lc); font-family: var(--font-ar); font-size: 21px; font-weight: 700;
+            color: var(--lc); background: linear-gradient(180deg, color-mix(in srgb, var(--lc) 12%, transparent), transparent); }
+        .g-wk { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; }
+        .g-wk + .g-wk { border-top: 1px solid var(--line-dim); padding-top: 14px; }
+        .g-wk-top { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+        .g-wk-top div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .g-wk img { display: block; width: 52px; height: 78px; object-fit: cover; border-radius: 7px; background: var(--ink-3); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+        .g-wk strong { font-family: var(--font-body); font-weight: 600; font-size: 15.5px; line-height: 1.35; color: var(--text-0); }
+        .g-wk small { font-family: var(--font-body); font-size: 12.5px; color: var(--text-2); }
+        .g-wk p { margin: 0; font-family: var(--font-body); font-size: 14px; line-height: 1.65; color: var(--text-1); }
+        .g-ladder .none { background: transparent; border-style: dashed; }
+        .g-wk-none { flex: 1; display: grid; place-items: center; margin: 0; padding: 16px; font-family: var(--font-body); font-size: 13px; color: var(--text-3); }
         @media (max-width: 640px) {
-            .g-works ul { grid-template-columns: 1fr; gap: 12px; }
-            .g-works li { flex-direction: row; align-items: flex-start; gap: 12px; }
-            .g-works img { width: 76px; flex: none; }
+            .g-ladder { grid-template-columns: 1fr; }
+            .g-ladder .none { display: none; }   /* on phones, only the levels that have a work */
         }
         .g-detail-nav { display: none; }
         .g-jump { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
@@ -679,12 +687,19 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Blasphemy <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://image.tmdb.org/t/p/w342/yaGt4GIutpbXHsv48tWceWg6s56.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv1">Core</span><strong><bdi>Avatar: The Last Airbender</bdi></strong><small>Cartoon</small><p>The story is built on reincarnation and a spirit world.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Fullmetal Alchemist: Brotherhood</bdi></strong><small>Anime</small><p>A being called 'God' or 'the Truth', and claims to godhood, keep coming up.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>The Godfather</bdi></strong><small>Movie</small><p>A Catholic baptism rite, plus church weddings and funerals.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Blasphemy</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1"><h5>Core</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/yaGt4GIutpbXHsv48tWceWg6s56.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Avatar: The Last Airbender</bdi></strong><small>Cartoon</small></div></div><p>The story is built on reincarnation and a spirit world.</p></div>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Fullmetal Alchemist: Brotherhood</bdi></strong><small>Anime</small></div></div><p>A being called 'God' or 'the Truth', and claims to godhood, keep coming up.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Godfather</bdi></strong><small>Movie</small></div></div><p>A Catholic baptism rite, plus church weddings and funerals.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -811,12 +826,20 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Magic <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv1">Core</span><strong><bdi>Frieren: Beyond Journey&#x27;s End</bdi></strong><small>Anime</small><p>The work is built on magic: the heroine is a sorceress.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>One Piece</bdi></strong><small>Manga</small><p>Fortune-telling, curses and animated dead in some arcs.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>The Sopranos</bdi></strong><small>Series</small><p>A psychic in one episode.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Magic</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1"><h5>Core</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Frieren: Beyond Journey&#x27;s End</bdi></strong><small>Anime</small></div></div><p>The work is built on magic: the heroine is a sorceress.</p></div>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/4904f82c12cecf6ec070fe77d7e913ce.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Witcher 3: Wild Hunt</bdi></strong><small>Game</small></div></div><p>The game is built on magic: the hero casts spells in every fight and sorceresses run the story.</p></div>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>One Piece</bdi></strong><small>Manga</small></div></div><p>Fortune-telling, curses and animated dead in some arcs.</p></div>
+                    </section>
+                    <section class="lv3 none"><h5>Passing</h5>
+                        <p class="g-wk-none">No example yet</p>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -938,12 +961,20 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Sexual content <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://image.tmdb.org/t/p/w342/4lbclFySvugI51fwsyxBTOm4DqK.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>The Wire</bdi></strong><small>Series</small><p>Sex scenes keep coming up.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>Vinland Saga</bdi></strong><small>Anime</small><p>One implied intercourse scene.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>The Dark Knight</bdi></strong><small>Movie</small><p>One brief scene hinting a couple were just together.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Sexual content</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1 none"><h5>Core</h5>
+                        <p class="g-wk-none">No example yet</p>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/4lbclFySvugI51fwsyxBTOm4DqK.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Wire</bdi></strong><small>Series</small></div></div><p>Sex scenes keep coming up.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Vinland Saga</bdi></strong><small>Anime</small></div></div><p>One implied intercourse scene.</p></div>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Dark Knight</bdi></strong><small>Movie</small></div></div><p>One brief scene hinting a couple were just together.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1071,12 +1102,19 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Nudity <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://image.tmdb.org/t/p/w342/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv1">Core</span><strong><bdi>The Sopranos</bdi></strong><small>Series</small><p>Nudity is everywhere: the strip club is the crew's base.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Hunter x Hunter (2011)</bdi></strong><small>Anime</small><p>A revealing side character in some arcs.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>The Good, the Bad and the Ugly</bdi></strong><small>Movie</small><p>One brief scene of male rear nudity.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Nudity</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1"><h5>Core</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Sopranos</bdi></strong><small>Series</small></div></div><p>Nudity is everywhere: the strip club is the crew's base.</p></div>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Hunter x Hunter (2011)</bdi></strong><small>Anime</small></div></div><p>A revealing side character in some arcs.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Good, the Bad and the Ugly</bdi></strong><small>Movie</small></div></div><p>One brief scene of male rear nudity.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1200,12 +1238,20 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with LGBTQ+ themes <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9253-tIUXF2gfU8Sg.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Steins;Gate</bdi></strong><small>Anime</small><p>A cross-dressing boy with feelings for the hero, across several episodes.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>One Piece</bdi></strong><small>Manga</small><p>Cross-dressing and trans characters keep coming up.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/yaGt4GIutpbXHsv48tWceWg6s56.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>Avatar: The Last Airbender</bdi></strong><small>Cartoon</small><p>One cross-dressing joke.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with LGBTQ+ themes</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1 none"><h5>Core</h5>
+                        <p class="g-wk-none">No example yet</p>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9253-tIUXF2gfU8Sg.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Steins;Gate</bdi></strong><small>Anime</small></div></div><p>A cross-dressing boy with feelings for the hero, across several episodes.</p></div>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>One Piece</bdi></strong><small>Manga</small></div></div><p>Cross-dressing and trans characters keep coming up.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/yaGt4GIutpbXHsv48tWceWg6s56.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Avatar: The Last Airbender</bdi></strong><small>Cartoon</small></div></div><p>One cross-dressing joke.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1332,12 +1378,19 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Disturbing <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/a5bff26f8f2adb1ec19661b4c4bc9f86.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv1">Core</span><strong><bdi>Red Dead Redemption 2</bdi></strong><small>Game</small><p>Bloody killing runs through the whole game.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx104578-k61nx3LPjvgd.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Attack on Titan Season 3 Part 2</bdi></strong><small>Anime</small><p>Bloody battle scenes through most of the season.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/5maYKYzWpE68ycxGh1luu4P2LOS.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>Planet Earth II</bdi></strong><small>Series</small><p>A few bloody kills and carcasses among the hunts.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Disturbing</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1"><h5>Core</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/a5bff26f8f2adb1ec19661b4c4bc9f86.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Red Dead Redemption 2</bdi></strong><small>Game</small></div></div><p>Bloody killing runs through the whole game.</p></div>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx104578-k61nx3LPjvgd.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Attack on Titan Season 3 Part 2</bdi></strong><small>Anime</small></div></div><p>Bloody battle scenes through most of the season.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/5maYKYzWpE68ycxGh1luu4P2LOS.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Planet Earth II</bdi></strong><small>Series</small></div></div><p>A few bloody kills and carcasses among the hunts.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1466,12 +1519,19 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Vices <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://image.tmdb.org/t/p/w342/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv1">Core</span><strong><bdi>Breaking Bad</bdi></strong><small>Series</small><p>The show is built on drug dealing and drug use.</p></div></li>
-                    <li><img src="https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>One Piece</bdi></strong><small>Manga</small><p>Ogling gags and drinking keep coming up.</p></div></li>
-                    <li><img src="https://image.tmdb.org/t/p/w342/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>The Lord of the Rings: The Fellowship of the Ring</bdi></strong><small>Movie</small><p>A few pub and party drinking scenes, and one kiss.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Vices</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1"><h5>Core</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Breaking Bad</bdi></strong><small>Series</small></div></div><p>The show is built on drug dealing and drug use.</p></div>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>One Piece</bdi></strong><small>Manga</small></div></div><p>Ogling gags and drinking keep coming up.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://image.tmdb.org/t/p/w342/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Lord of the Rings: The Fellowship of the Ring</bdi></strong><small>Movie</small></div></div><p>A few pub and party drinking scenes, and one kiss.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1592,11 +1652,20 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Addictive design <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/c6a8488de86eddf87c84edf4136a1126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Counter-Strike: Global Offensive</bdi></strong><small>Game</small><p>The game keeps pushing weekly missions and drops, but you can play without them.</p></div></li>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/a5bff26f8f2adb1ec19661b4c4bc9f86.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Red Dead Redemption 2</bdi></strong><small>Game</small><p>The online mode keeps pushing daily challenges and season passes.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Addictive design</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1 none"><h5>Core</h5>
+                        <p class="g-wk-none">No example yet</p>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/c6a8488de86eddf87c84edf4136a1126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Counter-Strike: Global Offensive</bdi></strong><small>Game</small></div></div><p>The game keeps pushing weekly missions and drops, but you can play without them.</p></div>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/a5bff26f8f2adb1ec19661b4c4bc9f86.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Red Dead Redemption 2</bdi></strong><small>Game</small></div></div><p>The online mode keeps pushing daily challenges and season passes.</p></div>
+                    </section>
+                    <section class="lv3 none"><h5>Passing</h5>
+                        <p class="g-wk-none">No example yet</p>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1720,12 +1789,20 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Squandering <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/a5bff26f8f2adb1ec19661b4c4bc9f86.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv2">Recurring</span><strong><bdi>Red Dead Redemption 2</bdi></strong><small>Game</small><p>The online mode keeps offering gold for real money, but you can progress without it.</p></div></li>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/d17f1582a4c9ae2078ae91ca7b5645ea.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>The Elder Scrolls V: Skyrim</bdi></strong><small>Game</small><p>An optional add-on shop in the menu that's easy to ignore.</p></div></li>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/7668636048c4fbe8df8ffb388679e933.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv3">Passing</span><strong><bdi>Portal 2</bdi></strong><small>Game</small><p>A small optional cosmetic shop for the co-op robots that's easy to ignore.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Squandering</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1 none"><h5>Core</h5>
+                        <p class="g-wk-none">No example yet</p>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/a5bff26f8f2adb1ec19661b4c4bc9f86.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Red Dead Redemption 2</bdi></strong><small>Game</small></div></div><p>The online mode keeps offering gold for real money, but you can progress without it.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/d17f1582a4c9ae2078ae91ca7b5645ea.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>The Elder Scrolls V: Skyrim</bdi></strong><small>Game</small></div></div><p>An optional add-on shop in the menu that's easy to ignore.</p></div>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/7668636048c4fbe8df8ffb388679e933.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Portal 2</bdi></strong><small>Game</small></div></div><p>A small optional cosmetic shop for the co-op robots that's easy to ignore.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->
@@ -1847,10 +1924,19 @@
                 </div>
                 <!-- ex: well-known works (tools/guide_examples.py writes it; tools/guide_check.py skips it) -->
                 <div class="g-works">
-                    <h4>Well-known works with Gambling <small>By our automatic estimate</small></h4>
-                    <ul>
-                    <li><img src="https://cdn2.steamgriddb.com/thumb/c6a8488de86eddf87c84edf4136a1126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><span class="lv lv1">Core</span><strong><bdi>Counter-Strike: Global Offensive</bdi></strong><small>Game</small><p>The game's whole cosmetic economy is built on paid loot boxes.</p></div></li>
-                    </ul>
+                    <h4>Well-known works with Gambling</h4>
+                    <p class="g-works-sub">By our automatic estimate</p>
+                    <div class="g-ladder">
+                    <section class="lv1"><h5>Core</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/c6a8488de86eddf87c84edf4136a1126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Counter-Strike: Global Offensive</bdi></strong><small>Game</small></div></div><p>The game's whole cosmetic economy is built on paid loot boxes.</p></div>
+                    </section>
+                    <section class="lv2"><h5>Recurring</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/e68aea589393df47d1ffb43dcdbdff49.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Grand Theft Auto V</bdi></strong><small>Game</small></div></div><p>The online mode has a whole casino whose chips trace back to money you can buy; it keeps inviting you back.</p></div>
+                    </section>
+                    <section class="lv3"><h5>Passing</h5>
+                        <div class="g-wk"><div class="g-wk-top"><img src="https://cdn2.steamgriddb.com/thumb/7f5854dacff299ca986c7b217eca94d9.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div><strong><bdi>Fallout 76</bdi></strong><small>Game</small></div></div><p>A small paid item in the shop gives a random bonus; there are no classic loot boxes.</p></div>
+                    </section>
+                    </div>
                 </div>
                 <!-- /ex -->
                 <!-- cq: category test, not guide rules (tools/guide_check.py skips it) -->

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the "well-known works" poster rows into guide.html's category panels.
+"""Write the "well-known works" level ladders into guide.html's category panels.
 
     python tools/guide_examples.py        # then: python tools/i18n/build_en.py
 
@@ -22,18 +22,26 @@ QUIZ = '                <!-- cq: category test, not guide rules (tools/guide_che
 
 
 def block(name, works):
+    """A level ladder: one column per level (Core, Recurring, Passing), each work under its level."""
     e = html.escape
-    items = []
-    for title, typ, lv, poster, ar, _en in works:
-        items.append(
-            f'                    <li><img src="{e(poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-            f'<div><span class="lv lv{lv}">{LEVELS[lv]}</span><strong><bdi>{e(title)}</bdi></strong>'
-            f'<small>{V3.CAT_EX_TYPES[typ][0]}</small><p>{e(ar)}</p></div></li>')
+    cols = []
+    for lv in (1, 2, 3):
+        mine = [w for w in works if w[2] == lv]
+        items = [
+            f'                        <div class="g-wk"><div class="g-wk-top"><img src="{e(poster)}" alt="" loading="lazy" decoding="async" '
+            f'referrerpolicy="no-referrer"><div><strong><bdi>{e(title)}</bdi></strong><small>{V3.CAT_EX_TYPES[typ][0]}</small></div></div>'
+            f'<p>{e(ar)}</p></div>'
+            for title, typ, _lv, poster, ar, _en in mine]
+        if not items:
+            items = [f'                        <p class="g-wk-none">{V3.CAT_EX_NONE[0]}</p>']
+        cols.append(f'                    <section class="lv{lv}{"" if mine else " none"}"><h5>{LEVELS[lv]}</h5>\n'
+                    + '\n'.join(items) + '\n                    </section>')
     return (f'                {OPEN}\n'
             f'                <div class="g-works">\n'
-            f'                    <h4>{V3.CAT_EX_HEAD[0].format(name=name)} <small>{V3.CAT_EX_SUB[0]}</small></h4>\n'
-            f'                    <ul>\n' + '\n'.join(items) + '\n'
-            f'                    </ul>\n'
+            f'                    <h4>{V3.CAT_EX_HEAD[0].format(name=name)}</h4>\n'
+            f'                    <p class="g-works-sub">{V3.CAT_EX_SUB[0]}</p>\n'
+            f'                    <div class="g-ladder">\n' + '\n'.join(cols) + '\n'
+            f'                    </div>\n'
             f'                </div>\n'
             f'                <!-- /ex -->\n')
 

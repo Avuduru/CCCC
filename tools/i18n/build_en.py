@@ -429,8 +429,8 @@ def guide_rules():
     pairs += V3.pairs() + V3.page_pairs() + V3.jump_pairs(V3.pairs())
     pairs += V3.cat_quiz_pairs()
     pairs += V3.cat_ex_pairs()   # the well-known works under each category's rules (tools/guide_examples.py)
-    # their headings, matched whole (some are under 25 letters, and the short-text forms don't fit "<h4>… <small>")
-    r += [(f'<h4>{V3.CAT_EX_HEAD[0].format(name=ar)} <small>', f'<h4>{V3.CAT_EX_HEAD[1].format(name=en)} <small>', 1)
+    # their headings, matched whole (some are under 25 letters)
+    r += [(f'<h4>{V3.CAT_EX_HEAD[0].format(name=ar)}</h4>', f'<h4>{V3.CAT_EX_HEAD[1].format(name=en)}</h4>', 1)
           for ar, en, _i, key in FLAG_NAMES if key in V3.CAT_EX]
     pairs += [(V3.CAT_QUIZ_HEAD[0].format(name=ar), V3.CAT_QUIZ_HEAD[1].format(name=en)) for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(a.format(name=ar), e.format(name=en)) for a, e in V3.CAT_QUIZ_END for ar, en, _i, _k in FLAG_NAMES]

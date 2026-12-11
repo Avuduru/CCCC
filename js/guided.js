@@ -115,6 +115,8 @@ export function renderGuided() {
         });
         box = document.createElement('div'); box.id = 'guided'; box.className = 'gd';
         sw.after(box);
+        if (fitRO) fitRO.observe(box);
+        if (document.fonts) document.fonts.ready.then(() => fitList(box));
     }
     const key = state.type + '|' + (state.meta.id || '');
     if (key !== G.key) {   // a new work: start over, from whatever the panel already holds
@@ -236,7 +238,7 @@ function draw(moved) {
     }
     if (cur.k !== 'sum') h += `<button type="button" class="gd-skip">${t('gd.go_to_the_summary')} ${NEXT}</button>`;
     box.innerHTML = top + `<div class="gd-body${moved ? ' gd-anim' : ''}">${h}</div>`;
-    wire(box);
+    wire(box); fitList(box);
     if (moved) {
         // Phones pin the card and, under it, the step bar: keep the step's top just below both.
         // Their pinned heights, not where they are now (the card pins only once the page scrolls).
@@ -249,6 +251,18 @@ function draw(moved) {
         else if (r.top < off || r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - off, behavior: 'smooth' });
     }
 }
+
+// A category name that can't sit beside its Yes/No/Not sure buttons (a narrow panel, a long English
+// name, a level tag) puts the whole list in the stacked layout: name on top, buttons full width below.
+function fitList(box) {
+    const l = box.querySelector('.gd-list'); if (!l || l.querySelector('.gd-brow')) return;
+    l.classList.remove('gd-stack');
+    if ([...l.querySelectorAll('.gd-rh')].some(h => h.scrollWidth > h.clientWidth + 1)) l.classList.add('gd-stack');
+}
+let fitW = 0;
+const fitRO = typeof ResizeObserver === 'function' ? new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width); if (w === fitW) return; fitW = w; fitList(e.target);
+}) : null;
 
 function wire(box) {
     const cur = G.cur;

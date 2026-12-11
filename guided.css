@@ -201,6 +201,9 @@
 .gd-more .gd-ex { margin: 6px 0; }
 .gd-more .gd-rules { color: var(--acc); font-size: 14px; }
 .gd-brow { grid-template-columns: 1fr; }
+/* Stacked (set by fitList when a name doesn't fit beside its buttons): name, then the buttons full width */
+.gd-stack .gd-row { grid-template-columns: 1fr; }
+.gd-stack .gd-seg { width: 100%; } .gd-stack .gd-seg button { flex: 1; }
 .gd-bq { text-wrap: balance; margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
 .gd-seg3 { width: 100%; } .gd-seg3 button { flex: 1; }
 .gd-next:disabled { background: var(--ink-3); color: var(--text-2); border-color: var(--line-bright); cursor: default; }

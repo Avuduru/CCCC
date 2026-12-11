@@ -1427,8 +1427,6 @@ CAT_EX = {
          'مشاهد جنسية تتكرر.', 'Sex scenes keep coming up.'),
         ('Vinland Saga', 'anime', 3, ANI + 'anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg',
          'مشهد علاقة ضمني واحد.', 'One implied intercourse scene.'),
-        ('The Dark Knight', 'movie', 3, TMDB + 'qJ2tW6WMUDux911r6m7haRef0WH.jpg',
-         'مشهد قصير يلمّح إلى أن زوجين كانا معًا للتو.', 'One brief scene hinting a couple were just together.'),
     ],
     'nudity': [
         ('The Sopranos', 'tv', 1, TMDB + 'rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg',
@@ -1449,8 +1447,6 @@ CAT_EX = {
     'lgbt': [
         ('Heartstopper', 'tv', 1, TMDB + 'dQc0QbDiHjGmWxTfKtBgYtS4bj5.jpg',
          'المسلسل قائم على علاقة حب بين البطلين، وفيه شخصيات شاذة ومتحولة كثيرة.', 'The series is built on a same-sex romance between its two leads, with many other LGBTQ+ characters.'),
-        ('Steins;Gate', 'anime', 2, ANI + 'anime/cover/medium/bx9253-tIUXF2gfU8Sg.jpg',
-         'فتى يلبس ثياب البنات ويميل إلى البطل، في عدة حلقات.', 'A cross-dressing boy with feelings for the hero, across several episodes.'),
         ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',
          'لبس ثياب الجنس الآخر وشخصيات متحولة يتكرران.', 'Cross-dressing and trans characters keep coming up.'),
         ('Avatar: The Last Airbender', 'cartoon', 3, TMDB + 'yaGt4GIutpbXHsv48tWceWg6s56.jpg',
@@ -1469,8 +1465,6 @@ CAT_EX = {
          'اللعبة قائمة على العودة اليومية: طاقة تمتلئ مع الوقت، ومهام يومية، وتذكرة موسم تنتهي، وأحداث محدودة الوقت.', 'The game is built on daily returns: an energy bar that refills over time, daily tasks, a pass that expires and limited-time events.'),
         ('Counter-Strike: Global Offensive', 'game', 2, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',
          'اللعبة تدفعك إلى مهمات أسبوعية وجوائز متساقطة، لكن يمكنك اللعب دونها.', 'The game keeps pushing weekly missions and drops, but you can play without them.'),
-        ('Red Dead Redemption 2', 'game', 2, SGDB + 'a5bff26f8f2adb1ec19661b4c4bc9f86.jpg',
-         'الطور الجماعي يدفعك إلى تحديات يومية وتذاكر موسمية.', 'The online mode keeps pushing daily challenges and season passes.'),
     ],
     'lootbox': [
         ('Counter-Strike: Global Offensive', 'game', 1, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',
@@ -1487,8 +1481,6 @@ CAT_EX = {
          'الطور الجماعي يعرض عليك الذهب مقابل نقود حقيقية باستمرار، لكن يمكنك التقدم دونه.', 'The online mode keeps offering gold for real money, but you can progress without it.'),
         ('The Elder Scrolls V: Skyrim', 'game', 3, SGDB + 'd17f1582a4c9ae2078ae91ca7b5645ea.jpg',
          'متجر إضافات اختياري في القائمة، من السهل تجاهله.', "An optional add-on shop in the menu that's easy to ignore."),
-        ('Portal 2', 'game', 3, SGDB + '7668636048c4fbe8df8ffb388679e933.jpg',
-         'متجر صغير اختياري لأزياء روبوتات الطور التعاوني، من السهل تجاهله.', "A small optional cosmetic shop for the co-op robots that's easy to ignore."),
     ],
 }
 CAT_EX_HEAD = ('أعمال مشهورة فيها «{name}»', 'Well-known works with {name}')

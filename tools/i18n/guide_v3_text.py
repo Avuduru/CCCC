@@ -1392,3 +1392,109 @@ def cat_quiz_pairs():
         for q, _o, _a, why in qs:
             out += [q, why]
     return out + CAT_QUIZ_UI
+
+
+# ── Well-known works per category (the category panels, under the rules) ──
+# Picked from the AI ratings (Docs/ai-ratings/import/ai_ratings_v1.json, owner-reviewed 12-10): famous works, mixed
+# types, one per level where the 60 have one (no Core example for sex/LGBT; only CS:GO has loot boxes). Level and line
+# are the AI rating's. Posters load from their source, never stored; each was checked by eye for anything immodest
+# (GTA V uses its plain beach cover: the main one has a woman in a bikini). tools/guide_examples.py writes the blocks into guide.html.
+TMDB = 'https://image.tmdb.org/t/p/w342/'
+ANI = 'https://s4.anilist.co/file/anilistcdn/media/'
+SGDB = 'https://cdn2.steamgriddb.com/thumb/'
+# key: [(title, type, level, poster, line AR, line EN)]
+CAT_EX = {
+    'kufr': [
+        ('Avatar: The Last Airbender', 'cartoon', 1, TMDB + 'yaGt4GIutpbXHsv48tWceWg6s56.jpg',
+         'القصة قائمة على تناسخ الأرواح وعالم الأرواح.', 'The story is built on reincarnation and a spirit world.'),
+        ('Fullmetal Alchemist: Brotherhood', 'anime', 2, ANI + 'anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg',
+         'يتكرر كيان يُسمّى «الإله» أو «الحقيقة»، وادعاء الألوهية.', "A being called 'God' or 'the Truth', and claims to godhood, keep coming up."),
+        ('The Godfather', 'movie', 3, TMDB + '3bhkrj58Vtu7enYsRolD1fZdja1.jpg',
+         'طقس تعميد كاثوليكي، مع أعراس وجنازات في الكنيسة.', 'A Catholic baptism rite, plus church weddings and funerals.'),
+    ],
+    'magic': [
+        ('The Witcher 3: Wild Hunt', 'game', 1, SGDB + '4904f82c12cecf6ec070fe77d7e913ce.jpg',
+         'اللعبة قائمة على السحر: البطل يلقي التعاويذ في كل معركة، والساحرات يُدرن القصة.', 'The game is built on magic: the hero casts spells in every fight and sorceresses run the story.'),
+        ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',
+         'عرافة ولعنات وموتى يتحركون في بعض أجزاء القصة.', 'Fortune-telling, curses and animated dead in some arcs.'),
+        ('One Punch Man', 'anime', 3, ANI + 'anime/cover/medium/bx21087-B5DHjqZ3kW4b.jpg',
+         'مشاهد قصيرة قليلة لعرّافين يتنبؤون بالمستقبل.', 'A few short scenes of fortune-tellers foreseeing the future.'),
+    ],
+    'sex': [
+        ('Fifty Shades of Grey', 'book', 1, 'https://covers.openlibrary.org/b/id/12648183-M.jpg',
+         'الكتاب قائم على علاقة جنسية موصوفة بصراحة في أغلبه.', 'The book is built on a sexual relationship, described explicitly through most of it.'),
+        ('The Wire', 'tv', 2, TMDB + '4lbclFySvugI51fwsyxBTOm4DqK.jpg',
+         'مشاهد جنسية تتكرر.', 'Sex scenes keep coming up.'),
+        ('Vinland Saga', 'anime', 3, ANI + 'anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg',
+         'مشهد علاقة ضمني واحد.', 'One implied intercourse scene.'),
+    ],
+    'nudity': [
+        ('The Sopranos', 'tv', 1, TMDB + 'rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg',
+         'العري في كل مكان: نادي التعري مقر العصابة.', "Nudity is everywhere: the strip club is the crew's base."),
+        ('Hunter x Hunter (2011)', 'anime', 2, ANI + 'anime/cover/medium/bx11061-y5gsT1hoHuHw.png',
+         'شخصية جانبية بلباس كاشف في بعض أجزاء القصة.', 'A revealing side character in some arcs.'),
+        ('The Good, the Bad and the Ugly', 'movie', 3, TMDB + 'bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg',
+         'مشهد قصير لعري رجل من الخلف.', 'One brief scene of male rear nudity.'),
+    ],
+    'vices': [
+        ('Breaking Bad', 'tv', 1, TMDB + 'anFx9aTOOYqgS3v7x3R84Kz67ly.jpg',
+         'المسلسل قائم على صناعة المخدرات وتعاطيها.', 'The show is built on drug dealing and drug use.'),
+        ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',
+         'نكات التحديق في النساء والشرب تتكرر.', 'Ogling gags and drinking keep coming up.'),
+        ('The Lord of the Rings: The Fellowship of the Ring', 'movie', 3, TMDB + '6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg',
+         'بضعة مشاهد شرب في الحانة والحفلة، وقبلة واحدة.', 'A few pub and party drinking scenes, and one kiss.'),
+    ],
+    'lgbt': [
+        ('Heartstopper', 'tv', 1, TMDB + 'dQc0QbDiHjGmWxTfKtBgYtS4bj5.jpg',
+         'المسلسل قائم على علاقة حب بين البطلين، وفيه شخصيات شاذة ومتحولة كثيرة.', 'The series is built on a same-sex romance between its two leads, with many other LGBTQ+ characters.'),
+        ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',
+         'لبس ثياب الجنس الآخر وشخصيات متحولة يتكرران.', 'Cross-dressing and trans characters keep coming up.'),
+        ('Avatar: The Last Airbender', 'cartoon', 3, TMDB + 'yaGt4GIutpbXHsv48tWceWg6s56.jpg',
+         'مزحة واحدة عن لبس ثياب الجنس الآخر.', 'One cross-dressing joke.'),
+    ],
+    'gore': [
+        ('Red Dead Redemption 2', 'game', 1, SGDB + 'a5bff26f8f2adb1ec19661b4c4bc9f86.jpg',
+         'القتل الدموي على امتداد اللعبة كلها.', 'Bloody killing runs through the whole game.'),
+        ('Attack on Titan Season 3 Part 2', 'anime', 2, ANI + 'anime/cover/medium/bx104578-k61nx3LPjvgd.jpg',
+         'تتكرر مشاهد القتال الدموي في أغلب الموسم.', 'Bloody battle scenes through most of the season.'),
+        ('Planet Earth II', 'tv', 3, TMDB + '5maYKYzWpE68ycxGh1luu4P2LOS.jpg',
+         'بضعة مشاهد افتراس دامية وجيف أثناء الصيد.', 'A few bloody kills and carcasses among the hunts.'),
+    ],
+    'addiction': [
+        ('Genshin Impact', 'game', 1, SGDB + 'd1760f7755a3859b6323395fdcdef11d.jpg',
+         'اللعبة قائمة على العودة اليومية: طاقة تمتلئ مع الوقت، ومهام يومية، وتذكرة موسم تنتهي، وأحداث محدودة الوقت.', 'The game is built on daily returns: an energy bar that refills over time, daily tasks, a pass that expires and limited-time events.'),
+        ('Counter-Strike: Global Offensive', 'game', 2, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',
+         'اللعبة تدفعك إلى مهمات أسبوعية وجوائز متساقطة، لكن يمكنك اللعب دونها.', 'The game keeps pushing weekly missions and drops, but you can play without them.'),
+        ('Super Smash Bros. Ultimate', 'game', 3, SGDB + '2ef85f2ae5e56041ded26f67e18136be.jpg',
+         'قسم جانبي فيه مؤقتات قصيرة وأحداث محدودة أحيانا، ولا تخسر شيئا إن غبت.', 'A side mode has short timers and occasional timed events, but nothing is lost if you stay away.'),
+    ],
+    'lootbox': [
+        ('Counter-Strike: Global Offensive', 'game', 1, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',
+         'اقتصاد الأزياء في اللعبة كله قائم على صناديق غنائم مدفوعة.', "The game's whole cosmetic economy is built on paid loot boxes."),
+        ('Grand Theft Auto V', 'game', 2, SGDB + 'e68aea589393df47d1ffb43dcdbdff49.jpg',
+         'في الطور الجماعي كازينو كامل، رقائقه تعود إلى مال يُشترى، ويدعوك للعودة إليه باستمرار.', 'The online mode has a whole casino whose chips trace back to money you can buy; it keeps inviting you back.'),
+        ('Fallout 76', 'game', 3, SGDB + '7f5854dacff299ca986c7b217eca94d9.jpg',
+         'غرض مدفوع صغير في المتجر يعطي مكافأة عشوائية، ولا صناديق حظ فيها.', 'A small paid item in the shop gives a random bonus; there are no classic loot boxes.'),
+    ],
+    'p2w': [
+        ('Fortnite', 'game', 1, SGDB + '6c4d541fc68d426aa028bc05f38164d1.jpg',
+         'اللعبة مبنية حول متجر: عملة مدفوعة، ومتجر يتغير كل يوم، وتذكرة موسم، واشتراك شهري.', 'The game is built around a shop: a paid currency, a store that changes every day, a battle pass and a monthly membership.'),
+        ('Red Dead Redemption 2', 'game', 2, SGDB + 'a5bff26f8f2adb1ec19661b4c4bc9f86.jpg',
+         'الطور الجماعي يعرض عليك الذهب مقابل نقود حقيقية باستمرار، لكن يمكنك التقدم دونه.', 'The online mode keeps offering gold for real money, but you can progress without it.'),
+        ('The Elder Scrolls V: Skyrim', 'game', 3, SGDB + 'd17f1582a4c9ae2078ae91ca7b5645ea.jpg',
+         'متجر إضافات اختياري في القائمة، من السهل تجاهله.', "An optional add-on shop in the menu that's easy to ignore."),
+    ],
+}
+CAT_EX_HEAD = ('أعمال مشهورة فيها «{name}»', 'Well-known works with {name}')
+CAT_EX_SUB = ('بحسب تقديرنا الآلي', 'By our automatic estimate')
+CAT_EX_NONE = ('لا مثال بعد', 'No example yet')
+CAT_EX_TYPES = {'anime': ('أنمي', 'Anime'), 'manga': ('مانغا', 'Manga'), 'tv': ('مسلسل', 'Series'), 'movie': ('فيلم', 'Movie'),
+                'game': ('لعبة', 'Game'), 'book': ('كتاب', 'Book'), 'cartoon': ('رسوم متحركة', 'Cartoon')}
+
+
+def cat_ex_pairs():
+    """The well-known works' lines and labels, for build_en.py (titles are the sources' own, in English)."""
+    out = [CAT_EX_SUB, CAT_EX_NONE] + LEVEL_NAMES + list(CAT_EX_TYPES.values())
+    for works in CAT_EX.values():
+        out += [(ar, en) for _t, _k, _l, _p, ar, en in works]
+    return out

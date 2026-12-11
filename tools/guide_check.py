@@ -47,6 +47,8 @@ def guide_body(src):
     part = src[start:end]
     # Each category's test cases (<!-- cq: … --> … <!-- /cq -->) restate the rules; they aren't rules themselves
     part = re.sub(r'<!-- cq:.*?<!-- /cq -->', ' ', part, flags=re.S)
+    # Each category's well-known works (<!-- ex: … --> … <!-- /ex -->, tools/guide_examples.py) illustrate the rules
+    part = re.sub(r'<!-- ex:.*?<!-- /ex -->', ' ', part, flags=re.S)
     part = re.sub(r'<!--.*?-->', ' ', part, flags=re.S)
     part = re.sub(r'<[^>]+>', ' ', part)
     part = html.unescape(part)
@@ -80,8 +82,8 @@ def all_labels(lock):
 
 
 def descriptions(src):
-    """Paragraphs inside the level ladder and the content-flag tiles."""
-    return re.findall(r'<p>([^<]+)</p>', src)
+    """Paragraphs inside the level ladder and the content-flag tiles (not the well-known works' lines: guide page only)."""
+    return re.findall(r'<p>([^<]+)</p>', re.sub(r'<!-- ex:.*?<!-- /ex -->', ' ', src, flags=re.S))
 
 
 def check():

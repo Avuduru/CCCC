@@ -2,7 +2,7 @@
 // and fills the same state the normal panel uses, so the card updates as you answer and
 // «أختار بنفسي» shows the same choices. Mode is remembered in the browser.
 // Its strings are in i18n.js (gd.*).
-import { CATEGORIES, iconSrc } from './constants.js';
+import { CATEGORIES, iconSrc, badgesFor } from './constants.js';
 import { EN, t, tCount } from './i18n.js';
 import { state } from './state.js';
 import { renderControls, updatePreview } from './ui.js';
@@ -47,12 +47,8 @@ function finishOpts() {  // same rules as the normal panel's «هل أكملته
 function badgeQs() {
     const r = reads(); const unsure = t('gd.not_sure');
     return [
-        { id: 'nomusic',
-          q: r ? t('gd.does_the_text_describe_music')
-               : t('gd.did_you_hear_any_musical'),
-          note: r ? t('gd.if_the_text_describes_playing')
-                  : t('gd.the_human_voice_alone_nasheeds'),
-          unsure },
+        // Books and manga are read, not heard: no «لا موسيقى» question (badgesFor)
+        ...(r ? [] : [{ id: 'nomusic', q: t('gd.did_you_hear_any_musical'), note: t('gd.the_human_voice_alone_nasheeds'), unsure }]),
         { id: 'noprofanity',
           q: t('gd.is_there_cursing_damn_obscene'),
           note: t('gd.mild_insults_like_you_idiot'),
@@ -230,7 +226,7 @@ function draw(moved) {
         });
         h += `</div><p class="gd-sec">${t('gd.badges')}</p><div class="gd-sum">`;
         if (f === false) h += `<p class="gd-note">${t('badges.locked')}</p>`;
-        else CATEGORIES.Mustathniyat.forEach(it => {
+        else badgesFor(state.type).forEach(it => {
             const on = !!state.badges[it.id];
             h += `<button type="button" class="gd-sr${on ? '' : ' off'}" data-go="bds" data-f="${it.id}"><span class="gd-t gd-tb"><img src="${iconSrc(it, 0)}" alt=""></span><b>${it.label}</b><span>${on ? t('gd.added') : t('gd.not_added')}</span></button>`;
         });

@@ -1419,6 +1419,8 @@ CAT_EX = {
          'اللعبة قائمة على السحر: البطل يلقي التعاويذ في كل معركة، والساحرات يُدرن القصة.', 'The game is built on magic: the hero casts spells in every fight and sorceresses run the story.'),
         ('One Piece', 'manga', 2, ANI + 'manga/cover/medium/bx30013-BeslEMqiPhlk.jpg',
          'عرافة ولعنات وموتى يتحركون في بعض أجزاء القصة.', 'Fortune-telling, curses and animated dead in some arcs.'),
+        ('One Punch Man', 'anime', 3, ANI + 'anime/cover/medium/bx21087-B5DHjqZ3kW4b.jpg',
+         'مشاهد قصيرة قليلة لعرّافين يتنبؤون بالمستقبل.', 'A few short scenes of fortune-tellers foreseeing the future.'),
     ],
     'sex': [
         ('Fifty Shades of Grey', 'book', 1, 'https://covers.openlibrary.org/b/id/12648183-M.jpg',
@@ -1465,6 +1467,8 @@ CAT_EX = {
          'اللعبة قائمة على العودة اليومية: طاقة تمتلئ مع الوقت، ومهام يومية، وتذكرة موسم تنتهي، وأحداث محدودة الوقت.', 'The game is built on daily returns: an energy bar that refills over time, daily tasks, a pass that expires and limited-time events.'),
         ('Counter-Strike: Global Offensive', 'game', 2, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',
          'اللعبة تدفعك إلى مهمات أسبوعية وجوائز متساقطة، لكن يمكنك اللعب دونها.', 'The game keeps pushing weekly missions and drops, but you can play without them.'),
+        ('Super Smash Bros. Ultimate', 'game', 3, SGDB + '2ef85f2ae5e56041ded26f67e18136be.jpg',
+         'قسم جانبي فيه مؤقتات قصيرة وأحداث محدودة أحيانا، ولا تخسر شيئا إن غبت.', 'A side mode has short timers and occasional timed events, but nothing is lost if you stay away.'),
     ],
     'lootbox': [
         ('Counter-Strike: Global Offensive', 'game', 1, SGDB + 'c6a8488de86eddf87c84edf4136a1126.jpg',

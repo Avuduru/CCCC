@@ -27,7 +27,7 @@ Everything else is static HTML/CSS/JS.
 
 - **Image proxy (`type=image_proxy`)** — fetches only from the hosts in `$allowedImageHosts`
   (TMDB, RAWG, SteamGridDB, AniList, MyAnimeList, Open Library's covers, Google Books). `archive.org`
-  is accepted **only** as the redirect an Open Library cover issues (`/download/*_covers_*` →
+  is accepted **only** as the redirect an Open Library cover issues (`/download/*_covers_*` or, for older covers, `/download/olcoversNNN/` →
   `iaNNN.us.archive.org`), never as a starting point. Every redirect hop is re-checked, the connection
   is pinned to the IP that was checked (no DNS-rebinding swap), only raster images are returned, and
   each response carries `nosniff` + `Content-Security-Policy: default-src 'none'; sandbox`. 10 s timeout,

@@ -205,7 +205,9 @@
 .gd-stack .gd-row { grid-template-columns: 1fr; }
 .gd-stack .gd-seg { width: 100%; } .gd-stack .gd-seg button { flex: 1; }
 .gd-bq { text-wrap: balance; margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
-.gd-seg3 { width: 100%; } .gd-seg3 button { flex: 1; }
+.gd-seg3 { width: 100%; } .gd-seg3 button { flex: 1 1 0; min-width: 0; }
+/* a long answer («لم أفهم كل الحوار») wraps inside its own button instead of being cut off */
+.gd-seg3 button { white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
 .gd-next:disabled { background: var(--ink-3); color: var(--text-2); border-color: var(--line-bright); cursor: default; }
 @media (hover: hover) { .gd-seg button:not(.sel):hover { color: var(--text-0); background: var(--ink-4); } }
 @media (max-width: 640px) {

@@ -39,14 +39,14 @@ function libText($en)
         'f_noscript' => 'This page needs JavaScript to save your filter on this device.',
         'f_desc' => 'Pick the content you avoid; every rated work then says whether it suits you.',
     ] : [
-        'title' => 'المكتبة', 'lead' => 'أعمال قيّمها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
-        'search_ph' => 'ابحث في الأعمال المقيّمة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
+        'title' => 'المكتبة', 'lead' => 'أعمال صنّفها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
+        'search_ph' => 'ابحث في الأعمال المصنّفة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
-        'top' => 'الأكثر تقييمًا', 'popular' => 'أعمال مشهورة',
+        'top' => 'الأكثر تصنيفًا', 'popular' => 'أعمال مشهورة',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
-        'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر', 'ai' => 'تقدير آلي',
-        'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
-        'first' => 'لم تجده؟ كن أول من يقيّمه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
+        'ratings' => ['تصنيف واحد', 'تصنيفان', '{n} تصنيفات', '{n} تصنيفًا'], 'few' => 'يحتاج تصنيفات أكثر', 'ai' => 'تقدير آلي',
+        'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مصنّف باسم «{q}».',
+        'first' => 'لم تجده؟ كن أول من يصنّفه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
         'empty' => 'لا شيء هنا بعد.', 'page' => 'صفحة {p} من {n}', 'prev' => 'السابق', 'next' => 'التالي',
         'desc' => 'أنمي وأفلام ومسلسلات وألعاب ومانجا وكتب، صنّفها الزوار بحسب ما تحتويه.',
         'suffix' => '| محافظ (CCCC)',
@@ -55,11 +55,11 @@ function libText($en)
         'f_loose' => 'إن كان أساسيًا أو متكررًا', 'f_strict' => 'حتى لو ظهر عابرًا',
         'f_note' => 'يُحفظ على جهازك فقط، بلا حساب. تغيّره متى شئت من «فلتري».',
         'f_noscript' => 'تحتاج هذه الصفحة إلى JavaScript لتحفظ فلترك على جهازك.',
-        'f_desc' => 'اختر المحتوى الذي تتجنبه، فيقول لك كل عمل مقيّم إن كان يناسبك.',
+        'f_desc' => 'اختر المحتوى الذي تتجنبه، فيقول لك كل عمل مصنّف إن كان يناسبك.',
     ];
 }
 
-/** "5 تقييمات" / "5 ratings". */
+/** "5 تصنيفات" / "5 ratings". */
 function libRatings($n, array $L)
 {
     $w = $L['ratings'];
@@ -354,8 +354,8 @@ function libCard(array $w, $d, $en, array $L, $row = false)
     $t = wpText($en);
     $fit = wpFitAttr($w['r']);
     $year = $d['year'] ?? null;
-    $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . ($w['n'] ? libRatings($w['n'], $L) : $L['ai'])
-          . (!empty($w['ai']) && $w['n'] ? ' · ' . $L['ai'] : '');
+    $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . (wpShownCount($w['r']) ? libRatings(wpShownCount($w['r']), $L) : (!empty($w['ai']) ? $L['ai'] : ''))
+          . (!empty($w['ai']) && wpShownCount($w['r']) ? ' · ' . $L['ai'] : '');
     $line = $fit === '' ? '<span class="fit-line fit-few">' . h($L['few']) . '</span>' : '<span class="fit-line"></span>';
     return '<li class="lb-card' . ($row ? ' lb-row' : '') . '"' . ($fit !== '' ? ' data-fit="' . h($fit) . '"' : '') . '>'
         . '<a href="' . h(workPath($w['type'], $w['id'], $w['title'], $en)) . '">'
@@ -524,7 +524,7 @@ function renderNotFound($en)
     $L = $en ? ['title' => 'Page not found', 'lead' => "This page doesn't exist, or its address changed.",
                 'library' => 'Browse the library', 'tool' => 'Make a card', 'search' => 'Search rated works…']
              : ['title' => 'لم نجد هذه الصفحة', 'lead' => 'الصفحة غير موجودة، أو تغيّر عنوانها.',
-                'library' => 'تصفّح المكتبة', 'tool' => 'اصنع بطاقة', 'search' => 'ابحث في الأعمال المقيّمة…'];
+                'library' => 'تصفّح المكتبة', 'tool' => 'اصنع بطاقة', 'search' => 'ابحث في الأعمال المصنّفة…'];
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $L['title'] . ' ' . libText($en)['suffix'], 'desc' => $L['lead'],
         'ar' => '/library', 'enp' => '/en/library', 'active' => '',

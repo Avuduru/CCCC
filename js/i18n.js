@@ -90,7 +90,7 @@ const STRINGS = {
         'fit.no': 'فيه {cats}',
         'fit.maybe': 'غير مؤكد: {cats}',
         'fit.join': ' و',
-        'fit.yes_detail': 'لا شيء مما تتجنبه، حسب تقييم الزوار.',
+        'fit.yes_detail': 'لا شيء مما تتجنبه، حسب تصنيف الزوار.',
         'fit.maybe_detail': 'لم يتفق الزوار عليه بعد.',
         'fit.by': 'حسب فلترك: بلا {cats}',
         'fit.by_none': 'فلترك فارغ: لا تتجنب شيئًا',
@@ -104,10 +104,10 @@ const STRINGS = {
         'fit.none': 'لا شيء هنا يناسب فلترك.',
         'fit.show_all': 'اعرض الكل',
         // After a rating is saved (js/export.js savedNote)
-        'saved.title': 'حُفظ تقييمك ✓',
-        'saved.match': 'تقييمك يوافق الزوار في {k} من {n} فئات',
-        'saved.first': 'تظهر نتيجة الزوار بعد 3 تقييمات',
-        'saved.link': 'صفحة العمل وتقييم الزوار',
+        'saved.title': 'حُفظ تصنيفك ✓',
+        'saved.match': 'تصنيفك يوافق الزوار في {k} من {n} فئات',
+        'saved.first': 'تظهر نتيجة الزوار بعد 3 تصنيفات',
+        'saved.link': 'صفحة العمل وتصنيف الزوار',
     },
     en: {
         'card.default.title': 'Title',

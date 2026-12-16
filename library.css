@@ -128,15 +128,15 @@
 .lb-pages a { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line-bright); color: var(--text-0); text-decoration: none; }
 .lb-pages a:hover { border-color: var(--acc); color: var(--acc); }
 
-/* ── Work page: the verdict at the top of the rating ── */
-.fit-verdict { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px;
-    background: var(--ink-2); border: 1px solid var(--line); }
-.fit-verdict.fit-v-unset { display: block; padding: 0; border: 0; background: none; }
+/* ── Work page: the "does it suit you" chip next to the main button (only with a filter set) ── */
+.fit-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; vertical-align: middle;
+    background: var(--ink-2); border: 1px solid var(--line); text-decoration: none; color: var(--text-0); }
+.fit-chip[hidden] { display: none; }
+.fit-chip .fit-v-mark { width: 26px; height: 26px; font-size: 14px; }
+.fit-chip .fit-v-title { font-size: 19px; }
 .fit-v-mark { flex: none; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
     font-family: var(--font-body); font-size: 17px; font-weight: 800; color: var(--ink-0); }
-.fit-v-body { min-width: 0; }
-.fit-v-title { display: block; font-size: 26px; line-height: 1.1; }
-.fit-v-detail { margin: 4px 0 0; font-family: var(--font-body); font-size: 14px; color: var(--text-1); }
+.fit-v-title { display: block; line-height: 1.1; }
 .fit-v-yes { background: color-mix(in srgb, #5fd38a 9%, var(--ink-2)); border-color: color-mix(in srgb, #5fd38a 45%, var(--line)); }
 .fit-v-yes .fit-v-mark { background: #5fd38a; } .fit-v-yes .fit-v-title { color: #5fd38a; }
 .fit-v-no { background: color-mix(in srgb, var(--accent-red) 9%, var(--ink-2)); border-color: color-mix(in srgb, var(--accent-red) 45%, var(--line)); }
@@ -205,7 +205,7 @@
 @media (max-width: 640px) {
     .wp-body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
     .wp-shell { padding: 0 16px 24px; }
-    .wp-body .topbar { position: relative; z-index: 6; flex-direction: row; align-items: center; padding: 10px 0;
+    .wp-body .topbar { position: relative; z-index: 9; flex-direction: row; align-items: center; padding: 10px 0;
         border: 0; background: none; box-shadow: none; }
     .wp-body .topbar::before, .topbar .brand-meta { display: none; }
     .wp-logo img { height: 26px; }

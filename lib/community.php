@@ -7,13 +7,16 @@
 //    the work is free of every category (clean_confirmed). An empty rating from someone who didn't
 //    finish says nothing (they can't know the rest is clean), and empty ratings made without the
 //    confirmation are mostly cards made without rating anything (seen live).
-//  - "is it in it?": everyone who marked the category says yes, even after one episode (they saw it);
-//    only raters who finished can say "not in it". "Not in it" needs at least twice as many as yes
-//    (a scene is easy to miss and hard to invent); closer than that is disputed.
-//  - "how much?": the raters who finished and marked it decide (the level most of them picked: at
-//    least half and more than the runner-up, else disputed). If more raters who didn't finish picked
-//    another level than there are finishers who marked it, the two are shown as disputed. When only
-//    raters who didn't finish marked it, their level is shown, flagged "partial" (a dashed outline).
+//  - every rater who finished gives one answer per category: not in it, passing, recurring or core.
+//    Raters who didn't finish count only when they marked it (they can't know it isn't there).
+//  - the level shown is the middle vote: line the answers up from "not in it" to core and take the
+//    strongest level that at least half of them gave or went beyond (owner, 12-10: 2 core votes out of
+//    5 had shown a full core). It is settled ("agreed") when more than half gave that very level;
+//    otherwise it is shown as unsettled (state "disputed", mid = true: faded under the title).
+//  - when the middle vote is "not in it": agreed when at least twice as many said not in it as saw it
+//    (a scene is easy to miss and hard to invent); closer than that it is disputed (mid = false) —
+//    listed with the split in the breakdown, not shown under the title.
+//  - when only raters who didn't finish marked it, the level is flagged "partial" (dashed).
 //  - a full result needs COMMUNITY_MIN_VOTES raters who finished. With fewer, but that many counted
 //    ratings, a preliminary result shows only what at least two raters saw: no "not in it", no badges.
 //  - badges (no music...) come from finishers only, given when more than half of them gave them;
@@ -67,18 +70,6 @@ function communityResult(PDO $pdo, $workId, $isGame, $currentVersion)
     return summarizeVotes($s->fetchAll(PDO::FETCH_ASSOC), $isGame, $currentVersion);
 }
 
-/** The level most of $levels picked (at least half, and more than the runner-up): [level, null],
- *  or [null, [a, b]] when none did (its top two; the milder first on equal counts). */
-function communityPick(array $levels)
-{
-    $c = array_count_values($levels);
-    $order = array_keys($c);
-    $mild = [3 => 0, 2 => 1, 1 => 2];
-    usort($order, fn($a, $b) => $c[$b] <=> $c[$a] ?: $mild[$a] <=> $mild[$b]);
-    if (count($order) === 1 || ($c[$order[0]] * 2 >= count($levels) && $c[$order[0]] > $c[$order[1]])) return [$order[0], null];
-    return [null, [$order[0], $order[1]]];
-}
-
 /**
  * $rows: one array per rating (gv, finished, clean_confirmed, each flag 0–3, each badge 0/1). Returns
  *   total     all ratings of the work
@@ -91,7 +82,9 @@ function communityPick(array $levels)
  *   current   true when that version is the current guide
  *   ids       the categories that apply to the work
  *   flags     id => ['state' => 'agreed', 'level' => L, 'pct' => P, 'counts' => […], 'of' => n, 'partial' => bool]
- *                 | ['state' => 'disputed', 'top' => [['level' => L, 'pct' => P], [...]], 'counts' => […], 'of' => n, 'partial' => bool]
+ *                 | ['state' => 'disputed', 'mid' => bool, 'top' => [['level' => L, 'pct' => P], [...]], 'counts' => […], 'of' => n, 'partial' => bool]
+ *             mid = true: in it, the raters spread over levels; 'level' = the middle vote (= top[0]).
+ *             mid = false: in it or not; top[0] is "not in it" (0).
  *             counts = how many picked each level (0 = finishers who said not in it); of = their sum.
  *             A preliminary result only has the categories at least two raters saw.
  *   badges    id => ['given' => bool, 'pct' => P, 'k' => finishers who gave it, 'of' => finishers] (empty for a preliminary result)
@@ -131,6 +124,9 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
     $out['votes'] = count($use);
     $fin = array_values(array_filter($use, $full));
 
+    // Levels from weakest to strongest: none, passing, recurring, core (the stored values 0, 3, 2, 1)
+    $byStrength = [0, 3, 2, 1];
+    $strength = array_flip($byStrength);
     foreach ($flags as $f) {
         $fm = $dm = [];   // the levels marked by raters who finished / didn't
         foreach ($use as $r) {
@@ -146,32 +142,36 @@ function summarizeVotes(array $rows, $isGame, $currentVersion)
         $pct = fn($c) => $of ? (int)round($c * 100 / $of) : 0;
         $res = ['counts' => $counts, 'of' => $of, 'partial' => !$fm && $dm];
 
-        if ($no >= 2 * $yes) {   // not in it (also: nobody marked it)
-            if ($prelim) continue;
-            $out['flags'][$f] = ['state' => 'agreed', 'level' => 0, 'pct' => $pct($no), 'partial' => false] + $res;
-            continue;
+        // The middle vote: the strongest level that at least half of the raters gave (or stronger)
+        $mid = 0;
+        for ($s = 3, $reached = 0; $yes && $s >= 1; $s--) {
+            $reached += $counts[$byStrength[$s]];
+            if ($reached * 2 >= $of) { $mid = $byStrength[$s]; break; }
         }
-        // How much: the finishers who marked it, unless more who didn't finish picked something else
-        [$level, $tie] = communityPick($fm ?: $dm);
-        if ($level !== null && $fm) {
-            $other = array_values(array_filter($dm, fn($l) => $l !== $level));
-            if (count($other) > count($fm)) {
-                $oc = array_count_values($other);
-                uksort($oc, fn($a, $b) => $oc[$b] <=> $oc[$a] ?: abs($a - $level) <=> abs($b - $level) ?: $b <=> $a);
-                $tie = [$level, array_key_first($oc)];
-                $level = null;
+        // The other answer most raters gave (on equal counts, the one nearest the middle, then the milder)
+        $runnerUp = function ($not) use ($counts, $strength, $mid) {
+            $c = $counts;
+            unset($c[$not]);
+            uksort($c, fn($a, $b) => $c[$b] <=> $c[$a]
+                ?: abs($strength[$a] - $strength[$mid]) <=> abs($strength[$b] - $strength[$mid]) ?: $strength[$a] <=> $strength[$b]);
+            return array_key_first($c);
+        };
+
+        if ($mid === 0) {
+            if ($prelim) continue;
+            if ($no >= 2 * $yes) {   // not in it (also: nobody marked it)
+                $out['flags'][$f] = ['state' => 'agreed', 'level' => 0, 'pct' => $pct($no), 'partial' => false] + $res;
+            } else {                 // most say it isn't, but too many saw it: disputed (not shown under the title)
+                $other = $runnerUp(0);
+                $out['flags'][$f] = ['state' => 'disputed', 'mid' => false,
+                    'top' => [['level' => 0, 'pct' => $pct($no)], ['level' => $other, 'pct' => $pct($counts[$other])]]] + $res;
             }
-        }
-        if ($no >= $yes) {   // in it or not: disputed (shown with the level it would have)
-            if ($prelim) continue;
-            $top = [['level' => $level ?? $tie[0], 'pct' => $pct($yes)], ['level' => 0, 'pct' => $pct($no)]];
-            if ($no > $yes) $top = array_reverse($top);
-            $out['flags'][$f] = ['state' => 'disputed', 'top' => $top] + $res;
-        } elseif ($level !== null) {
-            $out['flags'][$f] = ['state' => 'agreed', 'level' => $level, 'pct' => $pct($counts[$level])] + $res;
-        } else {
-            $out['flags'][$f] = ['state' => 'disputed', 'top' => [
-                ['level' => $tie[0], 'pct' => $pct($counts[$tie[0]])], ['level' => $tie[1], 'pct' => $pct($counts[$tie[1]])]]] + $res;
+        } elseif ($counts[$mid] * 2 > $of) {   // most raters gave this very level
+            $out['flags'][$f] = ['state' => 'agreed', 'level' => $mid, 'pct' => $pct($counts[$mid])] + $res;
+        } else {                               // in it, but the raters are spread: the middle vote, unsettled
+            $other = $runnerUp($mid);
+            $out['flags'][$f] = ['state' => 'disputed', 'mid' => true, 'level' => $mid,
+                'top' => [['level' => $mid, 'pct' => $pct($counts[$mid])], ['level' => $other, 'pct' => $pct($counts[$other])]]] + $res;
         }
     }
     if (!$prelim) {

@@ -236,8 +236,6 @@ function wpText($en)
         'content' => 'Content', 'exceptions' => 'Free of',
         'agree' => '{k} of {n} agree', 'split' => '{a} for {ka}, {b} for {kb}', 'disputed' => 'Disputed', 'or' => 'or',
         'more' => 'Needs more ratings from people who finished it: {n} of {min} so far under the current guide.',
-        'empty_note' => 'Not counted: {e} that left every category empty.',
-        'older' => 'Based on {n} ratings made under guide v{v}. The guide has changed since; this updates once enough new ratings come in.',
         'none_badges' => 'Not enough agreement on these yet.',
         'since_season' => 'from ratings up to season {n}', 'since_end' => 'from ratings made before it was complete',
         'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
@@ -253,6 +251,7 @@ function wpText($en)
         'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
         'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
         'close' => 'Close', 'disputed_help' => 'The ratings don\'t agree on it, so it stays disputed until more visitors rate it.',
+        'unsettled' => 'not settled yet', 'unsettled_help' => 'Most raters haven\'t picked the same level yet, so this shows the middle of their votes until more visitors rate it.',
         'partial' => 'This level comes only from people who didn\'t finish it.',
         'level_help' => [
             1 => ['The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.', 'You cannot finish the game without encountering this content.'],
@@ -292,28 +291,27 @@ function wpText($en)
         'lang' => 'ar', 'dir' => 'rtl', 'site' => 'محافظ', 'other' => 'English',
         'types' => ['anime' => 'أنمي', 'manga' => 'مانجا', 'movie' => 'فيلم', 'tv' => 'مسلسل', 'game' => 'لعبة', 'book' => 'كتاب'],
         'levels' => [0 => 'غير موجود', 1 => 'أساسي', 2 => 'متكرر', 3 => 'عابر'],
-        'visitors' => 'تقييم الزوار', 'ratings' => 'عدد التقييمات: {n}',
+        'visitors' => 'تصنيف الزوار', 'ratings' => 'عدد التصنيفات: {n}',
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
         'agree' => 'اتفق {k} من {n}', 'split' => '{a} عند {ka}، {b} عند {kb}', 'disputed' => 'مختلف عليه', 'or' => 'أو',
-        'more' => 'يحتاج إلى تقييمات أكثر ممن أكملوه: {n} من {min} حتى الآن وفق الدليل الحالي.',
-        'empty_note' => 'لم نحتسب {e} منها تُركت فيها كل الفئات فارغة.',
-        'older' => 'مبني على {n} تقييمات وفق الدليل v{v}. تغيّر الدليل بعدها، وتتحدث النتيجة حين تكفي التقييمات الجديدة.',
+        'more' => 'يحتاج إلى تصنيفات أكثر ممن أكملوه: {n} من {min} حتى الآن وفق الدليل الحالي.',
         'none_badges' => 'لا اتفاق كافيًا عليها بعد.',
-        'since_season' => 'حسب تقييمات حتى الموسم {n}', 'since_end' => 'حسب تقييمات قبل اكتماله',
+        'since_season' => 'حسب تصنيفات حتى الموسم {n}', 'since_end' => 'حسب تصنيفات قبل اكتماله',
         'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
         'count' => ['episodes' => ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة'], 'chapters' => ['فصل واحد', 'فصلان', 'فصول', 'فصلًا'],
                     'volumes' => ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا'], 'seasons' => ['موسم واحد', 'موسمان', 'مواسم', 'موسمًا'],
                     'pages' => ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة']],
-        'cta' => 'قيّمه واصنع بطاقتك', 'guide' => 'ماذا تعني المستويات؟',
+        'cta' => 'صنّفه واصنع بطاقتك', 'guide' => 'ماذا تعني المستويات؟',
         'source' => 'بيانات العمل من: {src}', 'tmdb' => 'يستخدم الموقع بيانات TMDB، دون أن يكون معتمدًا منها.',
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide',
         'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل'],
         'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
-        'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
-        'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
-        'close' => 'إغلاق', 'disputed_help' => 'اختلفت التقييمات فيه، فيبقى مختلفًا عليه حتى يقيّمه زوار أكثر.',
+        'votes_head' => 'كيف صنّفه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
+        'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ صنّفه بنفسك',
+        'close' => 'إغلاق', 'disputed_help' => 'اختلفت التصنيفات فيه، فيبقى مختلفًا عليه حتى يصنّفه زوار أكثر.',
+        'unsettled' => 'لم يتفقوا بعد', 'unsettled_help' => 'لم يتفق أغلب المصنّفين على درجة واحدة بعد، فنعرض الدرجة الوسطى بين أصواتهم حتى يصنّفه زوار أكثر.',
         'partial' => 'هذه الدرجة ممن لم يكملوه فقط.',
         'level_help' => [
             1 => ['يتكرر المحتوى ويشكّل جزءًا أساسيًا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد.', 'لا يمكن إتمام اللعبة دون المرور بهذا المحتوى.'],
@@ -321,7 +319,8 @@ function wpText($en)
             3 => ['يظهر المحتوى نادرًا، ويسهل تخطيه دون التأثير على فهم القصة.', 'يمكن تجاهل المحتوى أو اتباع طرق بديلة لإتمام اللعبة.'],
             0 => ['لم يجد الزوار منه شيئًا في هذا العمل.', 'لم يجد الزوار منه شيئًا في هذه اللعبة.'],
         ],
-        'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى', 'read_more' => 'اقرأ المزيد', 'read_less' => 'عرض أقل',
+        'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => ['anime' => 'نوع الأنمي', 'manga' => 'نوع المانجا', 'tv' => 'نوع المسلسل', 'movie' => 'نوع الفيلم', 'game' => 'نوع اللعبة', 'book' => 'نوع الكتاب'],   // owner 12-10: «التصنيفات» clashed with the content classification
+        'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى', 'read_more' => 'اقرأ المزيد', 'read_less' => 'عرض أقل',
         'facts' => ['format' => 'الشكل', 'episodes' => 'الحلقات', 'duration' => 'مدة الحلقة', 'status' => 'الحالة',
             'aired' => 'العرض', 'season' => 'الموسم', 'studios' => 'الاستوديو', 'source' => 'مقتبس من', 'chapters' => 'الفصول',
             'volumes' => 'المجلدات', 'published' => 'النشر', 'authors' => 'المؤلف', 'released' => 'تاريخ الصدور', 'runtime' => 'المدة',
@@ -331,8 +330,8 @@ function wpText($en)
         'months' => ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
         'min' => '{n} دقيقة', 'hm' => '{h} س {m} د', 'hours' => 'نحو {n} ساعة', 'now' => 'الآن', 'sep' => '، ',
         'codes' => [
-            'status' => ['FINISHED' => 'منتهٍ', 'RELEASING' => 'مستمر', 'NOT_YET_RELEASED' => 'لم يصدر بعد', 'CANCELLED' => 'ملغى',
-                'HIATUS' => 'متوقف مؤقتًا', 'Returning Series' => 'مستمر', 'Ended' => 'منتهٍ', 'Canceled' => 'ملغى', 'In Production' => 'قيد الإنتاج',
+            'status' => ['FINISHED' => 'منتهي', 'RELEASING' => 'مستمر', 'NOT_YET_RELEASED' => 'لم يصدر بعد', 'CANCELLED' => 'ملغى',
+                'HIATUS' => 'متوقف مؤقتًا', 'Returning Series' => 'مستمر', 'Ended' => 'منتهي', 'Canceled' => 'ملغى', 'In Production' => 'قيد الإنتاج',
                 'Planned' => 'مخطط له', 'Pilot' => 'حلقة تجريبية'],
             'format' => ['TV' => 'مسلسل تلفزيوني', 'TV_SHORT' => 'حلقات قصيرة', 'MOVIE' => 'فيلم', 'SPECIAL' => 'حلقة خاصة', 'OVA' => 'OVA', 'ONA' => 'ONA',
                 'MUSIC' => 'فيديو موسيقي', 'MANGA' => 'مانجا', 'NOVEL' => 'رواية خفيفة', 'ONE_SHOT' => 'قصة قصيرة', 'MANHWA' => 'مانهوا', 'MANHUA' => 'مانهوا صينية', 'OEL' => 'مانجا إنجليزية', 'DOUJIN' => 'دوجين'],
@@ -341,8 +340,8 @@ function wpText($en)
                 'VIDEO_GAME' => 'لعبة فيديو', 'NOVEL' => 'رواية', 'WEB_NOVEL' => 'رواية ويب', 'DOUJINSHI' => 'دوجينشي', 'ANIME' => 'أنمي',
                 'GAME' => 'لعبة', 'COMIC' => 'قصص مصورة', 'MULTIMEDIA_PROJECT' => 'مشروع متعدد الوسائط', 'PICTURE_BOOK' => 'كتاب مصور', 'LIVE_ACTION' => 'عمل حي', 'OTHER' => 'أخرى'],
         ],
-        'no_ratings' => 'لا تقييمات بعد', 'ai_label' => 'تقدير آلي مبدئي', 'ai_none' => 'لا تقييمات من الزوار بعد.',
-        'ai_some' => 'حتى يكتمل تقييم الزوار: {n} من {min} حتى الآن.', 'ai_wait' => 'حتى يكتمل تقييم الزوار.', 'grade_details' => 'التفاصيل', 'grade_clear' => 'لا شيء من فئات المحتوى', 'ai_vary' => 'قد يختلف المقيّمون في الحالات القريبة بدرجة.',
+        'no_ratings' => 'لا تصنيفات بعد', 'ai_label' => 'تقدير آلي مبدئي', 'ai_none' => 'لا تصنيفات من الزوار بعد.',
+        'ai_some' => 'حتى يكتمل تصنيف الزوار: {n} من {min} حتى الآن.', 'ai_wait' => 'حتى يكتمل تصنيف الزوار.', 'grade_details' => 'التفاصيل', 'grade_clear' => 'لا شيء من فئات المحتوى', 'ai_vary' => 'قد يختلف المصنّفون في الحالات القريبة بدرجة.',
         'ai_fold' => 'التقدير الآلي', 'all_clear_ai' => 'لم يجد التقدير الآلي فيه شيئًا من فئات المحتوى.', 'ai_why' => 'لماذا هذه الدرجة؟', 'ai_short' => 'تقدير آلي',
         'ai_about' => 'كتبه ذكاء اصطناعي من مصادر منشورة وفق الدليل، وراجعه ذكاء ثانٍ.',
         'badge_names' => ['nomusic' => 'لا موسيقى', 'noprofanity' => 'لا ألفاظ نابية', 'noaffairs' => 'لا علاقات حب'],
@@ -519,45 +518,53 @@ function wpCount($n, $word, array $t)
     return $n . ' ' . ($m >= 3 && $m <= 10 ? $w[2] : $w[3]);
 }
 
-/** The short facts under the title: numbers and names that read fine without a label. */
+/** The number shown as "ratings: n": the ratings the result on the page is built from (the same "of n"
+ *  the rows show); before there's a result, every rating that said something. Empty ones (a card made
+ *  without picking anything) never count (owner 12-10: the top said 8 while the rows said "of 5"). */
+function wpShownCount(array $r)
+{
+    return (int)(!empty($r['votes']) ? $r['votes'] : ($r['counted'] ?? 0));
+}
+
+/** The short facts under the title (phone only; on desktop the Details box sits beside them).
+ *  Each is [kind, text]; the kind picks a soft tint: count, time, maker, status.
+ *  Anime leaves out the format and the season (owner 12-10: the type line already says "anime · 2009"); length lives in Details. */
 function wpKeyline($type, array $f, array $facts, array $t)
 {
     $by = [];
     foreach ($facts as $row) $by[$row[2]] = $row[1];
     $n = fn($k) => !empty($f[$k]) && (int)$f[$k] > 0 ? (int)$f[$k] : null;
     $out = [];
-    $push = function ($v) use (&$out) { if ($v !== null && $v !== '' && mb_strlen($v) <= 40) $out[] = $v; };
+    $push = function ($kind, $v) use (&$out) { if ($v !== null && $v !== '' && mb_strlen($v) <= 40) $out[] = [$kind, $v]; };
     switch ($type) {
         case 'anime':
-            $push($by['format'] ?? null);
-            if ($n('episodes') && ($f['format'] ?? '') !== 'MOVIE') $push(wpCount($n('episodes'), 'episodes', $t));
-            $push($by['duration'] ?? null);
-            $push($by['season'] ?? null);
-            $push($by['studios'] ?? null);
+            if ($n('episodes') && ($f['format'] ?? '') !== 'MOVIE') $push('count', wpCount($n('episodes'), 'episodes', $t));
+            $push(($f['status'] ?? '') === 'RELEASING' ? 'live' : 'status', $by['status'] ?? null);   // owner 12-10: status instead of episode length
+            $push('maker', $by['studios'] ?? null);
             break;
         case 'manga':
-            $push($by['format'] ?? null);
-            if ($n('chapters')) $push(wpCount($n('chapters'), 'chapters', $t));
-            if ($n('volumes')) $push(wpCount($n('volumes'), 'volumes', $t));
-            $push($by['status'] ?? null);
+            $push('status', $by['format'] ?? null);
+            if ($n('chapters')) $push('count', wpCount($n('chapters'), 'chapters', $t));
+            if ($n('volumes')) $push('count', wpCount($n('volumes'), 'volumes', $t));
+            $push('status', $by['status'] ?? null);
             break;
         case 'tv':
-            if ($n('seasons')) $push(wpCount($n('seasons'), 'seasons', $t));
-            if ($n('episodes')) $push(wpCount($n('episodes'), 'episodes', $t));
-            $push($by['status'] ?? null);
-            $push($by['networks'] ?? null);
+            if ($n('seasons')) $push('count', wpCount($n('seasons'), 'seasons', $t));
+            if ($n('episodes')) $push('count', wpCount($n('episodes'), 'episodes', $t));
+            $push('status', $by['status'] ?? null);
+            $push('maker', $by['networks'] ?? null);
             break;
         case 'movie':
-            $push($by['runtime'] ?? null);
-            $push($by['directors'] ?? null);
+            $push('time', $by['runtime'] ?? null);
+            $push('maker', $by['directors'] ?? null);
             break;
         case 'game':
-            $push($by['playtime'] ?? null);
-            $push($by['developers'] ?? null);
+            $push('time', $by['playtime'] ?? null);
+            $push('maker', $by['developers'] ?? null);
             break;
         case 'book':
-            $push($by['authors'] ?? null);
-            if ($n('pages')) $push(wpCount($n('pages'), 'pages', $t));
+            $push('maker', $by['authors'] ?? null);
+            if ($n('pages')) $push('count', wpCount($n('pages'), 'pages', $t));
             break;
     }
     return $out;
@@ -580,6 +587,8 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
 {
     $t = wpText($en);
     $agreed = $res['state'] === 'agreed';
+    $mid = !$agreed && !empty($res['mid']);   // unsettled: the middle vote, shown faded
+    $lvl = $agreed || $mid ? $res['level'] : null;
     $name = $t['flag_names'][$f];
     $c = $res['counts'];
     $max = max(1, max($c));
@@ -588,11 +597,11 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
                     <dialog class="wp-sheet" id="sheet-<?= $f ?>" aria-labelledby="sheet-<?= $f ?>-h">
                         <div class="wp-sheet-in">
                             <div class="wp-sheet-head">
-                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
+                                <img src="<?= h(wpIcon($f, $lvl, $en)) ?>" alt="" width="60" height="60"<?= $mid ? ' class="wp-faded"' : '' ?>>
                                 <div>
-                                    <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-dash' : '' ?>"><?= h($agreed ? $t['levels'][$res['level']] : $t['disputed']) ?></span></h2>
-<?php if ($agreed): ?>
-                                    <p><?= h(wpFill($t['agreed_of'], ['k' => $c[$res['level']], 'n' => $res['of'] ?? $votes])) ?></p>
+                                    <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $lvl !== null ? 'l' . $lvl : 'disputed' ?><?= !empty($res['partial']) || $mid ? ' wp-dash' : '' ?>"><?= h($lvl !== null ? $t['levels'][$lvl] : $t['disputed']) ?></span></h2>
+<?php if ($lvl !== null): ?>
+                                    <p><?= h(wpFill($t['agreed_of'], ['k' => $c[$lvl], 'n' => $res['of'] ?? $votes])) ?><?= $mid ? ' · ' . h($t['unsettled']) : '' ?></p>
 <?php endif; ?>
                                 </div>
                                 <form method="dialog"><button class="wp-sheet-x" aria-label="<?= h($t['close']) ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
@@ -600,18 +609,21 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
                             <h3><?= h($t['votes_head']) ?></h3>
                             <ul class="wp-votes">
 <?php foreach ([1, 2, 3, 0] as $l): ?>
-                                <li class="wp-v<?= $l ?><?= $agreed && $l === $res['level'] ? ' wp-vtop' : '' ?>"><span><?= h($t['levels'][$l]) ?></span><span class="wp-vbar"><i style="width: <?= round($c[$l] * 100 / $max) ?>%"></i></span><b><?= (int)$c[$l] ?></b></li>
+                                <li class="wp-v<?= $l ?><?= $lvl !== null && $l === $lvl ? ' wp-vtop' : '' ?>"><span><?= h($t['levels'][$l]) ?></span><span class="wp-vbar"><i style="width: <?= round($c[$l] * 100 / $max) ?>%"></i></span><b><?= (int)$c[$l] ?></b></li>
 <?php endforeach; ?>
                             </ul>
                             <div class="wp-meaning">
 <?php if (!empty($res['partial'])): ?>
                                 <p class="wp-partial-note"><?= h($t['partial']) ?></p>
 <?php endif; ?>
-<?php if ($agreed): ?>
-                                <h3><?= h(wpFill($t['level_q'], ['level' => $t['levels'][$res['level']]])) ?></h3>
-                                <p><?= h($t['level_help'][$res['level']][$isGame ? 1 : 0]) ?></p>
-<?php   if (!$isGame && $res['level'] > 0): ?>
-                                <p class="wp-games-note"><?= h($t['in_games']) ?> <?= h($t['level_help'][$res['level']][1]) ?></p>
+<?php if ($mid): ?>
+                                <p><?= h($t['unsettled_help']) ?></p>
+<?php endif; ?>
+<?php if ($lvl !== null): ?>
+                                <h3><?= h(wpFill($t['level_q'], ['level' => $t['levels'][$lvl]])) ?></h3>
+                                <p><?= h($t['level_help'][$lvl][$isGame ? 1 : 0]) ?></p>
+<?php   if (!$isGame && $lvl > 0): ?>
+                                <p class="wp-games-note"><?= h($t['in_games']) ?> <?= h($t['level_help'][$lvl][1]) ?></p>
 <?php   endif; ?>
 <?php else: ?>
                                 <p><?= h($t['disputed_help']) ?></p>
@@ -640,15 +652,15 @@ function wpGrade(array $r, array $t, $en)
     foreach ($g['flags'] as $f => $res) {
         if ($res['state'] === 'agreed') { $l = $res['level']; $dash = !empty($res['partial']); }
         else { $l = $res['top'][0]['level']; $dash = true; }
-        if ($l > 0) $items[$f] = [$l, $dash, $res['state'] !== 'agreed'];
+        if ($l > 0) $items[$f] = [$l, $dash, $res['state'] !== 'agreed'];   // a split here is always unsettled (mid)
     }
     uasort($items, fn($a, $b) => $a[0] <=> $b[0]);
-    $src = $isAi ? $t['ai_label'] : $t['visitors'] . ' · ' . wpFill($t['ratings'], ['n' => $r['total']]);
+    $src = $isAi ? $t['ai_label'] : $t['visitors'] . ' · ' . wpFill($t['ratings'], ['n' => wpShownCount($r)]);
     $out = '';
     if ($items) {
         $out .= '                <ul class="wp-grade">';
         foreach ($items as $f => [$l, $dash, $split]) {
-            $label = $t['flag_names'][$f] . ': ' . $t['levels'][$l] . ($split ? ' (' . $t['disputed'] . ')' : '');
+            $label = $t['flag_names'][$f] . ': ' . $t['levels'][$l] . ($split ? ' (' . $t['unsettled'] . ')' : '');
             $out .= '<li><button type="button" class="wp-g' . ($dash ? ' wp-g-dash' : '') . '" data-sheet="sheet-' . $f . '" aria-haspopup="dialog" title="' . h($label) . '">'
                   . '<img src="' . h(wpIcon($f, $l, $en)) . '" alt="' . h($label) . '" width="64" height="64"></button></li>';
         }
@@ -868,7 +880,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $year = !empty($d['year']) ? (int)$d['year'] : null;
     $keyline = wpKeyline($type, $d['facts'] ?? [], $facts, $t);
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
-    $synLong = mb_strlen($synText) > 420;
+    $synLong = mb_strlen($synText) > 200;   // capped at a few lines in the hero (work.css .wp-clamp); js/sheet.js drops the "read more" if it all fits
     // The tool, opened on this work: it searches the title and picks the result with this source id (js/app.js)
     $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['link_id'] ?? $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
 
@@ -893,15 +905,30 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php endif; ?>
                 </div>
 <?php if ($keyline): ?>
-                <ul class="wp-keyline"><?php foreach ($keyline as $k): ?><li><bdi><?= h($k) ?></bdi></li><?php endforeach; ?></ul>
+                <ul class="wp-keyline"><?php foreach ($keyline as [$kind, $k]): ?><li class="wp-k-<?= $kind ?>"><bdi><?= h($k) ?></bdi></li><?php endforeach; ?></ul>
+<?php endif; ?>
+<?php if ($synText !== ''): ?>
+                <div class="wp-herosyn" id="story">
+<?php   if ($synLong): ?>
+                    <input type="checkbox" id="wp-more" class="wp-more-box">
+<?php   endif; ?>
+                    <div class="wp-syn<?= $synLong ? ' wp-clamp' : '' ?>" lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
+<?php   if ($synLong || $synMachine): ?>
+                    <p class="wp-syn-foot"><?php if ($synLong): ?><label for="wp-more" class="wp-more"><span class="wp-more-open"><?= h($t['read_more']) ?></span><span class="wp-more-close"><?= h($t['read_less']) ?></span></label><?php endif; ?><?php if ($synMachine): ?><small class="wp-machine"><?= h($t['machine']) ?></small><?php endif; ?></p>
+<?php   endif; ?>
+                </div>
 <?php endif; ?>
 <?= wpGrade($r, $t, $en) ?>
+<?php $fitR = !empty($r['ai']) && $r['version'] === null ? $r['ai'] : $r;   // what the page shows: visitors', else the AI's ?>
                 <p class="wp-actions">
                     <a class="wp-cta" href="<?= h($cta) ?>"><?= h($t['cta']) ?></a>
+<?php if ($fitR['version'] !== null): ?>
+                    <a class="fit-chip" data-fit="<?= h(wpFitAttr($fitR)) ?>" hidden></a>
+<?php endif; ?>
                 </p>
             </section>
 
-<?php $tabs = array_filter(['rating' => true, 'story' => $synText !== '', 'details' => $facts || $genres]); ?>
+<?php $tabs = array_filter(['rating' => true, 'details' => $facts || $genres]); ?>
 <?php if (count($tabs) > 1): ?>
             <nav class="wp-tabs" aria-label="<?= h($t['rating_head']) ?>">
 <?php   foreach (array_keys($tabs) as $k): ?>
@@ -914,7 +941,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                     <section class="wp-sec wp-rating" id="rating">
                         <div class="wp-sec-head">
                             <h2><?= h($t['rating_head']) ?></h2>
-                            <span class="wp-count"><?= h($t['visitors']) ?> · <?= h($r['total'] ? wpFill($t['ratings'], ['n' => $r['total']]) : $t['no_ratings']) ?></span>
+                            <span class="wp-count"><?= h($t['visitors']) ?> · <?= h(wpShownCount($r) ? wpFill($t['ratings'], ['n' => wpShownCount($r)]) : $t['no_ratings']) ?></span>
                         </div>
 <?php
         // Until visitors have a result, the AI rating (if any) takes its place; then it folds into one line
@@ -923,17 +950,11 @@ function renderWorkPage(array $w, array $r, $d, $en)
         $vis = $r;
         if ($isAi) $r = $ai;
 ?>
-<?php if (!$isAi && $vis['empty'] > 0): ?>
-                        <p class="wp-note wp-note-empty"><?= h(wpFill($t['empty_note'], ['e' => $vis['empty']])) ?></p>
-<?php endif; ?>
 <?php if ($r['version'] === null): ?>
                         <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['current_n'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php else: ?>
-                        <div class="fit-verdict" data-fit="<?= h(wpFitAttr($r)) ?>" data-game="<?= $type === 'game' ? '1' : '0' ?>" hidden></div>
 <?php   if ($isAi): ?>
                         <p class="wp-ai-note"><b><?= h($t['ai_label']) ?></b> · <?= h($vis['current_n'] > 0 ? wpFill($t['ai_some'], ['n' => $vis['current_n'], 'min' => COMMUNITY_MIN_VOTES]) : $t[$vis['total'] ? 'ai_wait' : 'ai_none']) ?> <?= h($t['ai_vary']) ?></p>
-<?php   elseif (!$r['current']): ?>
-                        <p class="wp-note"><?= h(wpFill($t['older'], ['n' => $r['votes'], 'v' => $r['version']])) ?></p>
 <?php   elseif ($r['prelim']): ?>
                         <p class="wp-note"><?= h(wpFill($t['more'], ['n' => $r['current_n'], 'min' => COMMUNITY_MIN_VOTES])) ?></p>
 <?php   endif; ?>
@@ -941,7 +962,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
         // What's in it (core → passing, disputed last) as rows; what isn't as small chips
         $present = array_filter($r['flags'], fn($res) => $res['state'] !== 'agreed' || $res['level'] !== 0);
         $absent = array_diff_key($r['flags'], $present);
-        $rank = fn($res) => $res['state'] === 'agreed' ? $res['level'] : 9;
+        $rank = fn($res) => $res['state'] === 'agreed' ? $res['level'] : (!empty($res['mid']) ? $res['level'] + .5 : 9);
         uasort($present, fn($a, $b) => $rank($a) <=> $rank($b));
         $given = array_filter($r['badges'], fn($b) => $b['given']);
         // Most ratings predate new content: said once, next to the first "isn't in it" part shown
@@ -951,14 +972,14 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php   if ($present): ?>
                         <ul class="wp-flags">
 <?php     foreach ($present as $f => $res): ?>
-<?php       $agreed = $res['state'] === 'agreed'; ?>
-                            <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?><?= $isAi ? ' wp-flag-ai' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
-                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
+<?php       $agreed = $res['state'] === 'agreed'; $mid = !$agreed && !empty($res['mid']); ?>
+                            <li><button type="button" class="wp-flag wp-<?= $agreed || $mid ? 'l' . $res['level'] : 'disputed' ?><?= $mid ? ' wp-unsettled' : '' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?><?= $isAi ? ' wp-flag-ai' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
+                                <img src="<?= h(wpIcon($f, $agreed || $mid ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
 <?php       if ($isAi): ?>
                                 <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
-<?php       elseif ($agreed): ?>
-                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['k' => $res['counts'][$res['level']], 'n' => $res['of']])) ?></span>
+<?php       elseif ($agreed || $mid): ?>
+                                <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['k' => $res['counts'][$res['level']], 'n' => $res['of']])) ?><?= $mid ? ' · ' . h($t['unsettled']) : '' ?></span>
                                 <span class="wp-flag-level"><?= h($t['levels'][$res['level']]) ?></span>
 <?php       else: ?>
                                 <span class="wp-flag-pct"><?= h(wpFill($t['split'], ['a' => $t['levels'][$res['top'][0]['level']], 'ka' => $res['counts'][$res['top'][0]['level']],
@@ -995,23 +1016,6 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php if ($r['version'] !== null) foreach ($present as $f => $res) echo $isAi ? wpAiSheet($f, $res, aiNote($ai, $f, $en), $type === 'game', $en, $cta)
                                                                           : wpSheet($f, $res, $r['votes'], $type === 'game', $en, $cta); ?>
 
-<?php if ($synText !== ''): ?>
-                    <section class="wp-sec wp-synopsis" id="story">
-                        <div class="wp-sec-head">
-                            <h2><?= h($t['synopsis']) ?></h2>
-<?php   if ($synMachine): ?>
-                            <small class="wp-machine"><?= h($t['machine']) ?></small>
-<?php   endif; ?>
-                        </div>
-<?php   if ($synLong): ?>
-                        <input type="checkbox" id="wp-more" class="wp-more-box">
-<?php   endif; ?>
-                        <div class="wp-syn<?= $synLong ? ' wp-clamp' : '' ?>" lang="<?= $synLang ?>" dir="<?= $synLang === 'ar' ? 'rtl' : 'ltr' ?>"><?= wpParagraphs($synText) ?></div>
-<?php   if ($synLong): ?>
-                        <label for="wp-more" class="wp-more"><span class="wp-more-open"><?= h($t['read_more']) ?></span><span class="wp-more-close"><?= h($t['read_less']) ?></span></label>
-<?php   endif; ?>
-                    </section>
-<?php endif; ?>
                 </div>
 
 <?php if ($facts || $genres): ?>
@@ -1025,7 +1029,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                     </dl>
 <?php   endif; ?>
 <?php   if ($genres): ?>
-                    <h2><?= h($t['genres']) ?></h2>
+                    <h2><?= h(is_array($t['genres']) ? ($t['genres'][$type] ?? reset($t['genres'])) : $t['genres']) ?></h2>
                     <ul class="wp-genres">
 <?php     foreach ($genres as $g): ?>
                         <li dir="auto"><?= h($g) ?></li>

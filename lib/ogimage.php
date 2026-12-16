@@ -29,7 +29,8 @@ const OG_ICON_AR = ['kufr' => 'كفريات', 'sex' => 'جنس', 'nudity' => 'ت
                     'gore' => 'صادم', 'addiction' => 'إدمانيّات', 'lootbox' => 'قمار', 'p2w' => 'تبذير'];
 const OG_BADGE_AR = ['nomusic' => 'موسيقى0', 'noprofanity' => 'ألفاظ نابية0', 'noaffairs' => 'علاقات حب0'];
 const OG_IMAGE_HOSTS = ['image.tmdb.org', 'media.rawg.io', 'cdn2.steamgriddb.com', 'cdn.steamgriddb.com', 's4.anilist.co',
-                        'media.kitsu.app', 'covers.openlibrary.org', 'books.google.com', 'books.googleusercontent.com'];
+                        'comicvine.gamespot.com', 'media.kitsu.app', 'covers.openlibrary.org', 'books.google.com',
+                        'books.googleusercontent.com', 'assets.hardcover.app'];
 
 /** Can this server draw previews? (GD with FreeType and JPEG; else the pages keep their cover.) */
 function ogAvailable()
@@ -86,9 +87,14 @@ function ogSpec(array $w, $r, $d, $en)
         $res = $r['flags'][$c] ?? null;
         $level = 0;
         if ($res && $res['state'] === 'agreed') $level = (int)$res['level'];
-        elseif ($res && $res['state'] === 'disputed') {   // split between two levels: show the more present one
-            $ls = array_filter([(int)$res['top'][0]['level'], (int)$res['top'][1]['level']]);
-            $level = $ls ? min($ls) : 0;
+        elseif ($res && $res['state'] === 'disputed') {
+            if (isset($res['mid'])) {   // the middle vote (lib/community.php): as the page shows it
+                if (!$res['mid']) continue;   // in it or not: the page leaves it out of the summary too
+                $level = (int)$res['level'];
+            } else {                    // split between two levels: show the more present one
+                $ls = array_filter([(int)$res['top'][0]['level'], (int)$res['top'][1]['level']]);
+                $level = $ls ? min($ls) : 0;
+            }
         }
         if ($level >= 1 && $level <= 3) $tiles[] = [$c, $level];
         elseif (empty($r['prelim'])) $absent[] = [$c, 0];
@@ -534,8 +540,10 @@ function ogFetchImage($url)
     $allowed = function ($host, $path, $hop) use (&$startHost) {
         $host = strtolower(rtrim((string)$host, '.'));
         if (in_array($host, OG_IMAGE_HOSTS, true)) return true;
+        if ($host === 'm.media-amazon.com')   // Goodreads covers: only that folder (lib/books.php)
+            return $hop === 0 && function_exists('bookGrImageOk') && bookGrImageOk('https://m.media-amazon.com' . $path);
         if ($hop === 0 || $startHost !== 'covers.openlibrary.org') return false;
-        if ($host === 'archive.org') return (bool)preg_match('#^/download/[sml]_covers_\d+/#', (string)$path);
+        if ($host === 'archive.org') return (bool)preg_match('#^/download/(?:[sml]_covers_\d+|olcovers\d+)/#', (string)$path);
         return (bool)preg_match('/^ia\d+\.us\.archive\.org$/', $host);
     };
     $publicIp = function ($host) {

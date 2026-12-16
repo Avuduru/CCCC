@@ -16,6 +16,7 @@ require_once __DIR__ . '/works.php';
 require_once __DIR__ . '/guide.php';
 require_once __DIR__ . '/community.php';
 require_once __DIR__ . '/details.php';
+require_once __DIR__ . '/ogimage.php';
 
 const WORK_PAGE_TYPES = ['anime', 'manga', 'movie', 'tv', 'game', 'book'];
 const WORK_PAGE_TTL = 60;
@@ -678,6 +679,11 @@ function wpShell(array $o)
     <meta property="og:description" content="<?= h($o['desc']) ?>">
     <meta property="og:url" content="<?= h(SITE_URL . $self) ?>">
     <meta property="og:image" content="<?= h($o['og'] ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg') ?>">
+<?php if (!empty($o['og_size'])): ?>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+<?php endif; ?>
     <meta name="twitter:card" content="<?= h($o['card'] ?? 'summary_large_image') ?>">
     <link rel="icon" type="image/png" href="<?= wpAsset('/assets/favicon.png') ?>">
     <link rel="preload" href="/assets/fonts/Handjet-Bold.ttf" as="font" type="font/ttf" crossorigin>
@@ -767,11 +773,15 @@ function renderWorkPage(array $w, array $r, $d, $en)
     $backdrop = $banner ?: $cover;   // no banner: the cover, blurred
     $synLong = mb_strlen($synText) > 420;
     // The tool, opened on this work: it searches the title and picks the result with this source id (js/app.js)
+    $ogImage = ogImageUrl($id, ogSpec($w, $r, $d, $en));
     $cta = $t['home'] . '?' . http_build_query(['type' => $type, 'id' => $w['link_id'] ?? $w['content_id'], 'q' => mb_substr($title, 0, 100)], '', '&', PHP_QUERY_RFC3986);
 
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $desc, 'ar' => $arPath, 'enp' => $enPath,
-        'og' => $cover ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg', 'card' => $cover ? 'summary' : 'summary_large_image',
+        // Link preview: the drawn image with the rating (lib/ogimage.php) once there is a result; before
+        // that, the cover (or the site's image)
+        'og' => $ogImage ?? $cover ?? SITE_URL . '/assets/og/muhafid-' . $t['lang'] . '.jpg',
+        'card' => $ogImage || !$cover ? 'summary_large_image' : 'summary', 'og_size' => $ogImage !== null,
         'css' => ['/work.css'], 'js' => ['/js/fit.js', '/js/sheet.js'], 'active' => 'library', 'robots' => WORK_PAGES_INDEXABLE,
     ]);
     ob_start();

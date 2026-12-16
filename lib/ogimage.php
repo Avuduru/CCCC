@@ -52,6 +52,8 @@ function ogResult(PDO $pdo, $id, $isGame)
  */
 function ogSpec(array $w, $r, $d, $en)
 {
+    // The page's result carries the AI rating under 'ai' (lib/workpage.php): shown when visitors have none yet
+    if (is_array($r) && ($r['version'] ?? null) === null && !empty($r['ai'])) $r = $r['ai'];
     if (!$r || ($r['version'] ?? null) === null || !ogAvailable()) return null;
     $type = $w['content_type'];
     $d = is_array($d) ? $d : emptyDetails();

@@ -193,6 +193,8 @@ DETAILS = {
              'A man\'s chest, and men\'s tight clothes that don\'t show the details between the navel and the knee, such as superhero suits.'),
             ('الوحوش والعمالقة والحيوانات بلا ملامح جنسية.',
              'Monsters, giants and animals with no sexual features.'),
+            ('ملابس الطفل الصغير الذي لم يكبر بعد. أما من يبدو مراهقا أو أكبر، أو لم تتبيّن عمره، فتُحتسب ملابسه. وإذا عُرض جسد الطفل بإغراء فيُحتسب.',
+             'The clothes of a young child who hasn\'t grown up yet. A character who looks like a teenager or older, or whose age you can\'t tell, counts. A child\'s body shown in a seductive way counts.'),
         ],
         'note': ('ملاحظة: تركيز الكاميرا على جسد مكشوف يُحتسب في «تعري» و«مفاسد» معا.',
                  'Note: the camera dwelling on an uncovered body counts under both Nudity and Vices.'),

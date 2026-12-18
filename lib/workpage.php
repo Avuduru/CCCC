@@ -244,7 +244,7 @@ function wpText($en)
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide',
-        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide'],
+        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide', 'about' => 'About', 'menu' => 'Menu'],
         'tabs' => ['rating' => 'Content', 'story' => 'Story', 'details' => 'Details'],
         'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
         'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
@@ -301,7 +301,7 @@ function wpText($en)
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide',
-        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل'],
+        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل', 'about' => 'عن المشروع', 'menu' => 'القائمة'],
         'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
         'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
         'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
@@ -654,6 +654,7 @@ function wpShell(array $o)
     $nav = $t['nav'];
     $active = $o['active'] ?? '';
     $cur = fn($k) => $k === $active ? ' aria-current="page"' : '';
+    $links = ['library' => "$p/library", 'filter' => "$p/my-filter", 'guide' => $t['guide_url'], 'about' => "$p/about"];
     $tabs = ['library' => "$p/library", 'search' => "$p/library?search=1", 'card' => $t['home'], 'filter' => "$p/my-filter"];
 
     ob_start();
@@ -692,32 +693,43 @@ function wpShell(array $o)
 <?php foreach ($o['css'] ?? [] as $css): ?>
     <link rel="stylesheet" href="<?= wpAsset($css) ?>">
 <?php endforeach; ?>
+    <link rel="stylesheet" href="<?= wpAsset('/header.css') ?>">
 <?php foreach ($o['js'] ?? [] as $js): ?>
     <script type="module" src="<?= wpAsset($js) ?>"></script>
 <?php endforeach; ?>
 </head>
 <body class="wp-body">
     <div class="wp-shell">
-        <header class="topbar">
-            <div class="topbar-brand">
-                <a href="<?= $p ?>/library" class="wp-logo"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
-                <div class="brand-meta">
-<?php if ($en): ?>
-                    <div class="brand-en" lang="ar" dir="rtl">التصنيف المحافظ للمحتوى الإبداعي</div>
-                    <div class="brand-ar">Conservative Classification of Creative Content</div>
-<?php else: ?>
-                    <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
-                    <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
-<?php endif; ?>
+        <header class="topbar fx">
+            <div class="fx-row">
+                <div class="fx-brand">
+                    <a href="<?= $t['home'] ?>" class="fx-home"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
+                    <div class="brand-meta">
+                        <div class="brand-ar"><?= $en ? 'Conservative Classification of Creative Content' : 'التصنيف المحافظ للمحتوى الإبداعي' ?></div>
+                        <div class="fx-url">MUHAFID.COM</div>
+                    </div>
+                </div>
+                <nav class="fx-nav" aria-label="<?= h($nav['label']) ?>">
+<?php foreach ($links as $k => $href): ?>
+                    <a href="<?= h($href) ?>"<?= $cur($k) ?>><?= h($nav[$k]) ?></a>
+<?php endforeach; ?>
+                </nav>
+                <div class="fx-keys">
+                    <a class="fx-cta" href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
+                    <a class="fx-key" href="<?= $p ?>/library?search=1"<?= $cur('search') ?> aria-label="<?= h($nav['search']) ?>" title="<?= h($nav['search']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+                    <a class="fx-key fx-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>" title="<?= $t['other'] ?>"><?= $en ? 'ع' : 'EN' ?></a>
+                    <details class="fx-menu">
+                        <summary class="fx-key" aria-label="<?= h($nav['menu']) ?>" title="<?= h($nav['menu']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                        <nav class="fx-sheet" aria-label="<?= h($nav['label']) ?>">
+                            <a href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
+<?php foreach ($links as $k => $href): ?>
+                            <a href="<?= h($href) ?>"<?= $cur($k) ?>><?= h($nav[$k]) ?></a>
+<?php endforeach; ?>
+                        </nav>
+                    </details>
                 </div>
             </div>
-            <nav class="wp-nav" aria-label="<?= h($nav['label']) ?>">
-                <a class="wp-navlink" href="<?= $p ?>/library"<?= $cur('library') ?>><?= h($nav['library']) ?></a>
-                <a class="wp-navlink" href="<?= $p ?>/my-filter"<?= $cur('filter') ?>><?= h($nav['filter']) ?></a>
-                <a class="wp-navlink" href="<?= $t['guide_url'] ?>"><?= h($nav['guide']) ?></a>
-                <a class="wp-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a>
-                <a class="wp-navcta" href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
-            </nav>
+            <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span><span class="fx-end">NO ACCOUNT NEEDED</span></div>
         </header>
 <?php
     $top = ob_get_clean();

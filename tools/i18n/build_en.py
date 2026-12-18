@@ -31,6 +31,7 @@ ALLOWED_ARABIC = [
     'التصنيف المحافظ للمحتوى الإبداعي',
     'العربية',
     'محافظ',   # the site's Arabic name, listed as an alternate name in the JSON-LD
+    '>ع</a>',  # the header's language key back to Arabic
 ]
 ALLOWED_ARABIC_ATTR = re.compile(r'(src|href)="/assets/icons/[^"]*"')
 
@@ -41,11 +42,27 @@ FONTS_EN = ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wgh
             '&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=fallback" rel="stylesheet">')
 
 HEADER_BRAND = [
-    # The small line becomes the Arabic name, the large line the English one
     (f'<div class="brand-ar">{NAME_AR}</div>', f'<div class="brand-ar">{NAME_EN}</div>'),
-    ('<div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>',
-     f'<div class="brand-en" lang="ar" dir="rtl">{NAME_AR}</div>'),
 ]
+
+# The site header (header.css), the same on every page; hrefs are fixed by PAGE_LINKS.
+# None = "at least once": the menu sheet repeats the links.
+HEADER_NAV = [
+    ('aria-label="التنقل"', 'aria-label="Main"', None),
+    ('data-platform hidden>المكتبة</a>', 'data-platform hidden>Library</a>', None),
+    ('data-platform hidden>فلتري</a>', 'data-platform hidden>My filter</a>', None),
+    ('>الدليل</a>', '>Guide</a>', None),
+    ('>عن المشروع</a>', '>About</a>', None),
+    ('>اصنع بطاقة</a>', '>Make a card</a>', None),
+    ('aria-label="بحث" title="بحث"', 'aria-label="Search" title="Search"', 1),
+    ('aria-label="القائمة" title="القائمة"', 'aria-label="Menu" title="Menu"', 1),
+]
+
+
+def header_lang(ar_path, en_path):
+    """The EN key becomes an «ع» key back to the Arabic page."""
+    return (f'<a class="fx-key fx-lang" href="{en_path}" lang="en" hreflang="en" title="English">EN</a>',
+            f'<a class="fx-key fx-lang" href="{ar_path}" lang="ar" hreflang="ar" title="العربية">ع</a>', 1)
 
 GUIDE_TEXT = {
     'l1.stories': ('لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه: موجود في معظمه، أو من أوله إلى آخره، مثل ملابس البطلة الكاشفة، أو آلهة تظهر طوال الوقت، أو قتل دموي لا تفهم القصة دون مشاهده.',
@@ -142,11 +159,8 @@ def index_rules():
     r = [
         ('<link\n        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback"\n        rel="stylesheet">', FONTS_EN, 1),
         (f'<h1 class="brand-ar">{NAME_AR}</h1>', f'<h1 class="brand-ar">{NAME_EN}</h1>', 1),   # the tool page's main heading
-        HEADER_BRAND[1] + (1,),
-        ('<a class="status-about" href="/en" lang="en" hreflang="en">English</a>', '<a class="status-about" href="/" lang="ar" hreflang="ar">العربية</a>', 1),
-        ('<a class="status-about" href="about">عن المشروع</a>', '<a class="status-about" href="/en/about">About</a>', 1),
-        ('<a class="status-about" href="library" data-platform hidden>المكتبة</a>', '<a class="status-about" href="/en/library" data-platform hidden>Library</a>', 1),
-        ('<span class="status-text">الإصدار 1.0</span>', '<span class="status-text">Version 1.0</span>', 1),
+        *HEADER_NAV,
+        header_lang('/', '/en'),
         ('<!-- Phones: the guide comes first (phone.css); desktop keeps the تنبيه box below -->', '<!-- Phones: the guide comes first (phone.css); desktop keeps the Note box below -->', 1),
         ('<span class="guide-panel-text">دليل التصنيف المحافظ</span>', '<span class="guide-panel-text">Rating guide</span>', 1),
         ('<path d="M10 3 5 8l5 5"/>', '<path d="M6 3l5 5-5 5"/>', 1),   # chevron points forward (right)
@@ -197,8 +211,6 @@ def index_rules():
         ('<span class="warn-prefix">تنبيه!</span>', '<span class="warn-prefix">Note</span>', 1),
         ('قبل تصنيف أي عمل، اقرأ:', 'Before you rate a work, read:', 1),
         ('<a href="#" id="open-info-modal">دليل التصنيف المحافظ</a>', '<a href="#" id="open-info-modal">Rating guide</a>', 1),
-        ('<a class="phone-about-link" href="about">عن المشروع</a>', '<a class="phone-about-link" href="/en/about">About</a>', 1),
-        ('<a class="phone-about-link" href="library" data-platform hidden>المكتبة</a>', '<a class="phone-about-link" href="/en/library" data-platform hidden>Library</a>', 1),
         ('<a class="phone-about-link" href="/en" lang="en" hreflang="en">English</a>', '<a class="phone-about-link" href="/" lang="ar" hreflang="ar">العربية</a>', 1),
         ('<span class="kicker-dot"></span>معاينة البطاقة</span>', '<span class="kicker-dot"></span>Card preview</span>', 1),
         ('id="ratio-meta">16:9 · جاهزة للتصدير</span>', 'id="ratio-meta">16:9 · ready to export</span>', 1),
@@ -254,8 +266,8 @@ def about_rules():
          '<!-- Headings use the site\'s own Handjet files (style.v3.css); paragraphs use IBM Plex Sans (ltr.css) -->', 1),
         ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">', FONTS_EN, 1),
         *[(a, b, 1) for a, b in HEADER_BRAND],
-        ('<a class="about-lang" href="/en/about" lang="en" hreflang="en">English</a>', '<a class="about-lang" href="/about" lang="ar" hreflang="ar">العربية</a>', 1),
-        ('<a class="about-back" href="./">→ العودة إلى الأداة</a>', '<a class="about-back" href="/en">← Back to the tool</a>', 1),
+        *HEADER_NAV,
+        header_lang('/about', '/en/about'),
         ('<h1>عن المشروع</h1>', '<h1>About</h1>', 1),
         ('<p class="lead">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح للمتابعين والمراجعين وصناع المحتوى، ولأي جهة أخرى، تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري.</p>',
          '<p class="lead">CCCC (Conservative Classification of Creative Content) lets viewers, reviewers, creators and anyone else rate creative works by what they contain, not by age.</p>', 1),
@@ -403,9 +415,8 @@ def guide_rules():
         ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">', FONTS_EN, 1),
         ('href="style.v3.css?v=5"', 'href="/style.v3.css"', 1),
         *[(a, b, 1) for a, b in HEADER_BRAND],
-        ('<a class="guide-back guide-lang" href="/en/guide" lang="en" hreflang="en">English</a>', '<a class="guide-back guide-lang" href="/guide" lang="ar" hreflang="ar">العربية</a>', 1),
-        ('<span>دليل التصنيف</span>', '<span>Rating guide</span>', 1),
-        ('<span>→ العودة إلى الأداة</span>', '<span>← Back to the tool</span>', 1),
+        *HEADER_NAV,
+        header_lang('/guide', '/en/guide'),
         ('<span class="kicker-dot"></span>الدليل</span>', '<span class="kicker-dot"></span>Guide</span>', 1),
         ('<h1>دليل التصنيف المحافظ</h1>', '<h1>Rating guide</h1>', 1),
         (GUIDE_TEXT['intro'][0] + ' <a href="about">المزيد عن المشروع</a>', GUIDE_TEXT['intro'][1] + ' <a href="/en/about">About the project</a>', 1),
@@ -461,7 +472,9 @@ PAGES = [
 ]
 
 # Links between pages and local file paths ---------------------------------------------
-PAGE_LINKS = [('href="./"', 'href="/en"'), ('href="about"', 'href="/en/about"'), ('href="guide"', 'href="/en/guide"')]
+PAGE_LINKS = [('href="./"', 'href="/en"'), ('href="about"', 'href="/en/about"'), ('href="guide"', 'href="/en/guide"'),
+              ('href="library"', 'href="/en/library"'), ('href="library?search=1"', 'href="/en/library?search=1"'),
+              ('href="my-filter"', 'href="/en/my-filter"')]
 LOCAL_PATH = re.compile(r'\b(src|href)="(?!https?:|//|#|/|data:|mailto:)((?:assets|js)/[^"]*|[\w.-]+\.(?:css|js|png|ico))"')
 
 

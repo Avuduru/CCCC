@@ -42,12 +42,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">
     <link rel="stylesheet" href="style.v3.css?v=5">
+    <link rel="stylesheet" href="header.css">
 
     <!-- Match main app topbar zoom -->
     <script>
         function updateAppScale() {
             var scale = Math.min(window.innerWidth / 1700, window.innerHeight / 940);
             scale = Math.max(0.75, Math.min(1.5, scale));
+            if (window.innerWidth <= 640) scale = 1;   // phones at real size, as on the tool page
             document.documentElement.style.setProperty('--app-zoom', scale);
         }
         window.addEventListener('resize', updateAppScale);
@@ -62,10 +64,6 @@
         html { scroll-behavior: smooth; }
         body { background: var(--ink-1); }
         .guide-topbar-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
-        .guide-back { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px;
-            color: var(--text-1); letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; }
-        .guide-back:hover { color: var(--acc); }
-        .guide-nav { display: flex; align-items: center; gap: 22px; }
 
         /* One spacing scale for the whole page */
         .g-page { --gap: 16px; --pad: 22px; --r: 16px; max-width: 1180px; margin: 0 auto; padding: 0 28px 72px; }
@@ -480,23 +478,38 @@
 
 <body>
 <div class="guide-topbar-wrap">
-    <header class="topbar">
-        <div class="topbar-brand">
-            <a href="./" style="display: inline-flex;"><img src="assets/LOGO.png" alt="CCCC Logo" class="brand-logo" style="height: 32px; width: auto; object-fit: contain;"></a>
-            <div class="brand-meta">
-                <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
-                <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
+    <header class="topbar fx">
+        <div class="fx-row">
+            <div class="fx-brand">
+                <a href="./" class="fx-home"><img src="assets/LOGO.png" alt="CCCC" class="brand-logo"></a>
+                <div class="brand-meta">
+                    <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
+                    <div class="fx-url">MUHAFID.COM</div>
+                </div>
+            </div>
+            <nav class="fx-nav" aria-label="التنقل">
+                <a href="library" data-platform hidden>المكتبة</a>
+                <a href="my-filter" data-platform hidden>فلتري</a>
+                <a href="guide" aria-current="page">الدليل</a>
+                <a href="about">عن المشروع</a>
+            </nav>
+            <div class="fx-keys">
+                <a class="fx-cta" href="./">اصنع بطاقة</a>
+                <a class="fx-key" href="library?search=1" data-platform hidden aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+                <a class="fx-key fx-lang" href="/en/guide" lang="en" hreflang="en" title="English">EN</a>
+                <details class="fx-menu">
+                    <summary class="fx-key" aria-label="القائمة" title="القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                    <nav class="fx-sheet" aria-label="التنقل">
+                        <a href="./">اصنع بطاقة</a>
+                        <a href="library" data-platform hidden>المكتبة</a>
+                        <a href="my-filter" data-platform hidden>فلتري</a>
+                        <a href="guide" aria-current="page">الدليل</a>
+                        <a href="about">عن المشروع</a>
+                    </nav>
+                </details>
             </div>
         </div>
-        <div class="guide-nav">
-        <a class="guide-back guide-lang" href="/en/guide" lang="en" hreflang="en">English</a>
-        <a href="./" class="guide-back">
-            <span class="status-dot"></span>
-            <span>دليل التصنيف</span>
-            <span class="status-sep">/</span>
-            <span>→ العودة إلى الأداة</span>
-        </a>
-        </div>
+        <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span><span class="fx-end">NO ACCOUNT NEEDED</span></div>
     </header>
 </div>
 

@@ -1,21 +1,8 @@
 /* Library (/library), My filter (/my-filter), and the frame the work pages share with them:
-   desktop links in the top bar, a tab bar at the bottom on phones, and the "suits you" marks
+   the header (header.css), a tab bar at the bottom on phones, and the "suits you" marks
    (js/fit.js). Uses style.v3.css's tokens; work.css adds the work page itself. */
 .wp-body { margin: 0; background: var(--ink-1); color: var(--text-0); font-family: var(--font-ar); }
 .wp-shell { max-width: 1080px; margin: 0 auto; padding: 16px 16px 56px; }
-.wp-logo { display: inline-flex; }
-.wp-logo img { height: 32px; width: auto; object-fit: contain; }
-
-/* ── Top bar links (desktop) ── */
-.wp-nav { display: flex; align-items: center; gap: 20px; }
-.wp-navlink { color: var(--text-1); text-decoration: none; font-size: 18px; font-weight: 600; white-space: nowrap; }
-.wp-navlink:hover, .wp-navlink[aria-current] { color: var(--acc); }
-.wp-navlink[aria-current] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.wp-lang { color: var(--text-1); text-decoration: none; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
-.wp-lang:hover { color: var(--acc); text-decoration: underline; }
-.wp-navcta { padding: 7px 16px; border-radius: 6px; background: var(--acc); color: var(--ink-0); text-decoration: none;
-    font-size: 18px; font-weight: 700; white-space: nowrap; }
-.wp-navcta:hover { filter: brightness(1.08); }
 
 /* ── Tab bar (phones only) ── */
 .tabbar { display: none; }
@@ -186,11 +173,11 @@
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* English: Latin text in the body font */
-[dir="ltr"] .wp-navlink, [dir="ltr"] .wp-navcta, [dir="ltr"] .lb-chips a, [dir="ltr"] .lb-search button, [dir="ltr"] .lb-shelf-head a,
+[dir="ltr"] .lb-chips a, [dir="ltr"] .lb-search button, [dir="ltr"] .lb-shelf-head a,
 [dir="ltr"] .fit-switch b, [dir="ltr"] .fit-v-title, [dir="ltr"] .mf-tile, [dir="ltr"] .mf-save, [dir="ltr"] .tabbar a {
     font-family: var(--font-body); letter-spacing: -0.01em; }
 [dir="ltr"] .lb-head h1, [dir="ltr"] .lb-shelf-head h2, [dir="ltr"] .mf h1, [dir="ltr"] .mf h2 { font-family: var(--font-body); letter-spacing: -0.02em; }
-[dir="ltr"] .wp-navlink, [dir="ltr"] .lb-chips a, [dir="ltr"] .lb-shelf-head a, [dir="ltr"] .mf-tile { font-size: 15px; }
+[dir="ltr"] .lb-chips a, [dir="ltr"] .lb-shelf-head a, [dir="ltr"] .mf-tile { font-size: 15px; }
 [dir="ltr"] .fit-switch b, [dir="ltr"] .mf-save { font-size: 17px; }
 [dir="ltr"] .fit-v-title { font-size: 21px; }
 [dir="ltr"] .lb-head h1, [dir="ltr"] .mf h1 { font-size: 40px; }
@@ -205,11 +192,7 @@
 @media (max-width: 640px) {
     .wp-body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
     .wp-shell { padding: 0 16px 24px; }
-    .wp-body .topbar { position: relative; z-index: 6; flex-direction: row; align-items: center; padding: 10px 0;
-        border: 0; background: none; box-shadow: none; }
-    .wp-body .topbar::before, .topbar .brand-meta { display: none; }
-    .wp-logo img { height: 26px; }
-    .wp-navlink, .wp-navcta { display: none; }
+    .wp-body .topbar.fx { position: relative; z-index: 6; margin-top: 10px; }
 
     .tabbar { position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
         padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: rgba(13, 15, 20, .94);

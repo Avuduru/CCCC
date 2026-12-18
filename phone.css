@@ -183,8 +183,12 @@
     .mf-seg button { height: 38px; font-size: 17px; padding: 0 12px; }
 
     /* ── Stickers ── */
-    .ratings-section { padding-top: 16px; }
-    .ratings-title { font-size: 24px; }
+    /* Same head as the desktop panel: lime pixel + «التصنيف», the type's name in lime at the end, a hairline under */
+    .ratings-section { padding-top: 4px; border-top: 0; }
+    .ratings-head { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .ratings-head .kicker { order: -1; font-family: var(--font-ar); font-size: 18px; font-weight: 700; color: var(--text-1); text-transform: none; gap: 8px; }
+    .ratings-head .kicker-dot, .ratings-head .kicker-dot-warn { width: 8px; height: 8px; background: var(--acc); box-shadow: none; }
+    .ratings-title { font-size: 20px; color: var(--acc); }
     .tags-cloud { background: none; border: 0; padding: 0; gap: 8px; }
     .category-tag {
         height: 44px; padding: 0 16px; font-size: 20px; border-radius: 8px;

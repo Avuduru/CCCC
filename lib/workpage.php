@@ -244,7 +244,7 @@ function wpText($en)
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide',
-        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide', 'about' => 'About', 'menu' => 'Menu'],
+        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide', 'about' => 'About', 'menu' => 'Menu', 'signin' => 'Sign in'],
         'tabs' => ['rating' => 'Content', 'story' => 'Story', 'details' => 'Details'],
         'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
         'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
@@ -301,7 +301,7 @@ function wpText($en)
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide',
-        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل', 'about' => 'عن المشروع', 'menu' => 'القائمة'],
+        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل', 'about' => 'عن المشروع', 'menu' => 'القائمة', 'signin' => 'تسجيل الدخول'],
         'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
         'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
         'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
@@ -718,7 +718,6 @@ function wpShell(array $o)
                 <div class="fx-keys">
                     <a class="fx-cta" href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
                     <a class="fx-key" href="<?= $p ?>/library?search=1"<?= $cur('search') ?> aria-label="<?= h($nav['search']) ?>" title="<?= h($nav['search']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-                    <a class="fx-key fx-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>" title="<?= $t['other'] ?>"><?= $en ? 'ع' : 'EN' ?></a>
                     <details class="fx-menu">
                         <summary class="fx-key" aria-label="<?= h($nav['menu']) ?>" title="<?= h($nav['menu']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
                         <nav class="fx-sheet" aria-label="<?= h($nav['label']) ?>">
@@ -728,9 +727,11 @@ function wpShell(array $o)
 <?php endforeach; ?>
                         </nav>
                     </details>
+                    <!-- Accounts (later): the sign-in key, then the signed-in avatar -->
+                    <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="<?= h($nav['signin']) ?>" title="<?= h($nav['signin']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
                 </div>
             </div>
-            <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span></div>
+            <div class="fx-spec"><span aria-hidden="true"><i class="fx-led"></i>MUHAFID.COM</span><span aria-hidden="true">V1.0</span><a class="fx-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a></div>
         </header>
     </div>
     <div class="wp-shell">

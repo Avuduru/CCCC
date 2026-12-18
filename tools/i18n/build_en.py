@@ -31,7 +31,6 @@ ALLOWED_ARABIC = [
     'التصنيف المحافظ للمحتوى الإبداعي',
     'العربية',
     'محافظ',   # the site's Arabic name, listed as an alternate name in the JSON-LD
-    '>ع</a>',  # the header's language key back to Arabic
 ]
 ALLOWED_ARABIC_ATTR = re.compile(r'(src|href)="/assets/icons/[^"]*"')
 
@@ -59,13 +58,14 @@ HEADER_NAV = [
     ('>اصنع بطاقة</a>', '>Make a card</a>', None),
     ('aria-label="بحث" title="بحث"', 'aria-label="Search" title="Search"', 1),
     ('aria-label="القائمة" title="القائمة"', 'aria-label="Menu" title="Menu"', 1),
+    ('aria-label="تسجيل الدخول" title="تسجيل الدخول"', 'aria-label="Sign in" title="Sign in"', 1),
 ]
 
 
 def header_lang(ar_path, en_path):
-    """The EN key becomes an «ع» key back to the Arabic page."""
-    return (f'<a class="fx-key fx-lang" href="{en_path}" lang="en" hreflang="en" title="English">EN</a>',
-            f'<a class="fx-key fx-lang" href="{ar_path}" lang="ar" hreflang="ar" title="العربية">ع</a>', 1)
+    """The language link at the end of the strip: English pages link back to the Arabic one."""
+    return (f'<a class="fx-lang" href="{en_path}" lang="en" hreflang="en">English</a>',
+            f'<a class="fx-lang" href="{ar_path}" lang="ar" hreflang="ar">العربية</a>', 1)
 
 GUIDE_TEXT = {
     'l1.stories': ('لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه: موجود في معظمه، أو من أوله إلى آخره، مثل ملابس البطلة الكاشفة، أو آلهة تظهر طوال الوقت، أو قتل دموي لا تفهم القصة دون مشاهده.',

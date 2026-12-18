@@ -1377,9 +1377,17 @@ body {
     .toggle-badge.active { border-color: var(--acc); background: var(--acc-deep); }
     .toggle-badge.active span:not(.toggle-square) { color: var(--acc); }
     .toggle-badge.active .toggle-square { background: var(--acc); border-color: var(--acc); box-shadow: none; }
-    /* The note: one slim line with an orange edge */
-    .warning-text { margin-top: 0; text-align: start; padding: 9px 12px; border: 0; border-inline-start: 3px solid var(--accent-orange);
-        border-radius: 8px; border-start-start-radius: 0; border-end-start-radius: 0; background: rgba(255, 154, 60, 0.07); font-size: 14.5px; line-height: 1.45; }
-    .warning-text br { display: none; }
-    .warn-prefix { font-family: var(--font-ar); font-size: 15px; letter-spacing: 0; margin-inline-end: 4px; margin-left: 0; }
+    /* The guide link: the phone's orange row, between القالب and العمل (the old note at the bottom goes) */
+    .top-controls > * { order: 2; }
+    .top-controls > div.panel-section:first-of-type { order: 0; }
+    .top-controls > .guide-panel {
+        order: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
+        background: rgba(255, 154, 60, 0.08); border: 1px solid rgba(255, 154, 60, 0.45); border-radius: 8px;
+        color: #ffb067; text-decoration: none; transition: border-color .12s, background .12s;
+    }
+    .top-controls > .guide-panel:hover { border-color: #ffb067; background: rgba(255, 154, 60, 0.13); }
+    .guide-panel-icon { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(255, 154, 60, 0.18); }
+    .guide-panel-text { flex: 1; font-family: var(--font-ar); font-size: 18px; font-weight: 700; }
+    .guide-panel-chev { color: var(--text-1); flex: none; }
+    .warning-text { display: none; }
 }

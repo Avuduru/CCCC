@@ -494,6 +494,12 @@ body {
     transition: background 0.1s, color 0.1s;
 }
 .dropdown-item:hover { background: var(--ink-4); color: var(--text-0); }
+.dropdown-item .dd-name { display: block; }
+.dropdown-item .dd-sub {
+    display: block; margin-top: 1px;
+    font-family: var(--font-body); font-size: 11.5px; line-height: 1.4; color: var(--text-2);
+}
+.dropdown-item.active .dd-sub { color: var(--text-1); }
 .dropdown-item.active {
     background: var(--acc-deep);
     color: var(--acc);
@@ -598,6 +604,11 @@ body {
     min-width: 0 !important;
     flex: 1 !important;
     font-size: 15px;
+}
+.search-result-item .sr-kind {
+    flex: none; font-style: normal; font-size: 13px; line-height: 1;
+    padding: 4px 7px; border-radius: 4px;
+    color: var(--text-1); background: var(--ink-4); border: 1px solid var(--line);
 }
 
 /* ─── Size Controls (Synopsis Size) ─── */

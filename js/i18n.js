@@ -19,7 +19,7 @@ const STRINGS = {
         'manual.image.upload': 'رفع صورة',
         'manual.image.change': 'تغيير الصورة',
         'ratings.title.manual': '<span class="label-white">المحتوى</span>',
-        'ratings.title.type': '<span class="label-white">محتوى</span> <span class="label-green">ال{type}</span>',
+        'ratings.title.type': '<span class="label-white">محتوى</span> <span class="label-green">{type}</span>',   // {type} comes with ال (js/ui.js)
         'ratings.level.group': 'درجة {category}',
         'level.3': 'عابر', 'level.2': 'متكرر', 'level.1': 'أساسي',
         'finish.q': 'هل أكملته؟',
@@ -44,6 +44,8 @@ const STRINGS = {
         'hint.gore': 'دماء وأشلاء وتعذيب', 'hint.addiction': 'يدفعك للعودة كل يوم',
         'hint.lootbox': 'سحب عشوائي بمال حقيقي', 'hint.p2w': 'مشتريات بمال حقيقي',
         'search.no_results': 'لا توجد نتائج',
+        'comic.manga': 'مانجا', 'comic.manhwa': 'مانهوا', 'comic.manhua': 'مانهوا صينية', 'comic.novel': 'رواية خفيفة', 'comic.comic': 'كوميكس',
+        'credit.game': 'بيانات الألعاب: RAWG', 'credit.manga': 'بيانات الكوميكس: Comic Vine',
         'search.busy': 'البحث مشغول، حاول بعد دقيقة',
         'search.failed': 'تعذّر البحث، حاول مرة أخرى',
         'search.offline': 'لا يوجد اتصال بالإنترنت',
@@ -80,7 +82,7 @@ const STRINGS = {
         'intro.title': 'ابدأ بعمل تعرفه',
         'intro.tagline': 'صنّف الأعمال بحسب ما تحتويه<br>لا بحسب رقم عمري',
         'intro.steps': [
-            ['اختر النوع وابحث عن العمل', 'أنمي · مانجا · فيلم · مسلسل · لعبة · كتاب'],
+            ['اختر النوع وابحث عن العمل', 'أنمي · مصوّرة · فيلم · مسلسل · لعبة · كتاب'],
             ['أضف ما يحتويه وحدّد درجته', 'وأشِر إلى ما يخلو منه'],
             ['صدّر البطاقة وشاركها', 'بالعرض أو بالطول، باسمك وتقييمك'],
         ],
@@ -147,6 +149,8 @@ const STRINGS = {
         'hint.gore': 'Blood, gore, torture', 'hint.addiction': 'Pulls you back every day',
         'hint.lootbox': 'Random pulls for real money', 'hint.p2w': 'Purchases with real money',
         'search.no_results': 'No results',
+        'comic.manga': 'Manga', 'comic.manhwa': 'Manhwa', 'comic.manhua': 'Manhua', 'comic.novel': 'Light novel', 'comic.comic': 'Comic',
+        'credit.game': 'Game data: RAWG', 'credit.manga': 'Comics data: Comic Vine',
         'search.busy': 'Search is busy, try again in a minute',
         'search.failed': "Search didn't work, try again",
         'search.offline': 'No internet connection',
@@ -179,7 +183,7 @@ const STRINGS = {
         'intro.title': 'Start with a work you know',
         'intro.tagline': 'Rate works by what they contain,<br>not by age',
         'intro.steps': [
-            ['Pick a type and search for a title', 'Anime · Manga · Movie · TV · Game · Book'],
+            ['Pick a type and search for a title', 'Anime · Comics · Movie · TV · Game · Book'],
             ['Add what it contains and set each level', "And mark what it's free of"],
             ['Export the card and share it', 'Landscape or portrait, with your name and score'],
         ],
@@ -225,6 +229,7 @@ const UNITS = {
     ar: {
         episode: { s1: 'حلقة واحدة', s2: 'حلقتان', p3_10: 'حلقات', p11: 'حلقة' },
         chapter: { s1: 'فصل واحد', s2: 'فصلان', p3_10: 'فصول', p11: 'فصل' },
+        issue:   { s1: 'عدد واحد', s2: 'عددان', p3_10: 'أعداد', p11: 'عدد' },
         volume:  { s1: 'مجلد واحد', s2: 'مجلدان', p3_10: 'مجلدات', p11: 'مجلد' },
         minute:  { s1: 'دقيقة واحدة', s2: 'دقيقتان', p3_10: 'دقائق', p11: 'دقيقة' },
         hour:    { s1: 'ساعة واحدة', s2: 'ساعتان', p3_10: 'ساعات', p11: 'ساعة' },
@@ -233,6 +238,7 @@ const UNITS = {
     en: {
         episode: ['episode', 'episodes'],
         chapter: ['chapter', 'chapters'],
+        issue:   ['issue', 'issues'],
         volume:  ['volume', 'volumes'],
         minute:  ['min', 'min'],
         hour:    ['hour', 'hours'],

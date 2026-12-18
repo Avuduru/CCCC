@@ -225,7 +225,7 @@ function wpText($en)
 {
     return $en ? [
         'lang' => 'en', 'dir' => 'ltr', 'site' => 'Muhafid', 'other' => 'العربية',
-        'types' => ['anime' => 'Anime', 'manga' => 'Manga', 'movie' => 'Movie', 'tv' => 'TV series', 'game' => 'Game', 'book' => 'Book'],
+        'types' => ['anime' => 'Anime', 'manga' => 'Comics', 'movie' => 'Movie', 'tv' => 'TV series', 'game' => 'Game', 'book' => 'Book'],
         'levels' => [0 => 'Not present', 1 => 'Core', 2 => 'Recurring', 3 => 'Passing'],
         'visitors' => "Visitors' rating", 'ratings' => 'Ratings: {n}',
         'content' => 'Content', 'exceptions' => 'Free of',
@@ -236,7 +236,7 @@ function wpText($en)
         'none_badges' => 'Not enough agreement on these yet.',
         'since_season' => 'from ratings up to season {n}', 'since_end' => 'from ratings made before it was complete',
         'absent' => 'Not in it', 'all_clear' => 'Visitors found none of the content categories in it.',
-        'count' => ['episodes' => ['episode', 'episodes'], 'chapters' => ['chapter', 'chapters'], 'volumes' => ['volume', 'volumes'],
+        'count' => ['episodes' => ['episode', 'episodes'], 'chapters' => ['chapter', 'chapters'], 'volumes' => ['volume', 'volumes'], 'issues' => ['issue', 'issues'],
                     'seasons' => ['season', 'seasons'], 'pages' => ['page', 'pages']],
         'cta' => 'Rate it and make your card', 'guide' => 'What do the levels mean?',
         'source' => 'Work details: {src}', 'tmdb' => 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
@@ -258,7 +258,7 @@ function wpText($en)
         'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating', 'read_more' => 'Read more', 'read_less' => 'Show less',
         'facts' => ['format' => 'Format', 'episodes' => 'Episodes', 'duration' => 'Episode length', 'status' => 'Status',
             'aired' => 'Aired', 'season' => 'Season', 'studios' => 'Studio', 'source' => 'Based on', 'chapters' => 'Chapters',
-            'volumes' => 'Volumes', 'published' => 'Published', 'authors' => 'Author', 'released' => 'Released', 'runtime' => 'Runtime',
+            'volumes' => 'Volumes', 'issues' => 'Issues', 'published' => 'Published', 'authors' => 'Author', 'released' => 'Released', 'runtime' => 'Runtime',
             'directors' => 'Director', 'countries' => 'Country', 'seasons' => 'Seasons', 'networks' => 'Network',
             'creators' => 'Created by', 'platforms' => 'Platforms', 'developers' => 'Developer', 'publishers' => 'Publisher',
             'playtime' => 'Average playtime', 'first_published' => 'First published', 'pages' => 'Pages'],
@@ -281,7 +281,7 @@ function wpText($en)
             'lootbox' => 'Gambling', 'p2w' => 'Squandering'],
     ] : [
         'lang' => 'ar', 'dir' => 'rtl', 'site' => 'محافظ', 'other' => 'English',
-        'types' => ['anime' => 'أنمي', 'manga' => 'مانجا', 'movie' => 'فيلم', 'tv' => 'مسلسل', 'game' => 'لعبة', 'book' => 'كتاب'],
+        'types' => ['anime' => 'أنمي', 'manga' => 'قصص مصوّرة', 'movie' => 'فيلم', 'tv' => 'مسلسل', 'game' => 'لعبة', 'book' => 'كتاب'],
         'levels' => [0 => 'غير موجود', 1 => 'أساسي', 2 => 'متكرر', 3 => 'عابر'],
         'visitors' => 'تقييم الزوار', 'ratings' => 'عدد التقييمات: {n}',
         'content' => 'المحتوى', 'exceptions' => 'خالٍ من',
@@ -293,7 +293,7 @@ function wpText($en)
         'since_season' => 'حسب تقييمات حتى الموسم {n}', 'since_end' => 'حسب تقييمات قبل اكتماله',
         'absent' => 'لا يحتوي', 'all_clear' => 'لم يجد الزوار فيه شيئًا من فئات المحتوى.',
         'count' => ['episodes' => ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة'], 'chapters' => ['فصل واحد', 'فصلان', 'فصول', 'فصلًا'],
-                    'volumes' => ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا'], 'seasons' => ['موسم واحد', 'موسمان', 'مواسم', 'موسمًا'],
+                    'volumes' => ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا'], 'issues' => ['عدد واحد', 'عددان', 'أعداد', 'عددًا'], 'seasons' => ['موسم واحد', 'موسمان', 'مواسم', 'موسمًا'],
                     'pages' => ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة']],
         'cta' => 'قيّمه واصنع بطاقتك', 'guide' => 'ماذا تعني المستويات؟',
         'source' => 'بيانات العمل من: {src}', 'tmdb' => 'يستخدم الموقع بيانات TMDB، دون أن يكون معتمدًا منها.',
@@ -315,7 +315,7 @@ function wpText($en)
         'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => 'التصنيفات', 'machine' => 'ترجمة آلية', 'rating_head' => 'تصنيف المحتوى', 'read_more' => 'اقرأ المزيد', 'read_less' => 'عرض أقل',
         'facts' => ['format' => 'الشكل', 'episodes' => 'الحلقات', 'duration' => 'مدة الحلقة', 'status' => 'الحالة',
             'aired' => 'العرض', 'season' => 'الموسم', 'studios' => 'الاستوديو', 'source' => 'مقتبس من', 'chapters' => 'الفصول',
-            'volumes' => 'المجلدات', 'published' => 'النشر', 'authors' => 'المؤلف', 'released' => 'تاريخ الصدور', 'runtime' => 'المدة',
+            'volumes' => 'المجلدات', 'issues' => 'الأعداد', 'published' => 'النشر', 'authors' => 'المؤلف', 'released' => 'تاريخ الصدور', 'runtime' => 'المدة',
             'directors' => 'الإخراج', 'countries' => 'البلد', 'seasons' => 'المواسم', 'networks' => 'القناة',
             'creators' => 'من إنشاء', 'platforms' => 'المنصات', 'developers' => 'المطوّر', 'publishers' => 'الناشر',
             'playtime' => 'متوسط مدة اللعب', 'first_published' => 'أول نشر', 'pages' => 'الصفحات'],
@@ -330,7 +330,7 @@ function wpText($en)
             'season' => ['WINTER' => 'شتاء', 'SPRING' => 'ربيع', 'SUMMER' => 'صيف', 'FALL' => 'خريف'],
             'source' => ['ORIGINAL' => 'عمل أصلي', 'MANGA' => 'مانجا', 'LIGHT_NOVEL' => 'رواية خفيفة', 'VISUAL_NOVEL' => 'رواية مرئية',
                 'VIDEO_GAME' => 'لعبة فيديو', 'NOVEL' => 'رواية', 'WEB_NOVEL' => 'رواية ويب', 'DOUJINSHI' => 'دوجينشي', 'ANIME' => 'أنمي',
-                'GAME' => 'لعبة', 'COMIC' => 'قصص مصورة', 'MULTIMEDIA_PROJECT' => 'مشروع متعدد الوسائط', 'PICTURE_BOOK' => 'كتاب مصور', 'LIVE_ACTION' => 'عمل حي', 'OTHER' => 'أخرى'],
+                'GAME' => 'لعبة', 'COMIC' => 'قصص مصوّرة', 'MULTIMEDIA_PROJECT' => 'مشروع متعدد الوسائط', 'PICTURE_BOOK' => 'كتاب مصور', 'LIVE_ACTION' => 'عمل حي', 'OTHER' => 'أخرى'],
         ],
         'badge_names' => ['nomusic' => 'لا موسيقى', 'noprofanity' => 'لا ألفاظ نابية', 'noaffairs' => 'لا علاقات حب'],
         'flag_names' => ['kufr' => 'كفريات', 'sex' => 'جنس', 'nudity' => 'تعري', 'vices' => 'مفاسد', 'magic' => 'سحر',
@@ -362,6 +362,7 @@ function wpSource($type, $cid)
     switch ($src) {
         case 'anilist': return ['AniList', "https://anilist.co/$type/" . rawurlencode($num)];
         case 'kitsu': return ['Kitsu', "https://kitsu.app/$type/" . rawurlencode($num)];
+        case 'cv': return ['Comic Vine', 'https://comicvine.gamespot.com/volume/4050-' . rawurlencode($num) . '/'];
         case 'mal': return ['MyAnimeList', "https://myanimelist.net/$type/" . rawurlencode($num)];
         case 'tmdb': return ['TMDB', "https://www.themoviedb.org/$type/" . rawurlencode($num)];
         case 'rawg': return ['RAWG', 'https://rawg.io/games/' . rawurlencode($cid)];
@@ -427,9 +428,11 @@ function wpFacts($type, array $f, array $t)
             $add('format', isset($f['format']) ? $code('format', $f['format']) : null);
             $add('chapters', $f['chapters'] ?? null);
             $add('volumes', $f['volumes'] ?? null);
+            $add('issues', $f['issues'] ?? null);   // Comic Vine (Western comics)
             $add('status', isset($f['status']) ? $code('status', $f['status']) : null);
             $add('published', $range($f['start'] ?? null, $f['end'] ?? null));
             $add('authors', !empty($f['authors']) ? $list($f['authors']) : null);
+            $add('publishers', !empty($f['publishers']) ? $list($f['publishers']) : null);
             break;
         case 'movie':
             $add('released', !empty($f['released']) ? wpDate($f['released'], $t) : null);
@@ -526,7 +529,9 @@ function wpKeyline($type, array $f, array $facts, array $t)
             $push($by['format'] ?? null);
             if ($n('chapters')) $push(wpCount($n('chapters'), 'chapters', $t));
             if ($n('volumes')) $push(wpCount($n('volumes'), 'volumes', $t));
+            if ($n('issues')) $push(wpCount($n('issues'), 'issues', $t));
             $push($by['status'] ?? null);
+            $push($by['publishers'] ?? null);
             break;
         case 'tv':
             if ($n('seasons')) $push(wpCount($n('seasons'), 'seasons', $t));

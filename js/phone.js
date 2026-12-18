@@ -4,6 +4,7 @@
 import { state } from './state.js';
 import { CARD_SIZE } from './card.js';
 import { t } from './i18n.js';
+import { typeName } from './utils.js';
 
 export function initPhone() {
     buildTypeChips();
@@ -82,16 +83,24 @@ function buildTypeChips() {
         chip.type = 'button';
         chip.className = 'type-chip';
         chip.dataset.value = item.dataset.value;
-        chip.textContent = item.textContent.trim();
+        chip.textContent = typeName(item);
         chip.addEventListener('click', () => item.click());
         box.appendChild(chip);
     });
+    // What the picked type covers («ياباني · دونهوا صيني · كوري»), one line under the chips
+    const cover = document.createElement('p');
+    cover.className = 'type-cover';
+    cover.id = 'type-cover';
+    box.after(cover);
     syncTypeChips();
 }
 
 export function syncTypeChips() {
     const box = document.getElementById('type-chips');
     if (!box) return;
+    const cover = document.getElementById('type-cover');
+    const sub = document.querySelector(`#type-dropdown .dropdown-item[data-value="${state.type}"] .dd-sub`);
+    if (cover) cover.textContent = sub ? sub.textContent : '';
     box.querySelectorAll('.type-chip').forEach(chip => {
         const on = chip.dataset.value === state.type;
         chip.classList.toggle('active', on);

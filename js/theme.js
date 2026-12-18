@@ -1,4 +1,4 @@
-// Day / night theme. Loaded in <head> without defer, so html[data-theme] is set before the page
+// Day / night theme (and closing the header's ☰ menu on an outside tap). Loaded in <head> without defer, so html[data-theme] is set before the page
 // paints (no flash). Follows the system setting until the visitor presses the sun/moon key; their
 // pick is kept in localStorage. Colours live in style.v3.css (tokens) and header.css (header).
 (function () {
@@ -21,6 +21,10 @@
     if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!saved()) apply(current()); });
 
     document.addEventListener('click', function (e) {
+        // The header's ☰ menu (a <details>) closes when you tap anywhere outside it
+        var open = document.querySelector('.fx-menu[open]');
+        if (open && !open.contains(e.target)) open.removeAttribute('open');
+
         var key = e.target.closest && e.target.closest('.fx-theme');
         if (!key) return;
         var t = root.getAttribute('data-theme') === 'day' ? 'night' : 'day';

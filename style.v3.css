@@ -1333,8 +1333,8 @@ body {
 /* ───────────────── Control panel polish (desktop) — owner 12-17 ─────────────────
    Same layout, tidied to match the header: one section-head style for all four parts,
    every control 40px tall with an 8px radius, the categories as keys (no box around them),
-   "did you finish it" and the badges as rows split by hairlines, and the note as one slim
-   line. Phones keep their own layout (phone.css). */
+   "did you finish it" and the badges as rows split by hairlines, and the guide link at the
+   top as on phones. Phones keep their own layout (phone.css). */
 .search-prompt { display: inline-flex; align-items: center; }
 /* Name + rating boxes: a column flex item with flex: 1 and no room collapsed them to 22px */
 .cl-field .search-wrapper { flex: none; }
@@ -1377,16 +1377,15 @@ body {
     .toggle-badge.active { border-color: var(--acc); background: var(--acc-deep); }
     .toggle-badge.active span:not(.toggle-square) { color: var(--acc); }
     .toggle-badge.active .toggle-square { background: var(--acc); border-color: var(--acc); box-shadow: none; }
-    /* The guide link: the phone's orange row, between القالب and العمل (the old note at the bottom goes) */
-    .top-controls > * { order: 2; }
-    .top-controls > div.panel-section:first-of-type { order: 0; }
+    /* The guide link: the phone's row at the top of the panel, in the quiet look (grey, lime icon);
+       the old note at the bottom goes */
     .top-controls > .guide-panel {
-        order: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
-        background: rgba(255, 154, 60, 0.08); border: 1px solid rgba(255, 154, 60, 0.45); border-radius: 8px;
-        color: #ffb067; text-decoration: none; transition: border-color .12s, background .12s;
+        display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
+        background: var(--ink-3); border: 1px solid var(--line-bright); border-radius: 8px;
+        color: var(--text-0); text-decoration: none; transition: border-color .12s;
     }
-    .top-controls > .guide-panel:hover { border-color: #ffb067; background: rgba(255, 154, 60, 0.13); }
-    .guide-panel-icon { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(255, 154, 60, 0.18); }
+    .top-controls > .guide-panel:hover { border-color: var(--acc); }
+    .guide-panel-icon { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(200, 255, 94, 0.14); color: var(--acc); }
     .guide-panel-text { flex: 1; font-family: var(--font-ar); font-size: 18px; font-weight: 700; }
     .guide-panel-chev { color: var(--text-1); flex: none; }
     .warning-text { display: none; }

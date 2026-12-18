@@ -125,12 +125,12 @@
     /* The guide comes first */
     .guide-panel {
         display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px;
-        background: rgba(255, 154, 60, 0.08); border: 1px solid rgba(255, 154, 60, 0.45);
-        border-radius: 8px; color: #ffb067; text-decoration: none;
+        background: var(--ink-3); border: 1px solid var(--line-bright);
+        border-radius: 8px; color: var(--text-0); text-decoration: none;
     }
     .guide-panel-icon {
         width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center;
-        border-radius: 16px; background: rgba(255, 154, 60, 0.18);
+        border-radius: 16px; background: rgba(200, 255, 94, 0.14); color: var(--acc);
     }
     .guide-panel-text { flex: 1; font-family: var(--font-ar); font-size: 21px; font-weight: 700; }
     .guide-panel-chev { color: var(--text-1); flex: none; }

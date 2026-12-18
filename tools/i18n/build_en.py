@@ -38,11 +38,14 @@ ALLOWED_ARABIC_ATTR = re.compile(r'(src|href)="/assets/icons/[^"]*"')
 # Shared by all three pages ----------------------------------------------------------
 NAME_AR = 'التصنيف المحافظ للمحتوى الإبداعي'
 NAME_EN = 'Conservative Classification of Creative Content'
+# The header splits the name in two, so phones can put each half on its own line (header.css)
+NAME_AR_2 = '<span>التصنيف المحافظ</span> <span>للمحتوى الإبداعي</span>'
+NAME_EN_2 = '<span>Conservative Classification</span> <span>of Creative Content</span>'
 FONTS_EN = ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700'
             '&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=fallback" rel="stylesheet">')
 
 HEADER_BRAND = [
-    (f'<div class="brand-ar">{NAME_AR}</div>', f'<div class="brand-ar">{NAME_EN}</div>'),
+    (f'<div class="brand-ar">{NAME_AR_2}</div>', f'<div class="brand-ar">{NAME_EN_2}</div>'),
 ]
 
 # The site header (header.css), the same on every page; hrefs are fixed by PAGE_LINKS.
@@ -158,7 +161,7 @@ def common_head():
 def index_rules():
     r = [
         ('<link\n        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback"\n        rel="stylesheet">', FONTS_EN, 1),
-        (f'<h1 class="brand-ar">{NAME_AR}</h1>', f'<h1 class="brand-ar">{NAME_EN}</h1>', 1),   # the tool page's main heading
+        (f'<h1 class="brand-ar">{NAME_AR_2}</h1>', f'<h1 class="brand-ar">{NAME_EN_2}</h1>', 1),   # the tool page's main heading
         *HEADER_NAV,
         header_lang('/', '/en'),
         ('<!-- Phones: the guide comes first (phone.css); desktop keeps the تنبيه box below -->', '<!-- Phones: the guide comes first (phone.css); desktop keeps the Note box below -->', 1),

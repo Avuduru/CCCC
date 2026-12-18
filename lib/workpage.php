@@ -705,7 +705,7 @@ function wpShell(array $o)
                 <div class="fx-brand">
                     <a href="<?= $t['home'] ?>" class="fx-home"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
                     <div class="brand-meta">
-                        <div class="brand-ar"><?= $en ? 'Conservative Classification of Creative Content' : 'التصنيف المحافظ للمحتوى الإبداعي' ?></div>
+                        <div class="brand-ar"><?= $en ? '<span>Conservative Classification</span> <span>of Creative Content</span>' : '<span>التصنيف المحافظ</span> <span>للمحتوى الإبداعي</span>' ?></div>
                         <div class="fx-url">MUHAFID.COM</div>
                     </div>
                 </div>

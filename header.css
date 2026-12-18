@@ -117,8 +117,9 @@
     .fx-brand { padding: 6px 10px; gap: 9px; }
     .fx-brand .brand-logo { height: 22px !important; }
     .fx-brand .brand-meta { min-width: 0; }
-    /* The full name on two lines instead of cut off */
-    .fx-brand .brand-ar { font-size: 15px; line-height: 1.05; white-space: normal; overflow: visible; text-overflow: clip; max-width: 160px; }
+    /* The full name on two set lines (the HTML splits it into two spans) */
+    .fx-brand .brand-ar { font-size: 15px; line-height: 1.05; white-space: nowrap; overflow: visible; text-overflow: clip; }
+    .fx-brand .brand-ar > span { display: block; }
     .fx-url { display: none; }
     .fx-keys { gap: 6px; padding: 0 8px; }
     .fx-key { height: 32px; min-width: 32px; }

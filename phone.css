@@ -7,7 +7,7 @@
    ════════════════════════════════════════════════════════════════ */
 
 /* Phone-only pieces: hidden everywhere else */
-.guide-panel, .type-chips, .preview-bar, .guide-tabs, .level-btns { display: none; }
+.guide-panel, .type-chips, .type-cover, .preview-bar, .guide-tabs, .level-btns { display: none; }
 
 /* Enlarged preview (js/phone.js) — only ever opened from the phone layout */
 .preview-sheet {
@@ -163,6 +163,7 @@
         font-family: var(--font-ar); font-size: 20px; font-weight: 600;
     }
     .type-chip.active { border-color: var(--acc); color: var(--acc); }
+    .type-cover { display: block; flex-basis: 100%; margin: -2px 0 0; font-family: var(--font-body); font-size: 13px; line-height: 1.4; color: var(--text-1); }
 
     /* Search + classifier */
     .search-wrapper { height: 50px; border-radius: 8px; padding: 0 14px; }

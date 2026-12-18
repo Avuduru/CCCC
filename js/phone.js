@@ -4,6 +4,7 @@
 import { state } from './state.js';
 import { CARD_SIZE } from './card.js';
 import { t } from './i18n.js';
+import { typeName } from './utils.js';
 
 export function initPhone() {
     buildTypeChips();
@@ -28,7 +29,9 @@ const blockOf = (el) => el.closest('.mf-field') || el.closest('.classifier-row')
 // (e.g. the search box with the title you searched for).
 function keepBelowPinnedCard(el) {
     const stage = document.querySelector('.stage');
-    if (!stage || !el) return;
+    // A field that's no longer shown (the search box once a work is picked and the panel moved on):
+    // nothing to keep in view, and its empty box would scroll the page to the top
+    if (!stage || !el || !el.getClientRects().length) return;
     const gap = stage.getBoundingClientRect().bottom + 12 - el.getBoundingClientRect().top;
     if (gap > 0 || el.getBoundingClientRect().top > window.innerHeight - 140) window.scrollBy(0, -gap);
 }
@@ -82,16 +85,24 @@ function buildTypeChips() {
         chip.type = 'button';
         chip.className = 'type-chip';
         chip.dataset.value = item.dataset.value;
-        chip.textContent = item.textContent.trim();
+        chip.textContent = typeName(item);
         chip.addEventListener('click', () => item.click());
         box.appendChild(chip);
     });
+    // What the picked type covers («ياباني · دونهوا صيني · كوري»), one line under the chips
+    const cover = document.createElement('p');
+    cover.className = 'type-cover';
+    cover.id = 'type-cover';
+    box.after(cover);
     syncTypeChips();
 }
 
 export function syncTypeChips() {
     const box = document.getElementById('type-chips');
     if (!box) return;
+    const cover = document.getElementById('type-cover');
+    const sub = document.querySelector(`#type-dropdown .dropdown-item[data-value="${state.type}"] .dd-sub`);
+    if (cover) cover.textContent = sub ? sub.textContent : '';
     box.querySelectorAll('.type-chip').forEach(chip => {
         const on = chip.dataset.value === state.type;
         chip.classList.toggle('active', on);

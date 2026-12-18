@@ -1,11 +1,13 @@
-import { CATEGORIES, iconSrc } from './constants.js';
+import { CATEGORIES, iconSrc, badgesFor, SILENT_TYPES } from './constants.js';
 import { EN, t, formatCount } from './i18n.js';
 import { state, updateState } from './state.js';
 import { handleSearch } from './api.js';
 import { countEvent } from './analytics.js';
 import { translateGenres, translateText } from './translations.js';
-import { debounce } from './utils.js';
+import { debounce, typeName } from './utils.js';
 import { initCard, renderCard, fitCard, scalePreview, isIntro } from './card.js';
+import { renderGuided, guidedNeedsFinish } from './guided.js';
+import { syncStages, showStage } from './stages.js';
 
 // Cache for prefetched game covers
 const gameCoverCache = {};
@@ -77,10 +79,11 @@ export function renderControls() {
     dropdownItems.forEach(item => {
         if (item.dataset.value === state.type) {
             const title = document.querySelector('.ratings-title');
-            // Manual has no type name to join ("محتوى اليدوي" is wrong Arabic), so it reads just "المحتوى"
+            // Manual has no type name to join ("محتوى اليدوي" is wrong Arabic), so it reads just "المحتوى".
+            const name = typeName(item);
             if (title) title.innerHTML = state.type === 'manual'
                 ? t('ratings.title.manual')
-                : t('ratings.title.type', { type: item.textContent.trim() });
+                : t('ratings.title.type', { type: EN ? name : 'ال' + name });
         }
     });
 
@@ -169,8 +172,9 @@ export function renderControls() {
     const lockNote = extraRow('badges-lock', toggles, 'after');
     if (lockNote) { lockNote.hidden = !locked; lockNote.textContent = t('badges.locked'); }
 
-    // 2. Render Toggles (Mustathniyat)
-    CATEGORIES.Mustathniyat.forEach(item => {
+    // 2. Render Toggles (Mustathniyat) — only the badges this type can have
+    if (SILENT_TYPES.includes(state.type)) delete state.badges.nomusic;
+    badgesFor(state.type).forEach(item => {
         const div = document.createElement('div');
         div.className = 'toggle-badge' + (state.badges[item.id] ? ' active' : '');
         if (locked) div.setAttribute('aria-disabled', 'true');
@@ -183,6 +187,8 @@ export function renderControls() {
     });
 
     attachControlListeners();
+    renderGuided();   // the step-by-step panel reads the same state (guided.js)
+    syncStages();     // which part of the panel shows (stages.js)
 }
 
 // A row the panel adds next to a static container (created once, reused on every render)
@@ -513,6 +519,14 @@ export function showSearchResults(data, type) {
             
             div.appendChild(img);
             div.appendChild(span);
+            // Comics: which kind (مانجا / مانهوا / ...), from the source's country (proxy.php comicKind)
+            if (type === 'manga' && item.kind) {
+                const tag = document.createElement('em');
+                tag.className = 'sr-kind';
+                // Comic Vine: «Marvel · 1990» tells apart the many runs that share one name
+                tag.textContent = item.publisher ? [item.publisher, item.year].filter(Boolean).join(' · ') : t('comic.' + item.kind);
+                div.appendChild(tag);
+            }
             div.addEventListener('click', () => selectItem(item, type));
             container.appendChild(div);
 
@@ -561,6 +575,7 @@ export function resultId(item, type) {
 function selectItem(item, type) {
     countEvent(`picked-${type}`);
     state.meta.id = resultId(item, type);
+    queueMicrotask(() => { renderGuided(); syncStages(); });   // on to التصنيف once this pick is set up (the game branch returns early, before renderControls)
     state.meta.title = item.title || item.name || item.title_english || (item.volumeInfo ? item.volumeInfo.title : 'No Title');
     state.meta.score = '';
     state.meta.stats = '';
@@ -714,8 +729,10 @@ function selectItem(item, type) {
             state.meta.stats = formatArabicPlural(item.episodes, 'episode');
         } else if (type === 'manga') {
             let statsParts = [];
+            if (item.kind) statsParts.push(t('comic.' + item.kind));
             if (item.chapters) statsParts.push(formatArabicPlural(item.chapters, 'chapter'));
             if (item.volumes) statsParts.push(formatArabicPlural(item.volumes, 'volume'));
+            if (item.issues) statsParts.push(formatArabicPlural(item.issues, 'issue'));   // Comic Vine
             if (statsParts.length > 0) state.meta.stats = statsParts.join(' • ');
         }
         
@@ -724,7 +741,9 @@ function selectItem(item, type) {
 
         // Translate genre
         const genreText = item.genres ? item.genres.map(g => g.name).join(', ') : '';
-        state.meta.genre = translateGenres(genreText);
+        // Comic Vine has no genres: the publisher and first year instead («Marvel · 1990»)
+        state.meta.genre = genreText ? translateGenres(genreText)
+            : [item.publisher, item.year].filter(Boolean).join(' · ');
 
         // Translate synopsis (without source credits like "(Source: Crunchyroll)")
         const cleanSynopsis = cleanSourceNotes(item.synopsis || '');
@@ -772,6 +791,7 @@ function selectItem(item, type) {
     updateDisplayedInfo();
     els.searchResults().classList.add('hidden');
     els.searchQuery().value = state.meta.title;
+    syncStages();     // a work is picked: on to التصنيف
 }
 
 export function updateDisplayedInfo() {
@@ -820,6 +840,8 @@ export function softCheck(go) {
     if (isIntro()) return go();
     if (state.finished === null) {
         document.querySelector('.preview-sheet-close')?.click();   // phones: close the enlarged preview
+        showStage('rate');                                        // the question lives in التصنيف
+        if (guidedNeedsFinish()) { countEvent('finish-required'); return; }
         const row = document.getElementById('finish-row');
         if (row) {
             row.classList.remove('needs-answer');

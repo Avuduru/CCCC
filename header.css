@@ -1,6 +1,7 @@
 /* ───────────────── Site header ("R3" cartridge) — owner 12-17 ─────────────────
    One header for every page: a dark body with a lime outline and a hard offset shadow,
-   logo + name, nav after a divider, square keys at the end, and a lime pixel strip underneath.
+   logo + name, nav after a divider, square keys at the end, and a lime pixel strip underneath
+   holding the other-language link.
    Keys lift on hover and sink when pressed. Every colour is a --fx-* variable, so a day theme
    only swaps the values (html[data-theme="day"] below).
    Logical sides only, so /en mirrors without extra rules. */
@@ -111,14 +112,14 @@ html[data-theme="day"] .topbar.fx {
     display: flex; align-items: center; gap: 16px; padding: 0 16px;
     border-top: 2px solid var(--fx-edge);
     font-family: var(--font-en); font-size: 10px; letter-spacing: 0.02em; color: var(--fx-strip-ink);
-    direction: ltr; white-space: nowrap; overflow: hidden;
+    justify-content: flex-end;   /* the link sits at the page's end: left on Arabic pages, right on English ones */
+    white-space: nowrap; overflow: hidden;
 }
-/* The language link, at the end of the strip */
-.fx-spec .fx-lang { margin-left: auto; color: var(--fx-strip-ink); text-decoration: none; font-family: var(--font-en); font-size: 10px; }
+/* The strip holds only the other-language link (MUHAFID.COM / V1.0 removed, owner 12-17) */
+.fx-spec .fx-lang { color: var(--fx-strip-ink); text-decoration: none; font-family: var(--font-en); font-size: 10px; }
 .fx-spec .fx-lang:lang(ar) { font-family: var(--font-ar); font-size: 15px; font-weight: 700; line-height: 1; }
 .fx-spec .fx-lang:hover { text-decoration: underline; text-underline-offset: 2px; }
 .topbar.fx .fx-spec .fx-lang:focus-visible { outline: 2px solid var(--fx-strip-ink); outline-offset: 1px; }
-.fx-led { display: inline-block; width: 7px; height: 7px; background: var(--fx-strip-ink); margin-right: 6px; animation: fx-blink 1.6s steps(1) infinite; }
 
 /* Phone menu (hidden on wider screens) */
 .fx-menu { display: none; position: relative; }
@@ -163,7 +164,7 @@ html[data-theme="day"] .topbar.fx {
     .wp-body .fx-menu, .wp-body .fx-cta { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .fx-led, .fx-nav a[aria-current="page"]::before { animation: none; }
+    .fx-nav a[aria-current="page"]::before { animation: none; }
     .fx-key, .fx-cta { transition: none; }
 }
 .topbar.fx [hidden] { display: none !important; }

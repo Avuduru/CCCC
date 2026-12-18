@@ -731,7 +731,7 @@ function wpShell(array $o)
                     <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="<?= h($nav['signin']) ?>" title="<?= h($nav['signin']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
                 </div>
             </div>
-            <div class="fx-spec"><span aria-hidden="true"><i class="fx-led"></i>MUHAFID.COM</span><span aria-hidden="true">V1.0</span><a class="fx-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a></div>
+            <div class="fx-spec"><a class="fx-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a></div>
         </header>
     </div>
     <div class="wp-shell">

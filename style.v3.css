@@ -125,8 +125,8 @@ html[data-theme="day"] {
 /* Day: the few status shades written straight into the rules */
 html[data-theme="day"] .saved-note strong { color: var(--soft-green); }
 html[data-theme="day"] .finish-seg button.active.no { background: #f0a35a; }
-/* Day: the plain white category symbols (no level picked) become solid black */
-html[data-theme="day"] .ic-plain, html[data-theme="day"] .mf-tile[aria-pressed="false"] img { filter: brightness(0); opacity: 1; }
+/* Day: the plain white category symbols (no level picked) are inverted, white becomes black */
+html[data-theme="day"] .ic-plain, html[data-theme="day"] .mf-tile[aria-pressed="false"] img { filter: invert(1); opacity: 1; }
 
 * { box-sizing: border-box; }
 

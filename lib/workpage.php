@@ -159,6 +159,7 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $w = $s->fetch(PDO::FETCH_ASSOC);
     if (!$w || (int)$w['rater_count'] < 1 || !in_array($w['content_type'], WORK_PAGE_TYPES, true)) return false;
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
+    if (in_array($w['content_type'], ['book', 'manga'], true)) unset($result['badges']['nomusic']);   // read, not heard
     if ($result['total'] < 1) return false;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
     $result['since'] = wpSince($pdo, $id, $w['content_type'], $details, $result);

@@ -131,6 +131,8 @@ def check():
         for e in errors:
             print('  - ' + e + '\n')
         return 1
+    if 'RELEASE-DATE' in about:
+        print('Note: the changelog still says RELEASE-DATE; put the real date in on release day (about.html).')
     print(f'Guide integrity OK: GUIDE.v{current}, text matches the lock, changelog complete.')
     return 0
 

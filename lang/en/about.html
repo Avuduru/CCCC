@@ -84,7 +84,6 @@
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
         /* Each version folds (owner 12-17): the newest meaning change opens, the rest show a one-line summary. */
         .changelog > li { padding: 0; }
-        .changelog > li.cl-minor { padding: 0; }
         .changelog summary.cl-head { list-style: none; cursor: pointer; margin: 0; padding: 12px 16px; border-radius: 8px; min-height: 48px; }
         .changelog summary.cl-head::-webkit-details-marker { display: none; }
         .changelog summary.cl-head::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 2px 4px; border-right: 2px solid var(--text-1); border-bottom: 2px solid var(--text-1); transform: rotate(135deg); transition: transform .15s; }
@@ -100,7 +99,7 @@
         .cl-head time { font-family: var(--font-mono); font-size: 13px; color: var(--text-1); }
         .cl-upd { font-size: 13px; color: var(--text-1); }
         /* Decimal versions (v2.1…) = wording only, meaning unchanged: shown quieter */
-        .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 10px 16px 2px; }
+        .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 0; }
         .changelog > li.cl-minor .cl-ver { color: var(--text-1); }
 
         .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
@@ -185,20 +184,13 @@
                 <p>Every change to the rating guide that changes what a rating means is listed here. Each rating is saved with the version of the guide it was made under, so older and newer ratings never get mixed up.</p>
                 <div class="cl-legend"><span class="g-levels"><i></i>Levels</span><span class="g-belief"><i></i>Belief</span><span class="g-moral"><i></i>Moral</span><span class="g-games"><i></i>Game mechanics</span><span class="g-exc"><i></i>Exceptions</span></div>
                 <ol class="changelog">
-                    <li class="cl-minor">
-                        <details>
-                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time><span class="cl-n">1 change</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i></span></summary>
-                        <ul class="cl-items">
-                            <li class="g-levels"><span class="cl-tag">Wording</span><span class="cl-txt">Items under "Doesn't count" that belong to another category now say so ("→ count under Vices"), and the category name opens it. No category's meaning changed.</span></li>
-                        </ul>
-                        </details>
-                    </li>
                     <li>
                         <details open>
-                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">updated <time datetime="2026-12-17" dir="ltr">2026-12-17</time></span><span class="cl-n">14 changes</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time dir="ltr">RELEASE-DATE</time><span class="cl-n">15 changes</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">How to rate</span><span class="cl-txt">A new section at the top of the guide: how to mark categories, what to do when unsure ("saw it? better to warn. didn't see it? don't guess"), and how to rate a work you haven't finished. Added a test for each category and a full test at the end of the guide.</span></li>
                             <li class="g-levels"><span class="cl-tag">Levels</span><span class="cl-txt">Now measured with the skip test: skip it and there's nothing left to follow (Core), it has become a usual part of the work you expect to come back (Recurring), or it stays a few scattered moments (Passing). Added a scale for game mechanics, rules for one long stretch, a single scene and mentions, and "the content, not the character".</span></li>
+                            <li class="g-levels"><span class="cl-tag">Wording</span><span class="cl-txt">Items under "Doesn't count" that belong to another category now say so ("→ count under Vices"), and the category name opens it.</span></li>
                             <li class="g-belief"><span class="cl-tag">Blasphemy</span><span class="cl-txt">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do. Human evolution from animals presented as fact counts, and so does the sign of the cross; a church wedding with no worship, and isekai, don't.</span></li>
                             <li class="g-belief"><span class="cl-tag">Magic</span><span class="cl-txt">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen. Superpowers alone, mind reading among them, and sleight of hand don't count.</span></li>
                             <li class="g-moral"><span class="cl-tag">Sexual content</span><span class="cl-txt">Now only intercourse and its forms. Touching, harassment and sexual jokes moved to Vices.</span></li>

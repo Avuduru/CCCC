@@ -82,7 +82,6 @@
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
         /* Each version folds (owner 12-17): the newest meaning change opens, the rest show a one-line summary. */
         .changelog > li { padding: 0; }
-        .changelog > li.cl-minor { padding: 0; }
         .changelog summary.cl-head { list-style: none; cursor: pointer; margin: 0; padding: 12px 16px; border-radius: 8px; min-height: 48px; }
         .changelog summary.cl-head::-webkit-details-marker { display: none; }
         .changelog summary.cl-head::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 2px 4px; border-right: 2px solid var(--text-1); border-bottom: 2px solid var(--text-1); transform: rotate(135deg); transition: transform .15s; }
@@ -98,7 +97,7 @@
         .cl-head time { font-family: var(--font-mono); font-size: 13px; color: var(--text-1); }
         .cl-upd { font-size: 13px; color: var(--text-1); }
         /* Decimal versions (v2.1…) = wording only, meaning unchanged: shown quieter */
-        .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 10px 16px 2px; }
+        .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 0; }
         .changelog > li.cl-minor .cl-ver { color: var(--text-1); }
 
         .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
@@ -182,20 +181,13 @@
                 <p>نسجّل هنا كل تغيير في دليل التصنيف يغيّر معنى التصنيف. ويُحفظ مع كل تصنيف رقم إصدار الدليل الذي صُنِّف وفقه، فلا تختلط التصنيفات القديمة بالجديدة.</p>
                 <div class="cl-legend"><span class="g-levels"><i></i>الدرجات</span><span class="g-belief"><i></i>محاذير عقدية</span><span class="g-moral"><i></i>محاذير أخلاقية</span><span class="g-games"><i></i>آليات الألعاب</span><span class="g-exc"><i></i>المستثنيات</span></div>
                 <ol class="changelog">
-                    <li class="cl-minor">
-                        <details>
-                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time><span class="cl-n">تغيير واحد</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i></span></summary>
-                        <ul class="cl-items">
-                            <li class="g-levels"><span class="cl-tag">صياغة</span><span class="cl-txt">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span></li>
-                        </ul>
-                        </details>
-                    </li>
                     <li>
                         <details open>
-                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">حُدِّث في <time datetime="2026-12-17" dir="ltr">2026-12-17</time></span><span class="cl-n">14 تغييرا</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time dir="ltr">RELEASE-DATE</time><span class="cl-n">15 تغييرا</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">كيف تصنّف</span><span class="cl-txt">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله. وأُضيف اختبار لكل فئة، واختبار شامل في آخر الدليل.</span></li>
                             <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو صار جزءا معتادا تتوقع عودته (متكرر)، أو بقي مواقف متفرقة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث، وقاعدة «المحتوى لا الشخصية».</span></li>
+                            <li class="g-levels"><span class="cl-tag">صياغة</span><span class="cl-txt">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها.</span></li>
                             <li class="g-belief"><span class="cl-tag">كفريات</span><span class="cl-txt">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله. ويُحتسب تطور الإنسان من الحيوان مقدَّما حقيقة، ورسم الصليب. ولا يُحتسب زفاف في كنيسة دون عبادة، ولا الإيسيكاي.</span></li>
                             <li class="g-belief"><span class="cl-tag">سحر</span><span class="cl-txt">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب. ولا تدخل فيه القوى الخارقة وحدها، ومنها قراءة الأفكار، ولا ألعاب الخفة.</span></li>
                             <li class="g-moral"><span class="cl-tag">جنس</span><span class="cl-txt">يقتصر على العلاقة الجنسية وأشكالها. وانتقل اللمس والتحرش والنكات الجنسية إلى «مفاسد».</span></li>

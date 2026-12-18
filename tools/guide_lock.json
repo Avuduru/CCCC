@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "minor": 1,
+  "minor": 0,
   "sha256": "1f917e4b6181f936d04e17a4b138036684a97622a9c74ab23e8d7759a8b6a3c3",
   "history": [
     {
@@ -23,15 +23,8 @@
       "minor": 0,
       "date": "2026-12-07",
       "kind": "meaning",
-      "sha256": "bc063f1a9b920186476cc953b65f0d5ff9b798f8771bc252c2251c85912c741e"
-    },
-    {
-      "version": 3,
-      "minor": 1,
-      "date": "2026-12-08",
-      "kind": "wording",
-      "note": "Doesn't-count items that belong to another category say so: '→ counts under X', with a link; folded in later the same day (owner, 12-08, no new version): Magic's mind reading moved to superpowers, LGBTQ+ Passing example no longer a plot disguise; the six-question quiz became a 50-case full test (skipped by the fingerprint, like the category tests); the ongoing-work note now names the tool's new question. 12-09 (owner, no new version: batched into v3, listed in the v3 changelog entry 'updated'): level test without numbers («جزءا معتادا تتوقع عودته»), «المحتوى لا الشخصية», long-stretch numbers removed, Nudity/Blasphemy/Disturbing clarifications, 5 new test cases; 12-10 (owner): Disturbing Core example = games with bloody missions or a story you can't follow skipping its bloody scenes; battle anime with blood in most fights = Recurring example; Core level line «قتل دموي لا تفهم القصة دون مشاهده»; 12-11 (owner): «لا موسيقى» isn't given to books and manga (read, not heard; replaces 'don't add it if playing is described or drawn'); the manga guitar test case became a novel case; 12-17 (owner): Nudity doesn't count a young child's clothes; a teen or older, or an age you can't tell, counts; a child's body shown seductively counts (no age number)",
-      "sha256": "1f917e4b6181f936d04e17a4b138036684a97622a9c74ab23e8d7759a8b6a3c3"
+      "sha256": "1f917e4b6181f936d04e17a4b138036684a97622a9c74ab23e8d7759a8b6a3c3",
+      "note": "v3.1 folded into v3 (owner 12-17: no decimal versions; one v3 entry dated on release day). Folded in: Doesn't-count items that belong to another category say so: '→ counts under X', with a link; folded in later the same day (owner, 12-08, no new version): Magic's mind reading moved to superpowers, LGBTQ+ Passing example no longer a plot disguise; the six-question quiz became a 50-case full test (skipped by the fingerprint, like the category tests); the ongoing-work note now names the tool's new question. 12-09 (owner, no new version: batched into v3, listed in the v3 changelog entry 'updated'): level test without numbers («جزءا معتادا تتوقع عودته»), «المحتوى لا الشخصية», long-stretch numbers removed, Nudity/Blasphemy/Disturbing clarifications, 5 new test cases; 12-10 (owner): Disturbing Core example = games with bloody missions or a story you can't follow skipping its bloody scenes; battle anime with blood in most fights = Recurring example; Core level line «قتل دموي لا تفهم القصة دون مشاهده»; 12-11 (owner): «لا موسيقى» isn't given to books and manga (read, not heard; replaces 'don't add it if playing is described or drawn'); the manga guitar test case became a novel case; 12-17 (owner): Nudity doesn't count a young child's clothes; a teen or older, or an age you can't tell, counts; a child's body shown seductively counts (no age number)"
     }
   ]
 }

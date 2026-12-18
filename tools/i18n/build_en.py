@@ -285,10 +285,9 @@ def about_rules():
          '<p>Titles, details and images come from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> (movies and TV), <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>, <a href="https://www.steamgriddb.com" target="_blank" rel="noopener">SteamGridDB</a> and <a href="https://howlongtobeat.com" target="_blank" rel="noopener">HowLongToBeat</a> (games), <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> and <a href="https://kitsu.io" target="_blank" rel="noopener">Kitsu</a> (anime and manga), and <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a> (books). This product uses the TMDB API but is not endorsed or certified by TMDB.</p>', 1),
         # Changelog: add each new entry's English here, matching the Arabic in about.html
         ('<h2>سجل التغييرات</h2>', '<h2>Changelog</h2>', 1),
-        ('<span class="cl-upd">حُدِّث في ', '<span class="cl-upd">updated ', 1),
+        # ('<span class="cl-upd">حُدِّث في ', '<span class="cl-upd">updated ', 1),  # unused since 12-17 (one dated v3 entry)
         # Folded versions (12-17): each summary row says how many changes it holds; update these with the Arabic
-        ('<span class="cl-n">تغيير واحد</span>', '<span class="cl-n">1 change</span>', 1),
-        ('<span class="cl-n">14 تغييرا</span>', '<span class="cl-n">14 changes</span>', 1),
+                ('<span class="cl-n">15 تغييرا</span>', '<span class="cl-n">15 changes</span>', 1),
         ('<span class="cl-n">6 تغييرات</span>', '<span class="cl-n">6 changes</span>', 1),
         ('<span class="cl-n">الإصدار الأول</span>', '<span class="cl-n">First release</span>', 1),
         ('<p>نسجّل هنا كل تغيير في دليل التصنيف يغيّر معنى التصنيف. ويُحفظ مع كل تصنيف رقم إصدار الدليل الذي صُنِّف وفقه، فلا تختلط التصنيفات القديمة بالجديدة.</p>',
@@ -339,8 +338,8 @@ def about_rules():
          '<span class="cl-tag">Wording</span>', 1),
         ('<span class="cl-txt">مثال «عابر» كان تنكرا في زي الجنس الآخر، وهذا يناقض قاعدة أن التنكر لغاية في القصة لا يُحتسب. صار المثال: شخصية تتشبه بالجنس الآخر للضحك في مشهد واحد.</span>',
          "<span class=\"cl-txt\">The Passing example was a cross-dressing disguise, which contradicted the rule that a disguise the plot needs doesn't count. It's now a character cross-dressing for laughs in one scene.</span>", 1),
-        ("<span class=\"cl-txt\">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span>",
-         "<span class=\"cl-txt\">Items under \"Doesn't count\" that belong to another category now say so (\"→ count under Vices\"), and the category name opens it. No category's meaning changed.</span>", 1),
+        ("<span class=\"cl-txt\">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها.</span>",
+         "<span class=\"cl-txt\">Items under \"Doesn't count\" that belong to another category now say so (\"→ count under Vices\"), and the category name opens it.</span>", 1),
         ("<span class=\"cl-txt\">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله. وأُضيف اختبار لكل فئة، واختبار شامل في آخر الدليل.</span>",
          "<span class=\"cl-txt\">A new section at the top of the guide: how to mark categories, what to do when unsure (\"saw it? better to warn. didn't see it? don't guess\"), and how to rate a work you haven't finished. Added a test for each category and a full test at the end of the guide.</span>", 1),
         ("<span class=\"cl-txt\">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو صار جزءا معتادا تتوقع عودته (متكرر)، أو بقي مواقف متفرقة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث، وقاعدة «المحتوى لا الشخصية».</span>",

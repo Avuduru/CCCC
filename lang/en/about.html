@@ -82,6 +82,20 @@
         .g-levels .cl-tag, .cl-legend .g-levels i { background: linear-gradient(90deg, #ff5a5a, #ff9a3c, #ffd84a); color: #0e1014; border-color: transparent; }
         .cl-txt { flex: 1; min-width: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.85; color: var(--text-1); }
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+        /* Each version folds (owner 12-17): the newest meaning change opens, the rest show a one-line summary. */
+        .changelog > li { padding: 0; }
+        .changelog > li.cl-minor { padding: 0; }
+        .changelog summary.cl-head { list-style: none; cursor: pointer; margin: 0; padding: 12px 16px; border-radius: 8px; min-height: 48px; }
+        .changelog summary.cl-head::-webkit-details-marker { display: none; }
+        .changelog summary.cl-head::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 2px 4px; border-right: 2px solid var(--text-1); border-bottom: 2px solid var(--text-1); transform: rotate(135deg); transition: transform .15s; }
+        .changelog details[open] > summary.cl-head::before { transform: rotate(45deg); }
+        .changelog summary.cl-head:hover .cl-ver { text-decoration: underline; }
+        .changelog details > .cl-items { padding: 0 16px; margin-top: 0; margin-bottom: 14px; }
+        .cl-n { font-family: var(--font-body); font-size: 14px; color: var(--text-1); }
+        .cl-dots { display: inline-flex; gap: 4px; margin-inline-start: auto; }
+        .cl-dots i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); display: inline-block; }
+        .cl-dots i.g-levels { background: linear-gradient(90deg, #ff5a5a, #ff9a3c, #ffd84a); }
+        @media (prefers-reduced-motion: reduce) { .changelog summary.cl-head::before { transition: none; } }
         .cl-ver { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--acc); }
         .cl-head time { font-family: var(--font-mono); font-size: 13px; color: var(--text-1); }
         .cl-upd { font-size: 13px; color: var(--text-1); }
@@ -172,13 +186,16 @@
                 <div class="cl-legend"><span class="g-levels"><i></i>Levels</span><span class="g-belief"><i></i>Belief</span><span class="g-moral"><i></i>Moral</span><span class="g-games"><i></i>Game mechanics</span><span class="g-exc"><i></i>Exceptions</span></div>
                 <ol class="changelog">
                     <li class="cl-minor">
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time><span class="cl-n">1 change</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">Wording</span><span class="cl-txt">Items under "Doesn't count" that belong to another category now say so ("→ count under Vices"), and the category name opens it. No category's meaning changed.</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">updated <time datetime="2026-12-10" dir="ltr">2026-12-10</time></span></div>
+                        <details open>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">updated <time datetime="2026-12-17" dir="ltr">2026-12-17</time></span><span class="cl-n">14 changes</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">How to rate</span><span class="cl-txt">A new section at the top of the guide: how to mark categories, what to do when unsure ("saw it? better to warn. didn't see it? don't guess"), and how to rate a work you haven't finished. Added a test for each category and a full test at the end of the guide.</span></li>
                             <li class="g-levels"><span class="cl-tag">Levels</span><span class="cl-txt">Now measured with the skip test: skip it and there's nothing left to follow (Core), it has become a usual part of the work you expect to come back (Recurring), or it stays a few scattered moments (Passing). Added a scale for game mechanics, rules for one long stretch, a single scene and mentions, and "the content, not the character".</span></li>
@@ -195,9 +212,11 @@
                             <li class="g-games"><span class="cl-tag">Gambling</span><span class="cl-txt">Now only random items you get with real money. Gambling inside the story moved to Vices.</span></li>
                             <li class="g-exc"><span class="cl-tag">Exceptions</span><span class="cl-txt">A badge means none at all, and each badge now has a clear line: the human voice alone doesn't block "No music", curses block "No profanity", and a crush shown on screen blocks "No dating/affairs". "No music" isn't given to books and manga: nothing in them is heard.</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v2</span><time datetime="2026-11-18" dir="ltr">2026-11-18</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v2</span><time datetime="2026-11-18" dir="ltr">2026-11-18</time><span class="cl-n">6 changes</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">Levels</span><span class="cl-txt">Renamed to describe how present the content is, not how strong: Core, Recurring and Passing (formerly Severe, Moderate and Mild). Level 1 now also covers content that is present throughout a work.</span></li>
                             <li class="g-belief"><span class="cl-tag">Blasphemy</span><span class="cl-txt">Now includes mocking the prophets, advocating beliefs that conflict with Islam, and (in games) the player worshipping anything other than God.</span></li>
@@ -206,9 +225,11 @@
                             <li class="g-moral"><span class="cl-tag">Vices</span><span class="cl-txt">Alcohol added; now includes kissing and seduction; smoking is excluded.</span></li>
                             <li class="g-moral"><span class="cl-tag">Disturbing</span><span class="cl-txt">Narrowed to graphic violence, gore, torture, suicide, rape and cruelty the player commits; "disgusting scenes" removed.</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v1</span><time datetime="2026-11-17" dir="ltr">2026-11-17</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v1</span><time datetime="2026-11-17" dir="ltr">2026-11-17</time><span class="cl-n">First release</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">Levels</span><span class="cl-txt">First version, at launch, with three levels: Severe, Moderate and Mild.</span></li>
                             <li class="g-belief"><span class="cl-tag">Belief</span><span class="cl-txt">Blasphemy and Magic.</span></li>
@@ -216,6 +237,7 @@
                             <li class="g-games"><span class="cl-tag">Games only</span><span class="cl-txt">Addictive design, Pay-to-win and Gambling.</span></li>
                             <li class="g-exc"><span class="cl-tag">Exceptions</span><span class="cl-txt">Music, profanity, and romantic relationships outside marriage.</span></li>
                         </ul>
+                        </details>
                     </li>
                 </ol>
             </section>

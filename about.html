@@ -80,6 +80,20 @@
         .g-levels .cl-tag, .cl-legend .g-levels i { background: linear-gradient(90deg, #ff5a5a, #ff9a3c, #ffd84a); color: #0e1014; border-color: transparent; }
         .cl-txt { flex: 1; min-width: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.85; color: var(--text-1); }
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+        /* Each version folds (owner 12-17): the newest meaning change opens, the rest show a one-line summary. */
+        .changelog > li { padding: 0; }
+        .changelog > li.cl-minor { padding: 0; }
+        .changelog summary.cl-head { list-style: none; cursor: pointer; margin: 0; padding: 12px 16px; border-radius: 8px; min-height: 48px; }
+        .changelog summary.cl-head::-webkit-details-marker { display: none; }
+        .changelog summary.cl-head::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 2px 4px; border-right: 2px solid var(--text-1); border-bottom: 2px solid var(--text-1); transform: rotate(135deg); transition: transform .15s; }
+        .changelog details[open] > summary.cl-head::before { transform: rotate(45deg); }
+        .changelog summary.cl-head:hover .cl-ver { text-decoration: underline; }
+        .changelog details > .cl-items { padding: 0 16px; margin-top: 0; margin-bottom: 14px; }
+        .cl-n { font-family: var(--font-body); font-size: 14px; color: var(--text-1); }
+        .cl-dots { display: inline-flex; gap: 4px; margin-inline-start: auto; }
+        .cl-dots i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); display: inline-block; }
+        .cl-dots i.g-levels { background: linear-gradient(90deg, #ff5a5a, #ff9a3c, #ffd84a); }
+        @media (prefers-reduced-motion: reduce) { .changelog summary.cl-head::before { transition: none; } }
         .cl-ver { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--acc); }
         .cl-head time { font-family: var(--font-mono); font-size: 13px; color: var(--text-1); }
         .cl-upd { font-size: 13px; color: var(--text-1); }
@@ -169,13 +183,16 @@
                 <div class="cl-legend"><span class="g-levels"><i></i>الدرجات</span><span class="g-belief"><i></i>محاذير عقدية</span><span class="g-moral"><i></i>محاذير أخلاقية</span><span class="g-games"><i></i>آليات الألعاب</span><span class="g-exc"><i></i>المستثنيات</span></div>
                 <ol class="changelog">
                     <li class="cl-minor">
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time><span class="cl-n">تغيير واحد</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">صياغة</span><span class="cl-txt">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">حُدِّث في <time datetime="2026-12-10" dir="ltr">2026-12-10</time></span></div>
+                        <details open>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time><span class="cl-upd">حُدِّث في <time datetime="2026-12-17" dir="ltr">2026-12-17</time></span><span class="cl-n">14 تغييرا</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">كيف تصنّف</span><span class="cl-txt">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله. وأُضيف اختبار لكل فئة، واختبار شامل في آخر الدليل.</span></li>
                             <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو صار جزءا معتادا تتوقع عودته (متكرر)، أو بقي مواقف متفرقة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث، وقاعدة «المحتوى لا الشخصية».</span></li>
@@ -192,9 +209,11 @@
                             <li class="g-games"><span class="cl-tag">قمار</span><span class="cl-txt">يقتصر على المحتويات العشوائية التي تُنال بمال حقيقي. والقمار داخل القصة صار في «مفاسد».</span></li>
                             <li class="g-exc"><span class="cl-tag">المستثنيات</span><span class="cl-txt">الشارة تعني الخلو التام، ولكل شارة حدّ واضح: الصوت البشري وحده لا يمنع «لا موسيقى»، واللعن يمنع «لا ألفاظ نابية»، والإعجاب المعروض يمنع «لا علاقات حب». ولا تُعطى «لا موسيقى» للكتب والمانغا، فلا يُسمع فيها شيء.</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v2</span><time datetime="2026-11-18" dir="ltr">2026-11-18</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v2</span><time datetime="2026-11-18" dir="ltr">2026-11-18</time><span class="cl-n">6 تغييرات</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">صارت أسماؤها تصف حضور المحتوى لا شدته: أساسي ومتكرر وعابر، بدلًا من شديد ومتوسط وخفيف. وتشمل الدرجة الأولى ما يلازم العمل طوال عرضه.</span></li>
                             <li class="g-belief"><span class="cl-tag">كفريات</span><span class="cl-txt">صار يشمل السخرية من الأنبياء، والدعوة إلى عقائد تخالف الإسلام، وتعبّد اللاعب لغير الله في الألعاب.</span></li>
@@ -203,9 +222,11 @@
                             <li class="g-moral"><span class="cl-tag">مفاسد</span><span class="cl-txt">أُضيف الخمر، وصار يشمل التقبيل والإغراء، ولا يشمل التدخين.</span></li>
                             <li class="g-moral"><span class="cl-tag">صادم</span><span class="cl-txt">حُدِّد بالعنف الدموي والأشلاء والتعذيب والانتحار والاغتصاب وقسوة اللاعب، دون «المشاهد المثيرة للاشمئزاز».</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v1</span><time datetime="2026-11-17" dir="ltr">2026-11-17</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v1</span><time datetime="2026-11-17" dir="ltr">2026-11-17</time><span class="cl-n">الإصدار الأول</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">الإصدار الأول عند الإطلاق، بثلاث درجات: شديد ومتوسط وخفيف.</span></li>
                             <li class="g-belief"><span class="cl-tag">محاذير عقدية</span><span class="cl-txt">كفريات وسحر.</span></li>
@@ -213,6 +234,7 @@
                             <li class="g-games"><span class="cl-tag">خاص بالألعاب</span><span class="cl-txt">إدمانيات وتبذير وقمار.</span></li>
                             <li class="g-exc"><span class="cl-tag">المستثنيات</span><span class="cl-txt">الموسيقى والألفاظ النابية والعلاقات العاطفية خارج الزواج.</span></li>
                         </ul>
+                        </details>
                     </li>
                 </ol>
             </section>

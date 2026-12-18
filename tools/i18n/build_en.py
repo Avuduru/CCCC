@@ -286,6 +286,11 @@ def about_rules():
         # Changelog: add each new entry's English here, matching the Arabic in about.html
         ('<h2>سجل التغييرات</h2>', '<h2>Changelog</h2>', 1),
         ('<span class="cl-upd">حُدِّث في ', '<span class="cl-upd">updated ', 1),
+        # Folded versions (12-17): each summary row says how many changes it holds; update these with the Arabic
+        ('<span class="cl-n">تغيير واحد</span>', '<span class="cl-n">1 change</span>', 1),
+        ('<span class="cl-n">14 تغييرا</span>', '<span class="cl-n">14 changes</span>', 1),
+        ('<span class="cl-n">6 تغييرات</span>', '<span class="cl-n">6 changes</span>', 1),
+        ('<span class="cl-n">الإصدار الأول</span>', '<span class="cl-n">First release</span>', 1),
         ('<p>نسجّل هنا كل تغيير في دليل التصنيف يغيّر معنى التصنيف. ويُحفظ مع كل تصنيف رقم إصدار الدليل الذي صُنِّف وفقه، فلا تختلط التصنيفات القديمة بالجديدة.</p>',
          '<p>Every change to the rating guide that changes what a rating means is listed here. Each rating is saved with the version of the guide it was made under, so older and newer ratings never get mixed up.</p>', 1),
         ('<span class="g-levels"><i></i>الدرجات</span>',

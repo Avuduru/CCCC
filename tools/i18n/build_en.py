@@ -59,6 +59,7 @@ HEADER_NAV = [
     ('aria-label="بحث" title="بحث"', 'aria-label="Search" title="Search"', 1),
     ('aria-label="القائمة" title="القائمة"', 'aria-label="Menu" title="Menu"', 1),
     ('aria-label="تسجيل الدخول" title="تسجيل الدخول"', 'aria-label="Sign in" title="Sign in"', 1),
+    ('aria-label="الوضع النهاري أو الليلي" title="الوضع النهاري أو الليلي"', 'aria-label="Day or night mode" title="Day or night mode"', 1),
 ]
 
 

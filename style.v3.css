@@ -48,6 +48,16 @@
     --acc-dim: #95c63a;
     --acc-deep: #2e3a14;
     --acc-drop: #4d6b14;   /* the hard shadow under lime keys (header, main buttons) */
+    --acc-ink: #c8ff5e;    /* lime used as text or icon colour (darker olive in day) */
+    --on-acc: #07080b;     /* text on a lime fill: dark in both themes */
+    /* Soft status colours used as text (lighter on dark, deeper on paper) */
+    --soft-red: #ff8585;
+    --soft-orange: #ffb874;
+    --soft-yellow: #ffe68a;
+    --soft-green: #7fd99a;
+    --fit-green: #5fd38a;
+    --soft-blue: #6fb4ff;
+    --veil: rgba(13, 15, 20, 0.94);   /* sticky bars over content */
     --acc-glow: rgba(200, 255, 94, 0.35);
 
     /* — Severity (kept; tuned for dark) — */
@@ -75,6 +85,48 @@
     --canvas-synopsis-size: 3.2cqw;
     --canvas-v-title-size: 10cqw;
 }
+
+/* ── Day theme (Day 2: paper, ink, lime) — js/theme.js sets html[data-theme] from the visitor's pick or
+   their system setting. The exported card keeps its own fixed colours (card.css), so it never changes. ── */
+html[data-theme="day"] {
+    color-scheme: light;
+    --ink-0: #e4e2d6;
+    --ink-1: #efede4;          /* page bg */
+    --ink-2: #f8f7f0;          /* panel */
+    --ink-3: #fdfcf7;          /* raised surface */
+    --ink-4: #ebe9df;          /* input rest */
+    --ink-5: #e0ded3;          /* input hover */
+    --line: #d9d6c8;
+    --line-bright: #bdb9a9;
+    --line-dim: #e4e2d8;
+    --text-0: #0b0d11;
+    --text-1: #464b55;
+    --text-2: #6c717c;
+    --text-3: #9a9ea7;
+    --acc-dim: #7fae22;
+    --acc-deep: #e6f4c6;
+    --acc-drop: #0b0d11;
+    --acc-ink: #3f5a0c;
+    --acc-glow: rgba(77, 107, 20, 0.25);
+    --accent-red: #d93636;
+    --accent-orange: #d86f0c;
+    --accent-yellow: #b88c00;
+    --accent-blue: #2b74c8;
+    --theme-purple: #7c46d6;
+    --mech-teal: #0f9483;
+    --soft-red: #c62828;
+    --soft-orange: #b35a00;
+    --soft-yellow: #8a6a00;
+    --soft-green: #1f8a4c;
+    --fit-green: #1f8a4c;
+    --soft-blue: #2b74c8;
+    --veil: rgba(239, 237, 228, 0.94);
+}
+/* Day: the few status shades written straight into the rules */
+html[data-theme="day"] .saved-note strong { color: var(--soft-green); }
+html[data-theme="day"] .finish-seg button.active.no { background: #f0a35a; }
+/* Day: the plain white category symbols (no level picked) become ink lines */
+html[data-theme="day"] .ic-plain, html[data-theme="day"] .mf-tile[aria-pressed="false"] img { filter: invert(1); }
 
 * { box-sizing: border-box; }
 
@@ -162,13 +214,13 @@ body {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 1px 0 rgba(0, 0, 0, 0.4);
 }
 .brand-c {
-    color: var(--acc);
+    color: var(--acc-ink);
     text-shadow: 0 0 8px var(--acc-glow);
     letter-spacing: 1px;
 }
 .brand-c:nth-child(2) { color: var(--text-0); text-shadow: none; }
 .brand-c:nth-child(3) { color: var(--text-0); text-shadow: none; }
-.brand-c:nth-child(4) { color: var(--acc); text-shadow: 0 0 8px var(--acc-glow); }
+.brand-c:nth-child(4) { color: var(--acc-ink); text-shadow: 0 0 8px var(--acc-glow); }
 
 .brand-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .brand-en {
@@ -273,7 +325,7 @@ body {
     content: '';
     position: absolute;
     inset: 4px;
-    border: 1px dashed rgba(255, 255, 255, 0.04);
+    border: 1px dashed color-mix(in srgb, var(--text-0) 4%, transparent);
     border-radius: 4px;
     pointer-events: none;
 }
@@ -343,7 +395,7 @@ body {
 }
 /* One main button across the site: lime, flat, a hard drop that lifts on hover and sinks on press */
 #export-btn, .wp-cta, .mf-save, .btn-primary, .lb-search button {
-    background: var(--acc); color: var(--ink-0); border: 0; border-radius: 8px;
+    background: var(--acc); color: var(--on-acc); border: 0; border-radius: 8px;
     box-shadow: 3px 3px 0 var(--acc-drop); transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 #export-btn:hover, .wp-cta:hover, .mf-save:hover, .btn-primary:hover, .lb-search button:hover {
@@ -427,10 +479,10 @@ body {
     transition: color 0.12s, background 0.12s;
     line-height: 1;
 }
-.orient-btn:hover { color: var(--text-0); background: rgba(255, 255, 255, 0.025); }
+.orient-btn:hover { color: var(--text-0); background: color-mix(in srgb, var(--text-0) 2.5%, transparent); }
 .orient-btn.active {
     background: var(--ink-1);
-    color: var(--acc);
+    color: var(--acc-ink);
     box-shadow: inset 0 0 0 1px var(--line-bright), 0 1px 0 rgba(0,0,0,0.4);
 }
 .orient-icon {
@@ -497,7 +549,7 @@ body {
 .dropdown-item:hover { background: var(--ink-4); color: var(--text-0); }
 .dropdown-item.active {
     background: var(--acc-deep);
-    color: var(--acc);
+    color: var(--acc-ink);
 }
 
 /* Data-source credit under the search box (Games tab only): required, kept quiet */
@@ -531,7 +583,7 @@ body {
 }
 .search-prompt {
     font-family: var(--font-mono);
-    color: var(--acc);
+    color: var(--acc-ink);
     font-size: 16px;
     line-height: 1;
 }
@@ -626,10 +678,10 @@ body {
     line-height: 1;
 }
 .size-btn[data-size="auto"] { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; }
-.size-btn:hover { background: rgba(255, 255, 255, 0.03); color: var(--text-0); }
+.size-btn:hover { background: color-mix(in srgb, var(--text-0) 3%, transparent); color: var(--text-0); }
 .size-btn.active {
     background: var(--ink-1);
-    color: var(--acc);
+    color: var(--acc-ink);
     box-shadow: inset 0 0 0 1px var(--line-bright);
 }
 
@@ -692,7 +744,7 @@ body {
     transform: translateY(-1px);
 }
 .category-tag .plus-icon {
-    color: var(--acc);
+    color: var(--acc-ink);
     font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1;
@@ -700,9 +752,9 @@ body {
 .category-tag.selected {
     background: var(--acc-deep);
     border-color: var(--acc-dim);
-    color: var(--acc);
+    color: var(--acc-ink);
 }
-.category-tag.selected .plus-icon { color: var(--acc); transform: rotate(45deg); }
+.category-tag.selected .plus-icon { color: var(--acc-ink); transform: rotate(45deg); }
 
 /* ─── Rating Bars ─── */
 .ratings-grid {
@@ -769,7 +821,7 @@ body {
 .seg-red    { order: 4; background-color: rgba(255, 90, 90, 0.30); }
 .seg-orange { order: 3; background-color: rgba(255, 154, 60, 0.30); }
 .seg-yellow { order: 2; background-color: rgba(255, 216, 74, 0.30); }
-.seg-gray   { order: 1; background-color: rgba(255, 255, 255, 0.06); }
+.seg-gray   { order: 1; background-color: color-mix(in srgb, var(--text-0) 6%, transparent); }
 
 /* Pixel dotted texture on each segment */
 .bar-segment::after {
@@ -825,7 +877,7 @@ body {
     font-family: var(--font-ar);
     flex-shrink: 0;
 }
-.toggle-badge:hover { background: rgba(255, 255, 255, 0.02); }
+.toggle-badge:hover { background: color-mix(in srgb, var(--text-0) 2%, transparent); }
 .toggle-badge span:not(.toggle-square) {
     font-size: 14px;
     color: var(--text-2);
@@ -889,13 +941,13 @@ body {
     display: inline-block;
 }
 .warning-text a {
-    color: var(--acc);
+    color: var(--acc-ink);
     text-decoration: none;
     border-bottom: 1px dashed rgba(200, 255, 94, 0.4);
     padding-bottom: 1px;
     transition: color 0.12s, border-color 0.12s;
 }
-.warning-text a:hover { color: #e2ff8a; border-bottom-color: var(--acc); }
+.warning-text a:hover { color: var(--acc-ink); border-bottom-color: var(--acc); }
 
 /* ───────────────── Modal ───────────────── */
 
@@ -979,7 +1031,7 @@ body {
 
 .modal-header-actions { display: flex; align-items: center; gap: 8px; }
 .guide-expand-btn { text-decoration: none; font-size: 16px; }
-.guide-expand-btn:hover { background: var(--acc-deep); color: var(--acc); border-color: var(--acc); }
+.guide-expand-btn:hover { background: var(--acc-deep); color: var(--acc-ink); border-color: var(--acc); }
 
 .modal-body {
     padding: 24px;
@@ -1005,7 +1057,7 @@ body {
 .section-num {
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--acc);
+    color: var(--acc-ink);
     background: var(--acc-deep);
     border: 1px solid rgba(200, 255, 94, 0.25);
     padding: 4px 8px;
@@ -1162,11 +1214,11 @@ body {
 }
 
 .grade-red    { border-right: 3px solid var(--accent-red); }
-.grade-red    .grade-title { color: #ff8585; }
+.grade-red    .grade-title { color: var(--soft-red); }
 .grade-orange { border-right: 3px solid var(--accent-orange); }
-.grade-orange .grade-title { color: #ffb874; }
+.grade-orange .grade-title { color: var(--soft-orange); }
 .grade-yellow { border-right: 3px solid var(--accent-yellow); }
-.grade-yellow .grade-title { color: #ffe68a; }
+.grade-yellow .grade-title { color: var(--soft-yellow); }
 
 .grade-body {
     display: grid;
@@ -1199,21 +1251,21 @@ body {
    so /en mirrors without ltr.css. */
 .howto { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px;
     font-family: var(--font-body); font-size: 15px; line-height: 1.7; color: var(--text-1); }
-.howto li::marker { color: var(--acc); font-family: var(--font-mono); font-weight: 700; }
+.howto li::marker { color: var(--acc-ink); font-family: var(--font-mono); font-weight: 700; }
 .more-label { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
     letter-spacing: 0.5px; color: var(--text-2); margin-bottom: 4px; }
 .level-rules { margin-top: 12px; padding: 12px 16px; background: var(--ink-3); border: 1px dashed var(--line-bright); border-radius: 4px; }
 .level-rules ul, .tile-more ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 5px;
     font-family: var(--font-body); font-size: 14px; line-height: 1.6; color: var(--text-1); }
 .tile-more { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
-.tile-more summary { cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--acc);
+.tile-more summary { cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--acc-ink);
     list-style: none; display: inline-flex; align-items: center; gap: 6px; }
 .tile-more summary::-webkit-details-marker { display: none; }
 .tile-more summary::before { content: '+'; font-family: var(--font-mono); font-weight: 700; }
 .tile-more[open] summary::before { content: '−'; }
 .more-body > div, .more-body > .more-note { margin-top: 10px; }
-.more-yes .more-label { color: #ff8585; }
-.more-no .more-label { color: #7fd99a; }
+.more-yes .more-label { color: var(--soft-red); }
+.more-no .more-label { color: var(--soft-green); }
 .more-note { font-family: var(--font-body); font-size: 13px; line-height: 1.6; color: var(--text-1);
     padding: 6px 10px; background: var(--ink-1); border-radius: 3px; border-inline-start: 2px solid var(--acc); }
 .tile-more .lv { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 3px; margin-inline-end: 4px; color: #0e1014; }
@@ -1222,7 +1274,7 @@ body {
 .tile-more .lv3 { background: var(--accent-yellow); }
 .badge-rules { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
     font-family: var(--font-body); font-size: 14px; line-height: 1.6; color: var(--text-1); }
-.badge-rules b { color: var(--acc); margin-inline-end: 6px; }
+.badge-rules b { color: var(--acc-ink); margin-inline-end: 6px; }
 
 /* An opened category in the modal takes the whole row */
 .modal-item:has(.tile-more[open]) { grid-column: 1 / -1; }
@@ -1275,7 +1327,7 @@ body {
     padding: 11px 12px; border-radius: 6px; cursor: pointer;
     background: var(--ink-4); color: var(--text-0); border: 1px solid var(--line-bright);
 }
-.share-actions .share-x { background: var(--acc); color: var(--ink-0); border-color: var(--acc-dim); }
+.share-actions .share-x { background: var(--acc); color: var(--on-acc); border-color: var(--acc-dim); }
 @media (max-width: 640px) {
     .share-toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -1288,7 +1340,7 @@ body {
 }
 .saved-note[hidden] { display: none; }
 .saved-note strong { color: #5ee08f; font-size: 17px; }
-.saved-note a { color: var(--acc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.saved-note a { color: var(--acc-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Platform links (library) stay hidden until config.PLATFORM_LINKS is on */
 [data-platform][hidden] { display: none !important; }
@@ -1305,10 +1357,10 @@ body {
 .finish-seg button { font: 600 14px var(--font-ar); min-width: 56px; padding: 6px 12px; border: 0; background: var(--ink-3); color: var(--text-1); cursor: pointer; }
 .finish-seg button + button { border-inline-start: 1px solid var(--line-bright); }
 .finish-seg button:hover { color: var(--text-0); }
-.finish-seg button.active { background: var(--acc); color: var(--ink-0); }
+.finish-seg button.active { background: var(--acc); color: var(--on-acc); }
 .finish-seg button.active.no { background: #ffb874; color: #14110b; }
-.finish-note { margin: 8px 0 0; font-family: var(--font-ar); font-size: 13px; color: #ffb874; }
-.finish-note.ongoing { color: #6fb4ff; }
+.finish-note { margin: 8px 0 0; font-family: var(--font-ar); font-size: 13px; color: var(--soft-orange); }
+.finish-note.ongoing { color: var(--soft-blue); }
 .finish-required { display: none; margin: 8px 0 0; font-family: var(--font-ar); font-size: 13px; font-weight: 700; color: var(--accent-red); }
 .finish-row.needs-answer { border-color: var(--accent-red); box-shadow: 0 0 0 1px var(--accent-red); animation: finishShake 0.4s; }
 .finish-row.needs-answer .finish-required { display: block; }
@@ -1329,7 +1381,7 @@ body {
 .soft-check .sc-note { color: var(--text-1); font-size: 13px; }
 .soft-check-btns { display: flex; gap: 10px; justify-content: flex-end; }
 .soft-check-btns button { font: 600 14px var(--font-ar); padding: 8px 14px; border-radius: 4px; cursor: pointer; border: 1px solid var(--line-bright); background: var(--ink-3); color: var(--text-0); }
-.soft-check-btns .sc-back { background: var(--acc); color: var(--ink-0); border-color: var(--acc-dim); }
+.soft-check-btns .sc-back { background: var(--acc); color: var(--on-acc); border-color: var(--acc-dim); }
 
 /* ───────────────── Control panel polish (desktop) — owner 12-17 ─────────────────
    Same layout, tidied to match the header: one section-head style for all four parts,
@@ -1340,7 +1392,7 @@ body {
 /* Name + rating boxes: a column flex item with flex: 1 and no room collapsed them to 22px */
 .cl-field .search-wrapper { flex: none; }
 @media (min-width: 641px) {
-    .top-controls { --drop: #4d6b14; gap: 16px; padding: 16px; border-radius: 10px; }
+    .top-controls { --drop: var(--acc-drop); gap: 16px; padding: 16px; border-radius: 10px; }
     /* Section heads: one style for all four (lime pixel + name, hairline under) */
     .section-head, .ratings-head { padding-bottom: 7px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
     .kicker { font-family: var(--font-ar); font-size: 15px; font-weight: 700; color: var(--text-1); text-transform: none; gap: 7px; }
@@ -1348,12 +1400,12 @@ body {
     .kicker-dot-warn { background: var(--acc); box-shadow: none; }
     .ratings-section { border-top: 0; padding-top: 0; gap: 10px; }
     .ratings-head .kicker { order: -1; }
-    .ratings-title { font-size: 17px; color: var(--acc); }
+    .ratings-title { font-size: 17px; color: var(--acc-ink); }
     /* One height (40px) and one radius (8px) for every control */
     .control-label { font-size: 17px; min-width: 88px; }
     .orientation-selector { flex: 1; display: grid; grid-template-columns: 1fr 1fr; background: var(--ink-1); border: 1px solid var(--line-bright); border-radius: 8px; padding: 3px; gap: 3px; }
     .orient-btn { height: 32px; justify-content: center; border-radius: 6px; font-size: 16px; }
-    .orient-btn.active { background: var(--acc); color: var(--ink-0); box-shadow: none; }
+    .orient-btn.active { background: var(--acc); color: var(--on-acc); box-shadow: none; }
     .dropdown-toggle { height: 40px; padding: 0 12px; border-radius: 8px; background: var(--ink-1); }
     .dropdown-menu { border-radius: 8px; }
     .search-wrapper { height: 40px; border-radius: 8px; background: var(--ink-1); }
@@ -1376,7 +1428,7 @@ body {
     .toggle-square { width: 12px; height: 12px; border-radius: 3px; background: transparent; border: 1.5px solid var(--text-2); }
     .toggle-square::after { display: none; }
     .toggle-badge.active { border-color: var(--acc); background: var(--acc-deep); }
-    .toggle-badge.active span:not(.toggle-square) { color: var(--acc); }
+    .toggle-badge.active span:not(.toggle-square) { color: var(--acc-ink); }
     .toggle-badge.active .toggle-square { background: var(--acc); border-color: var(--acc); box-shadow: none; }
     /* The guide link: the phone's row at the top of the panel, in the quiet look (grey, lime icon);
        the old note at the bottom goes */
@@ -1386,7 +1438,7 @@ body {
         color: var(--text-0); text-decoration: none; transition: border-color .12s;
     }
     .top-controls > .guide-panel:hover { border-color: var(--acc); }
-    .guide-panel-icon { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(200, 255, 94, 0.14); color: var(--acc); }
+    .guide-panel-icon { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(200, 255, 94, 0.14); color: var(--acc-ink); }
     .guide-panel-text { flex: 1; font-family: var(--font-ar); font-size: 18px; font-weight: 700; }
     .guide-panel-chev { color: var(--text-1); flex: none; }
     .warning-text { display: none; }

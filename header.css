@@ -95,6 +95,9 @@ html[data-theme="day"] .topbar.fx {
     box-shadow: 2px 2px 0 var(--fx-drop); text-decoration: none; cursor: pointer;
     transition: transform .08s, box-shadow .08s;
 }
+/* Sun/moon key: shows what it switches to */
+.fx-theme .fx-moon, html[data-theme="day"] .fx-theme .fx-sun { display: none; }
+html[data-theme="day"] .fx-theme .fx-moon { display: block; }
 .fx-key svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* Accounts (later): the sign-in key / your avatar, a rounded square at the far end of the keys */
 .fx-avatar { padding: 0; border-radius: 10px; overflow: hidden; font: inherit; }

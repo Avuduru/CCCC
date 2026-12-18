@@ -244,7 +244,7 @@ function wpText($en)
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide',
-        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide', 'about' => 'About', 'menu' => 'Menu', 'signin' => 'Sign in'],
+        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide', 'about' => 'About', 'menu' => 'Menu', 'signin' => 'Sign in', 'theme' => 'Day or night mode'],
         'tabs' => ['rating' => 'Content', 'story' => 'Story', 'details' => 'Details'],
         'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
         'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
@@ -301,7 +301,7 @@ function wpText($en)
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide',
-        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل', 'about' => 'عن المشروع', 'menu' => 'القائمة', 'signin' => 'تسجيل الدخول'],
+        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل', 'about' => 'عن المشروع', 'menu' => 'القائمة', 'signin' => 'تسجيل الدخول', 'theme' => 'الوضع النهاري أو الليلي'],
         'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
         'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
         'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
@@ -576,7 +576,7 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
                     <dialog class="wp-sheet" id="sheet-<?= $f ?>" aria-labelledby="sheet-<?= $f ?>-h">
                         <div class="wp-sheet-in">
                             <div class="wp-sheet-head">
-                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
+                                <img<?= $agreed ? '' : ' class="ic-plain"' ?> src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
                                 <div>
                                     <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-dash' : '' ?>"><?= h($agreed ? $t['levels'][$res['level']] : $t['disputed']) ?></span></h2>
 <?php if ($agreed): ?>
@@ -674,6 +674,7 @@ function wpShell(array $o)
     <link rel="alternate" hreflang="en" href="<?= h(SITE_URL . $o['enp']) ?>">
     <link rel="alternate" hreflang="x-default" href="<?= h(SITE_URL . $o['ar']) ?>">
     <meta name="theme-color" content="#0e1014">
+    <script src="<?= wpAsset('/js/theme.js') ?>"></script>
     <meta property="og:site_name" content="<?= h($t['site']) ?>">
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= h($o['title']) ?>">
@@ -728,6 +729,7 @@ function wpShell(array $o)
                         </nav>
                     </details>
                     <!-- Accounts (later): the sign-in key, then the signed-in avatar -->
+                    <button type="button" class="fx-key fx-theme" aria-label="<?= h($nav['theme']) ?>" title="<?= h($nav['theme']) ?>"><svg class="fx-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="fx-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
                     <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="<?= h($nav['signin']) ?>" title="<?= h($nav['signin']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
                 </div>
             </div>
@@ -857,7 +859,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php     foreach ($present as $f => $res): ?>
 <?php       $agreed = $res['state'] === 'agreed'; ?>
                             <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
-                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
+                                <img<?= $agreed ? '' : ' class="ic-plain"' ?> src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
 <?php       if ($agreed): ?>
                                 <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['k' => $res['counts'][$res['level']], 'n' => $res['of']])) ?></span>
@@ -878,7 +880,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <h3><?= h($t['absent']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-absent">
 <?php     foreach ($absent as $f => $res): ?>
-                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
+                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) ?>"><img class="ic-plain" src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   endif; ?>

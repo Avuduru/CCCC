@@ -6,6 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/theme.js"></script>
     <!-- SEO -->
     <title>Rating guide: levels, content flags and exceptions — Muhafid</title>
     <meta name="description" content="How CCCC rates a work: three levels (core, recurring, passing), ten content flags, and exception badges for music, profanity and romance.">
@@ -73,14 +74,14 @@
             display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 40px; }
         .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 54px; line-height: 1; font-weight: 700; color: var(--text-0); }
         .g-intro { margin: 12px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17px; line-height: 1.75; color: var(--text-1); }
-        .g-intro a { color: var(--acc); text-underline-offset: 4px; }
+        .g-intro a { color: var(--acc-ink); text-underline-offset: 4px; }
         .g-ver { margin: 0 0 6px; }
-        .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc);
+        .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc-ink);
             text-decoration: none; padding: 5px 11px; border-radius: 999px; background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.25); }
 
         /* Section links, pinned while scrolling */
         .g-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-            padding: 10px 0; background: rgba(13,15,20,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+            padding: 10px 0; background: var(--veil); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
         .g-nav::-webkit-scrollbar { display: none; }
         .g-nav a { flex: none; padding: 7px 15px; border-radius: 999px; font-family: var(--font-body); font-size: 15px;
             color: var(--text-1); text-decoration: none; transition: background .15s, color .15s; }
@@ -89,7 +90,7 @@
 
         .g-sec { padding-top: 60px; scroll-margin-top: 60px; }
         .g-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .g-num { font-family: var(--font-mono); font-size: 12px; color: var(--acc); background: var(--acc-deep);
+        .g-num { font-family: var(--font-mono); font-size: 12px; color: var(--acc-ink); background: var(--acc-deep);
             border: 1px solid rgba(200,255,94,0.25); padding: 4px 8px; border-radius: 6px; }
         .g-head h2 { margin: 0; font-family: var(--font-ar); font-size: 42px; line-height: 1; color: var(--text-0); }
         .g-lead { margin: 0 0 20px; max-width: 780px; font-family: var(--font-body); font-size: 16.5px; line-height: 1.8; color: var(--text-1); }
@@ -104,9 +105,9 @@
             padding: 11px 16px; font-family: var(--font-ar); font-size: 21px; line-height: 1.2; color: var(--text-0); }
         .g-special summary::-webkit-details-marker { display: none; }
         .g-special summary::after { content: '+'; flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
-            background: var(--ink-3); color: var(--acc); font-family: var(--font-mono); font-size: 17px; line-height: 1; }
+            background: var(--ink-3); color: var(--acc-ink); font-family: var(--font-mono); font-size: 17px; line-height: 1; }
         .g-special details[open] summary::after { content: '−'; }
-        .g-special summary:hover { color: var(--acc); }
+        .g-special summary:hover { color: var(--acc-ink); }
         .g-special summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 12px; }
         .g-special details p { margin: 0; padding: 0 16px 14px; font-family: var(--font-body); font-size: 15px; line-height: 1.8; color: var(--text-1); }
         .g-sec h3, .g-sec h4 { font-weight: 700; }
@@ -117,22 +118,22 @@
         .g-step { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px var(--pad) 20px; }
         .g-step-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
         .g-step-n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-            background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3); color: var(--acc); font-family: var(--font-mono); font-size: 15px; }
+            background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3); color: var(--acc-ink); font-family: var(--font-mono); font-size: 15px; }
         .g-step h3 { margin: 0; font-family: var(--font-ar); font-size: 26px; line-height: 1.1; color: var(--text-0); }
         .g-step .g-t { margin: 0; font-size: 15px; line-height: 1.75; color: var(--text-1); }
         .g-golden { margin-top: var(--gap); padding: 22px var(--pad) var(--pad); border-radius: 18px; border: 1px solid rgba(200,255,94,0.22);
-            background: linear-gradient(160deg, rgba(46,58,20,0.55), rgba(20,23,30,0.9) 60%); }
-        .g-golden-l { margin: 0 0 6px; text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--acc); }
+            background: linear-gradient(160deg, color-mix(in srgb, var(--acc-deep) 55%, transparent), color-mix(in srgb, var(--ink-2) 90%, transparent) 60%); }
+        .g-golden-l { margin: 0 0 6px; text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--acc-ink); }
         .g-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
         .g-side { display: flex; flex-direction: column; gap: 10px; }
         .g-side-h { margin: 0 0 2px; text-align: center; font-family: var(--font-ar) !important; font-size: 30px; line-height: 1.3; color: var(--text-0); }
-        .g-side.warn .g-side-h { color: #ffb874; }
+        .g-side.warn .g-side-h { color: var(--soft-orange); }
         .g-case { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px;
             border-radius: 12px; background: var(--ink-1); border-inline-start: 4px solid var(--text-3); }
         .g-case.warn { border-inline-start-color: var(--accent-orange); }
         .g-if { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--text-1); }
         .g-then { flex: none; font-family: var(--font-ar); font-size: 23px; font-weight: 700; color: var(--text-0); }
-        .g-case.warn .g-then { color: #ffb874; }
+        .g-case.warn .g-then { color: var(--soft-orange); }
 
         /* 02 Levels */
         .g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -197,7 +198,7 @@
         .g-aside .g-note { margin: 0 !important; }
         .g-yes, .g-no, .g-ex { background: var(--ink-1); border: 1px solid var(--line-dim); border-radius: 14px; padding: 16px 18px; }
         .g-cols h4, .g-ex h4 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-family: var(--font-ar); font-size: 22px; }
-        .g-yes h4 { color: var(--acc); }
+        .g-yes h4 { color: var(--acc-ink); }
         .g-no h4 { color: var(--text-1); }
         .g-ex h4 { color: var(--text-0); }
         .g-yes ul, .g-no ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px;
@@ -206,9 +207,9 @@
         .g-yes li { color: var(--text-0); }
         .g-yes li::before, .g-no li::before { position: absolute; inset-inline-start: 0; top: 0.3em; width: 17px; height: 17px; border-radius: 50%;
             display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; line-height: 1; }
-        .g-yes li::before { content: '✓'; color: var(--acc); background: var(--acc-deep); }
+        .g-yes li::before { content: '✓'; color: var(--acc-ink); background: var(--acc-deep); }
         .g-no li::before { content: '✕'; color: var(--text-1); background: var(--ink-4); }
-        .g-note { margin: 12px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: rgba(46,58,20,0.5);
+        .g-note { margin: 12px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--acc-deep) 50%, transparent);
             border-inline-start: 3px solid var(--acc); font-size: 15px !important; line-height: 1.7; color: var(--text-0) !important; }
         .g-ex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
             font-family: var(--font-body); font-size: 14.5px; line-height: 1.7; color: var(--text-1); }
@@ -286,7 +287,7 @@
         .g-badgecard { display: flex; flex-direction: column; gap: 12px; background: var(--ink-2); border: 1px solid var(--line);
             border-radius: var(--r); padding: 20px var(--pad) var(--pad); }
         .g-badgecard img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 2px 12px rgba(200,255,94,0.18)); }
-        .g-badgecard h3 { margin: 0 0 6px; font-family: var(--font-ar); font-size: 26px; color: var(--acc); }
+        .g-badgecard h3 { margin: 0 0 6px; font-family: var(--font-ar); font-size: 26px; color: var(--acc-ink); }
         .g-badgecard .g-t { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-1); }
 
         /* 05 Quiz */
@@ -388,7 +389,7 @@
         .js .g-gt-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 12px 18px; border-radius: 12px;
             border: 1px solid var(--line); background: var(--ink-2); font-family: var(--font-body); font-size: 13.5px; color: var(--text-1); }
         .g-gt-step, .g-gt-right { white-space: nowrap; }
-        .g-gt-right { color: #7fd99a; }
+        .g-gt-right { color: var(--soft-green); }
         .g-gt-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
         .g-gt-bar i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .25s ease; }
         .g-gt-stop { padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line-bright); background: none; color: var(--text-0);
@@ -509,6 +510,7 @@
                     </nav>
                 </details>
                 <!-- Accounts (later): the sign-in key, then the signed-in avatar -->
+                <button type="button" class="fx-key fx-theme" aria-label="Day or night mode" title="Day or night mode"><svg class="fx-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="fx-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
                 <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="Sign in" title="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
             </div>
         </div>

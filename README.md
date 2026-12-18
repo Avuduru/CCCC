@@ -275,7 +275,7 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `proxy.php` | API proxy, HowLongToBeat lookup, translation, image proxy, classification storage and stats |
 | `js/` | Frontend modules: `app.js` (entry point), `card.js` (renders the card and fits every text block by measuring it), `export.js` (Export / Copy), `phone.js` (phone layout), `i18n.js` (every string the scripts show, in Arabic and English), `ui.js`, `api.js`… |
 | `js/vendor/jsquash-jpeg/` | MozJPEG encoder (WebAssembly), loaded on the first export |
-| `style.v3.css` · `header.css` · `card.css` · `phone.css` | Site styles · the site header (every page) · the card · the phone layout (≤ 640px) |
+| `style.v3.css` · `header.css` · `card.css` · `phone.css` | Site styles (night + day colour tokens; `js/theme.js` picks one from the visitor's key or system setting, the exported card always keeps its own colours) · the site header (every page) · the card · the phone layout (≤ 640px) |
 | `assets/icons/` | Warning and badge icons; `assets/icons/en/` holds the English versions |
 | `assets/fonts/` | Handjet (served from the site; Google's copy broke Arabic letter joins on iOS) and PixelAE |
 | `tools/en-icons/` | Script that rebuilds the English icons from the Arabic ones (edit the labels, re-run) |

@@ -47,10 +47,14 @@
     <script src="/js/zoom.js"></script>
     <style>
         body { margin: 0; background: var(--ink-1); color: var(--text-0); font-family: var(--font-ar); }
-        .about-shell { max-width: 760px; margin: 0 auto; padding: 16px 16px 56px; }
+        .about-shell { max-width: 1180px; margin: 0 auto; padding: 0 28px 56px; }
+        .about > section, .about > p:not(.lead), .about-actions, .about .changelog { max-width: 760px; }
 
-        .about h1 { font-size: 46px; font-weight: 700; line-height: 1.1; margin: 44px 0 14px; }
-        .about .lead { font-family: var(--font-body); font-size: 19px; line-height: 1.8; color: var(--text-0); margin: 0 0 8px; }
+        /* Page title, same on guide, library and my filter: big title, a lead, a hairline under */
+        .about h1 { font-size: 54px; font-weight: 700; line-height: 1; margin: 40px 0 0; }
+        .about .lead { font-family: var(--font-body); font-size: 17px; line-height: 1.75; color: var(--text-1); margin: 12px 0 0;
+            padding: 0 0 24px; padding-inline-end: max(0px, calc(100% - 720px)); border-bottom: 1px solid var(--line); }
+        .about .lead + section { border-top: 0; margin-top: 0; }   /* the title's hairline already divides them */
         .about section { padding: 26px 0 4px; border-top: 1px dashed var(--line); margin-top: 22px; }
         .about h2 { font-size: 26px; font-weight: 700; margin: 0 0 10px; }
         .about p { font-family: var(--font-body); font-size: 17px; line-height: 1.85; color: var(--text-1); margin: 0 0 12px; }
@@ -101,12 +105,13 @@
 
         .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
         .about-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 8px; text-decoration: none; font-size: 20px; font-weight: 700; }
-        .btn-primary { background: var(--acc); color: var(--ink-0) !important; }
-        .btn-quiet { background: var(--ink-3); color: var(--text-0) !important; border: 1px solid var(--line-bright); }
+        .btn-primary { color: var(--ink-0) !important; }   /* lime + drop: style.v3.css */
+        .btn-quiet { background: var(--ink-3); color: var(--text-0) !important; border: 1px solid var(--line-bright); box-shadow: 3px 3px 0 #07080b; }
 
         @media (max-width: 640px) {
-            .about h1 { font-size: 36px; margin-top: 30px; }
-            .about .lead { font-size: 18px; }
+            .about-shell { padding: 0 16px 48px; }
+            .about h1 { font-size: 40px; margin-top: 22px; }
+            .about .lead { font-size: 15.5px; line-height: 1.7; padding-bottom: 16px; }
             .about p { font-size: 16px; }
             .about-actions a { flex: 1 1 100%; }
         }

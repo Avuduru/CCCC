@@ -51,8 +51,9 @@
         display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
         font-family: var(--font-ar); font-weight: 700; line-height: 1;
     }
-    .ph-export { background: var(--acc); color: var(--ink-0); border: 1px solid var(--acc-dim); }
-    .ph-copy { background: var(--ink-4); color: var(--text-0); border: 1px solid var(--line-bright); }
+    .ph-export { background: var(--acc); color: var(--ink-0); border: 0; box-shadow: 3px 3px 0 var(--acc-drop); }
+    .ph-copy { background: var(--ink-4); color: var(--text-0); border: 1px solid var(--line-bright); box-shadow: 3px 3px 0 #07080b; }
+    .ph-export:active, .ph-copy:active { transform: translate(2px, 2px); box-shadow: none; }
 }
 
 @media (max-width: 640px) {

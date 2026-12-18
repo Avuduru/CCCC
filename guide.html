@@ -66,10 +66,11 @@
 
         /* One spacing scale for the whole page */
         .g-page { --gap: 16px; --pad: 22px; --r: 16px; max-width: 1180px; margin: 0 auto; padding: 0 28px 72px; }
-        .g-hero { padding: 44px 0 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 40px; }
-        .g-hero .kicker { grid-column: 1 / -1; margin-bottom: 6px; }
-        .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 58px; line-height: 1; color: var(--text-0); }
-        .g-intro { margin: 10px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17.5px; line-height: 1.75; color: var(--text-1); }
+        /* Page title, same on about, library and my filter: big title, a lead, a hairline under */
+        .g-hero { padding: 40px 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 26px;
+            display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 40px; }
+        .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 54px; line-height: 1; font-weight: 700; color: var(--text-0); }
+        .g-intro { margin: 12px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17px; line-height: 1.75; color: var(--text-1); }
         .g-intro a { color: var(--acc); text-underline-offset: 4px; }
         .g-ver { margin: 0 0 6px; }
         .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc);
@@ -439,9 +440,9 @@
         @media (max-width: 760px) {
             .g-page { --pad: 18px; padding: 0 16px 56px; }
             .g-steps, .g-sides, .g-cols, .g-special-list { grid-template-columns: 1fr; }
-            .g-hero { padding: 28px 0 16px; grid-template-columns: 1fr; }
-            .g-hero h1 { font-size: 42px; }
-            .g-intro { font-size: 16.5px; }
+            .g-hero { padding: 22px 0 16px; margin-bottom: 18px; grid-template-columns: 1fr; }
+            .g-hero h1 { font-size: 40px; }
+            .g-intro { font-size: 15.5px; line-height: 1.7; }
             .g-head h2 { font-size: 34px; }
             .g-side-h { font-size: 24px; }
             .g-side.hold { margin-top: 8px; }
@@ -514,7 +515,6 @@
 
 <main class="g-page">
     <header class="g-hero">
-        <span class="kicker"><span class="kicker-dot"></span>الدليل</span>
         <h1>دليل التصنيف المحافظ</h1>
         <p class="g-intro">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري. <a href="about">المزيد عن المشروع</a></p>
         <p class="g-ver"><a href="about#changelog" title="سجل التغييرات">GUIDE.v3</a></p>

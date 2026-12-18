@@ -47,6 +47,7 @@
     --acc: #c8ff5e;
     --acc-dim: #95c63a;
     --acc-deep: #2e3a14;
+    --acc-drop: #4d6b14;   /* the hard shadow under lime keys (header, main buttons) */
     --acc-glow: rgba(200, 255, 94, 0.35);
 
     /* — Severity (kept; tuned for dark) — */
@@ -331,14 +332,25 @@ body {
     font-weight: 700;
     font-size: 18px;
     padding: 10px 22px;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
     border: 1px solid var(--line-bright);
     line-height: 1;
+}
+/* One main button across the site: lime, flat, a hard drop that lifts on hover and sinks on press */
+#export-btn, .wp-cta, .mf-save, .btn-primary, .lb-search button {
+    background: var(--acc); color: var(--ink-0); border: 0; border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--acc-drop); transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#export-btn:hover, .wp-cta:hover, .mf-save:hover, .btn-primary:hover, .lb-search button:hover {
+    transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--acc-drop);
+}
+#export-btn:active, .wp-cta:active, .mf-save:active, .btn-primary:active, .lb-search button:active {
+    transform: translate(2px, 2px); box-shadow: none;
 }
 #copy-btn .btn-icon, #export-btn .btn-icon {
     font-family: var(--font-mono);
@@ -348,20 +360,9 @@ body {
 #copy-btn {
     background: var(--ink-4);
     color: var(--text-0);
+    box-shadow: 3px 3px 0 #07080b;
 }
 #copy-btn:hover { background: var(--ink-5); }
-#export-btn {
-    background: var(--acc);
-    color: var(--ink-0);
-    border-color: var(--acc-dim);
-    box-shadow: 0 0 0 1px rgba(200, 255, 94, 0.15), 0 6px 22px rgba(200, 255, 94, 0.18);
-}
-#export-btn:hover {
-    background: #d9ff7a;
-    box-shadow: 0 0 0 1px rgba(200, 255, 94, 0.3), 0 8px 28px rgba(200, 255, 94, 0.28);
-    transform: translateY(-1px);
-}
-#export-btn:active { transform: translateY(0); }
 
 /* ───────────────── Control Panel (Right) ───────────────── */
 

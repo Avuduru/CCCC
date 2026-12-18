@@ -420,7 +420,6 @@ def guide_rules():
         *[(a, b, 1) for a, b in HEADER_BRAND],
         *HEADER_NAV,
         header_lang('/guide', '/en/guide'),
-        ('<span class="kicker-dot"></span>الدليل</span>', '<span class="kicker-dot"></span>Guide</span>', 1),
         ('<h1>دليل التصنيف المحافظ</h1>', '<h1>Rating guide</h1>', 1),
         (GUIDE_TEXT['intro'][0] + ' <a href="about">المزيد عن المشروع</a>', GUIDE_TEXT['intro'][1] + ' <a href="/en/about">About the project</a>', 1),
         # version-agnostic, so a new GUIDE.v<N> label needs no change here

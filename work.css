@@ -23,9 +23,7 @@
 .wp-keyline li { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08);
     font-family: var(--font-body); font-size: 14px; color: var(--text-0); white-space: nowrap; }
 .wp-actions { margin: 20px 0 0; }
-.wp-cta { display: inline-block; padding: 12px 26px; background: var(--acc); color: var(--ink-0); border-radius: 6px;
-    text-decoration: none; font-size: 21px; font-weight: 700; text-align: center; }
-.wp-cta:hover { filter: brightness(1.08); }
+.wp-cta { display: inline-block; padding: 12px 26px; text-decoration: none; font-size: 21px; font-weight: 700; text-align: center; }
 
 /* ── Body: main column + details box ── */
 .wp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; margin-top: 26px; }
@@ -192,7 +190,7 @@ html.sheet-open { overflow: hidden; }
 
     /* the button floats just above the tab bar */
     .wp-actions { position: fixed; inset: auto 12px calc(72px + env(safe-area-inset-bottom)) 12px; z-index: 20; margin: 0; }
-    .wp-cta { display: block; padding: 13px 16px; font-size: 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+    .wp-cta, .wp-cta:hover { display: block; padding: 13px 16px; font-size: 20px; box-shadow: 3px 3px 0 var(--acc-drop), 0 8px 24px rgba(0, 0, 0, .55); }
 
     .wp-tabs { position: sticky; top: 0; z-index: 7; display: flex; gap: 22px; margin: 18px -16px 0; padding: 0 16px;
         background: rgba(13, 15, 20, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }

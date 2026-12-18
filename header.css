@@ -22,8 +22,11 @@
     --fx-cta-fg: #0b0d11;
     --fx-strip: #c8ff5e;
     --fx-strip-ink: #0b0d11;
+    --fx-spec-h: 20px;
     display: block; padding: 0; gap: 0; flex-wrap: nowrap;
-    background: var(--fx-body);
+    /* The strip's colour is part of the header's own background, so the header's rounded corners
+       cut it in one piece (a separately rounded strip left a seam at the corners) */
+    background: var(--fx-strip) linear-gradient(to top, var(--fx-strip) var(--fx-spec-h), var(--fx-body) var(--fx-spec-h)) no-repeat;
     border: 2.5px solid var(--fx-edge);
     border-radius: 12px;
     box-shadow: 5px 5px 0 var(--fx-drop);
@@ -31,6 +34,26 @@
     overflow: visible;
     margin-right: 7px;   /* room for the shadow (it falls to the right in both directions) */
     margin-bottom: 7px;
+}
+/* Day theme ("Day 2", owner 12-17): paper body, ink outline and shadow, an ink strip with lime text.
+   Nothing sets data-theme yet; the site-wide day theme will. */
+html[data-theme="day"] .topbar.fx {
+    --fx-body: #fbfaf4;
+    --fx-edge: #0b0d11;
+    --fx-drop: #0b0d11;
+    --fx-text: #0b0d11;
+    --fx-link: #2a2e36;
+    --fx-cur: #0b0d11;
+    --fx-cur-bg: #c8ff5e;
+    --fx-hover: rgba(11, 13, 17, 0.07);
+    --fx-divider: rgba(11, 13, 17, 0.25);
+    --fx-url: #4d6b14;
+    --fx-key-bg: #fbfaf4;
+    --fx-key-fg: #0b0d11;
+    --fx-cta-bg: #0b0d11;
+    --fx-cta-fg: #c8ff5e;
+    --fx-strip: #0b0d11;
+    --fx-strip-ink: #c8ff5e;
 }
 .topbar.fx::before { display: none; }
 /* The same frame on every page (the tool page's .app-shell has the same width and padding) */
@@ -82,9 +105,9 @@
 
 /* Pixel strip */
 .fx-spec {
-    display: flex; align-items: center; gap: 16px; padding: 4px 16px;
-    border-top: 2px solid var(--fx-edge); background: var(--fx-strip);
-    border-end-start-radius: 9px; border-end-end-radius: 9px;
+    box-sizing: border-box; height: var(--fx-spec-h);
+    display: flex; align-items: center; gap: 16px; padding: 0 16px;
+    border-top: 2px solid var(--fx-edge);
     font-family: var(--font-en); font-size: 10px; letter-spacing: 0.02em; color: var(--fx-strip-ink);
     direction: ltr; white-space: nowrap; overflow: hidden;
 }
@@ -124,7 +147,8 @@
     .fx-url { display: none; }
     .fx-keys { gap: 6px; padding: 0 8px; }
     .fx-key { height: 32px; min-width: 32px; }
-    .fx-spec { font-size: 8.5px; gap: 10px; padding: 3px 10px; }
+    .topbar.fx { --fx-spec-h: 18px; }
+    .fx-spec { font-size: 8.5px; gap: 10px; padding: 0 10px; }
     .fx-wrap { padding: 0; }
     /* Library, work and my-filter pages have the tab bar at the bottom: no menu or card button up here */
     .wp-body .fx-menu, .wp-body .fx-cta { display: none; }

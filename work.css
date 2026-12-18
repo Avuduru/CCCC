@@ -223,3 +223,13 @@ html.sheet-open { overflow: hidden; }
     .wp-facts dd { margin: 0; text-align: end; font-size: 14px; }
     .wp-foot { margin-top: 32px; }
 }
+
+/* Day theme: the banner keeps a dark backdrop (like the card) so the art shows; the rest of the page is paper */
+html[data-theme="day"] .wp-hero {
+    --ink-1: #0d0f14; --ink-2: #14171e; --ink-3: #1a1e27; --line: #262b36; --line-bright: #3a4150;
+    --text-0: #eef0f5; --text-1: #a2abbd; --text-2: #6a7385; --acc-ink: #c8ff5e; --acc-drop: #4d6b14;
+    color: var(--text-0); border-color: #0b0d11;
+}
+@media (max-width: 640px) {
+    html[data-theme="day"] .wp-hero { background: var(--ink-1); padding-bottom: 20px; }
+}

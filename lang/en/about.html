@@ -44,6 +44,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=fallback" rel="stylesheet">
     <link rel="stylesheet" href="/style.v3.css">
     <link rel="stylesheet" href="/header.css">
+    <script src="/js/zoom.js"></script>
     <style>
         body { margin: 0; background: var(--ink-1); color: var(--text-0); font-family: var(--font-ar); }
         .about-shell { max-width: 760px; margin: 0 auto; padding: 16px 16px 56px; }
@@ -113,40 +114,42 @@
     <link rel="stylesheet" href="/ltr.css">
 </head>
 <body>
-    <div class="about-shell">
-        <header class="topbar fx">
-            <div class="fx-row">
-                <div class="fx-brand">
-                    <a href="/en" class="fx-home"><img src="/assets/LOGO.png" alt="CCCC" class="brand-logo"></a>
-                    <div class="brand-meta">
-                        <div class="brand-ar"><span>Conservative Classification</span> <span>of Creative Content</span></div>
-                        <div class="fx-url">MUHAFID.COM</div>
-                    </div>
-                </div>
-                <nav class="fx-nav" aria-label="Main">
-                    <a href="/en/library" data-platform hidden>Library</a>
-                    <a href="/en/my-filter" data-platform hidden>My filter</a>
-                    <a href="/en/guide">Guide</a>
-                    <a href="/en/about" aria-current="page">About</a>
-                </nav>
-                <div class="fx-keys">
-                    <a class="fx-cta" href="/en">Make a card</a>
-                    <a class="fx-key" href="/en/library?search=1" data-platform hidden aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-                    <a class="fx-key fx-lang" href="/about" lang="ar" hreflang="ar" title="العربية">ع</a>
-                    <details class="fx-menu">
-                        <summary class="fx-key" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-                        <nav class="fx-sheet" aria-label="Main">
-                            <a href="/en">Make a card</a>
-                            <a href="/en/library" data-platform hidden>Library</a>
-                            <a href="/en/my-filter" data-platform hidden>My filter</a>
-                            <a href="/en/guide">Guide</a>
-                            <a href="/en/about" aria-current="page">About</a>
-                        </nav>
-                    </details>
+    <div class="fx-wrap">
+    <header class="topbar fx">
+        <div class="fx-row">
+            <div class="fx-brand">
+                <a href="/en" class="fx-home"><img src="/assets/LOGO.png" alt="CCCC" class="brand-logo"></a>
+                <div class="brand-meta">
+                    <div class="brand-ar"><span>Conservative Classification</span> <span>of Creative Content</span></div>
+                    <div class="fx-url">MUHAFID.COM</div>
                 </div>
             </div>
-            <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span><span class="fx-end">NO ACCOUNT NEEDED</span></div>
-        </header>
+            <nav class="fx-nav" aria-label="Main">
+                <a href="/en/library" data-platform hidden>Library</a>
+                <a href="/en/my-filter" data-platform hidden>My filter</a>
+                <a href="/en/guide">Guide</a>
+                <a href="/en/about" aria-current="page">About</a>
+            </nav>
+            <div class="fx-keys">
+                <a class="fx-cta" href="/en">Make a card</a>
+                <a class="fx-key" href="/en/library?search=1" data-platform hidden aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+                <a class="fx-key fx-lang" href="/about" lang="ar" hreflang="ar" title="العربية">ع</a>
+                <details class="fx-menu">
+                    <summary class="fx-key" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                    <nav class="fx-sheet" aria-label="Main">
+                        <a href="/en">Make a card</a>
+                        <a href="/en/library" data-platform hidden>Library</a>
+                        <a href="/en/my-filter" data-platform hidden>My filter</a>
+                        <a href="/en/guide">Guide</a>
+                        <a href="/en/about" aria-current="page">About</a>
+                    </nav>
+                </details>
+            </div>
+        </div>
+        <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span></div>
+    </header>
+    </div>
+    <div class="about-shell">
 
         <main class="about">
             <h1>About</h1>

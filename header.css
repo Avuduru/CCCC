@@ -33,6 +33,8 @@
     margin-bottom: 7px;
 }
 .topbar.fx::before { display: none; }
+/* The same frame on every page (the tool page's .app-shell has the same width and padding) */
+.fx-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
 .fx-row { display: flex; align-items: stretch; min-height: 56px; }
 
 /* Logo + name */
@@ -86,7 +88,6 @@
     font-family: var(--font-en); font-size: 10px; letter-spacing: 0.02em; color: var(--fx-strip-ink);
     direction: ltr; white-space: nowrap; overflow: hidden;
 }
-.fx-spec .fx-end { margin-left: auto; }
 .fx-led { display: inline-block; width: 7px; height: 7px; background: var(--fx-strip-ink); margin-right: 6px; animation: fx-blink 1.6s steps(1) infinite; }
 
 /* Phone menu (hidden on wider screens) */
@@ -124,8 +125,8 @@
     .fx-keys { gap: 6px; padding: 0 8px; }
     .fx-key { height: 32px; min-width: 32px; }
     .fx-spec { font-size: 8.5px; gap: 10px; padding: 3px 10px; }
+    .fx-wrap { padding: 0; }
     /* Library, work and my-filter pages have the tab bar at the bottom: no menu or card button up here */
-    .wp-body .topbar.fx { margin: 10px 5px 12px 0; }
     .wp-body .fx-menu, .wp-body .fx-cta { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

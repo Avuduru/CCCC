@@ -694,12 +694,13 @@ function wpShell(array $o)
     <link rel="stylesheet" href="<?= wpAsset($css) ?>">
 <?php endforeach; ?>
     <link rel="stylesheet" href="<?= wpAsset('/header.css') ?>">
+    <script src="<?= wpAsset('/js/zoom.js') ?>"></script>
 <?php foreach ($o['js'] ?? [] as $js): ?>
     <script type="module" src="<?= wpAsset($js) ?>"></script>
 <?php endforeach; ?>
 </head>
 <body class="wp-body">
-    <div class="wp-shell">
+    <div class="fx-wrap">
         <header class="topbar fx">
             <div class="fx-row">
                 <div class="fx-brand">
@@ -729,8 +730,10 @@ function wpShell(array $o)
                     </details>
                 </div>
             </div>
-            <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span><span class="fx-end">NO ACCOUNT NEEDED</span></div>
+            <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span></div>
         </header>
+    </div>
+    <div class="wp-shell">
 <?php
     $top = ob_get_clean();
     ob_start();

@@ -65,7 +65,6 @@
            (inline-start/end), so the English page mirrors without extra rules. */
         html { scroll-behavior: smooth; }
         body { background: var(--ink-1); }
-        .guide-topbar-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
 
         /* One spacing scale for the whole page */
         .g-page { --gap: 16px; --pad: 22px; --r: 16px; max-width: 1180px; margin: 0 auto; padding: 0 28px 72px; }
@@ -442,7 +441,6 @@
         @media (max-width: 760px) {
             .g-page { --pad: 18px; padding: 0 16px 56px; }
             .g-steps, .g-sides, .g-cols, .g-special-list { grid-template-columns: 1fr; }
-            .guide-topbar-wrap { padding: 12px 12px 0; }
             .g-hero { padding: 28px 0 16px; grid-template-columns: 1fr; }
             .g-hero h1 { font-size: 42px; }
             .g-intro { font-size: 16.5px; }
@@ -480,7 +478,7 @@
 </head>
 
 <body>
-<div class="guide-topbar-wrap">
+<div class="fx-wrap">
     <header class="topbar fx">
         <div class="fx-row">
             <div class="fx-brand">
@@ -512,7 +510,7 @@
                 </details>
             </div>
         </div>
-        <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span><span class="fx-end">NO ACCOUNT NEEDED</span></div>
+        <div class="fx-spec" aria-hidden="true"><span><i class="fx-led"></i>MUHAFID.COM</span><span>V1.0</span></div>
     </header>
 </div>
 

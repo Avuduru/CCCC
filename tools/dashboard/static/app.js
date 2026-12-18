@@ -457,6 +457,61 @@ function render(data) {
   renderPages(data);
 }
 
+// Books to check: a visitor entered a book by hand; the site found a likely match but isn't sure.
+// Yes = it's that book (the work becomes that book) · No = not this one (the site keeps looking).
+const SOURCE_NAMES = { hardcover: 'Hardcover', google: 'Google Books', openlibrary: 'Open Library', goodreads: 'Goodreads' };
+async function loadBooks() {
+  const box = $('#books-box');
+  let d;
+  try {
+    const r = await fetch('/api/books');
+    d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+  } catch (e) {
+    box.classList.remove('hidden');
+    $('#books').innerHTML = `<li class="empty">Couldn't load: ${esc(e.message)}</li>`;
+    return;
+  }
+  const rows = d.unsure || [];
+  box.classList.toggle('hidden', !!d.off || !rows.length);
+  $('#books').innerHTML = rows.map((b) => {
+    const f = b.found || {};
+    const note = !f.title ? "Couldn't read this book right now. Try again later, or press No."
+      : f.taken ? 'This book already has its own page. Yes marks the two as the same book (joined later).' : '';
+    return `<li data-id="${b.work_id}">
+      <div class="side"><small>Typed</small><b dir="auto">${esc(b.typed)}</b>
+        <small>${b.raters} rating${b.raters === 1 ? '' : 's'}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">their link</a>` : ''}</small></div>
+      <div class="to">→</div>
+      <div class="side found">${f.cover ? `<img src="${esc(f.cover)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '<span class="nocover"></span>'}
+        <div><small>Found on ${esc(SOURCE_NAMES[f.source] || f.source || '?')}</small>
+          ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" dir="auto"><b>${esc(f.title || f.id)}</b></a>` : `<b dir="auto">${esc(f.title || f.id)}</b>`}
+          <small dir="auto">${esc([f.author, f.year].filter(Boolean).join(' · '))}</small>
+          ${note ? `<em>${esc(note)}</em>` : ''}</div></div>
+      <div class="btns"><button class="yes" data-a="yes">Yes, same book</button><button class="no" data-a="no">No</button></div>
+    </li>`;
+  }).join('');
+}
+$('#books').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const li = btn.closest('li');
+  li.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  btn.textContent = 'Saving…';
+  try {
+    const r = await fetch('/api/books/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ work_id: Number(li.dataset.id), answer: btn.dataset.a }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    li.classList.add('done');
+    li.querySelector('.btns').textContent = { 'linked (owner)': 'Linked ✓', rejected: 'Looking further', 'confirm failed': "Couldn't read it: still here" }[d.result]
+      || (String(d.result).startsWith('duplicate') ? 'Marked as the same book' : 'Saved');
+    setTimeout(loadBooks, 2500);
+  } catch (err) {
+    li.querySelector('.btns').textContent = 'Failed: ' + err.message;
+    setTimeout(loadBooks, 4000);
+  }
+});
+
 document.querySelectorAll('#ranges button').forEach((btn) => {
   btn.classList.toggle('on', btn.dataset.r === range);
   btn.addEventListener('click', () => {
@@ -473,7 +528,9 @@ setInterval(() => {
   if (countdown === 0) load();
 }, 1000);
 setInterval(renderHealth, 2 * 60 * 1000);
+setInterval(loadBooks, 10 * 60 * 1000);   // the site looks them up once a day: no need to ask often
 window.addEventListener('resize', () => { if (lastData) { d3.select('#map').selectAll('svg').remove(); renderMap(lastData); } });
 
 load();
 renderHealth();
+loadBooks();

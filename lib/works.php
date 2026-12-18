@@ -39,13 +39,18 @@ function normTitle($s)
     return mb_substr(trim($s), 0, 500, 'UTF-8');
 }
 
-/** Whose id this is: anilist, kitsu, mal, tmdb, rawg, openlibrary or manual (same as 002's CASE). */
+/** Whose id this is: anilist, kitsu, mal, tmdb, rawg, openlibrary, hardcover, google, goodreads or manual
+ *  (002's CASE gave the ids that existed then; book ids from 12-2026 come from lib/books.php). */
 function workSourceName($type, $cid)
 {
     if ($type === 'anime' || $type === 'manga') {
         return preg_match('/^(anilist|kitsu|mal):/', $cid, $m) ? $m[1] : 'mal';
     }
-    return ['movie' => 'tmdb', 'tv' => 'tmdb', 'game' => 'rawg', 'book' => 'openlibrary'][$type] ?? 'manual';
+    if ($type === 'book') {
+        require_once __DIR__ . '/books.php';
+        return bookSourceName($cid);   // hardcover, google, goodreads or openlibrary
+    }
+    return ['movie' => 'tmdb', 'tv' => 'tmdb', 'game' => 'rawg'][$type] ?? 'manual';
 }
 
 /**

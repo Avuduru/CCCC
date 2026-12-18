@@ -9,8 +9,9 @@ Pulls three sources and serves one page that refreshes itself every minute:
 Standard library only (Python 3.9+). Config comes from dash.env next to this file (or the file
 named by $DASH_ENV): GOATCOUNTER_API_KEY (required), GOATCOUNTER_CODE (default kureiji),
 SITE (default https://muhafid.com), BIND (default 0.0.0.0), PORT (default 8090),
-TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID and/or NTFY_TOPIC (phone alerts; empty = off), ALERT_TZ (default America/New_York), HEARTBEAT_HOUR (default 9).
-The key is only ever sent to GoatCounter; it never reaches the browser or the logs.
+TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID and/or NTFY_TOPIC (phone alerts; empty = off), ALERT_TZ (default America/New_York), HEARTBEAT_HOUR (default 9),
+OWNER_KEY (the same value as on CranL: "Books to check", empty = that box is off).
+The keys are only ever sent to GoatCounter / the site; they never reach the browser or the logs.
 """
 import concurrent.futures as cf
 import json
@@ -51,6 +52,7 @@ SITE = CONF.get('SITE', 'https://muhafid.com').rstrip('/')
 BIND = CONF.get('BIND', '0.0.0.0')
 PORT = int(CONF.get('PORT', '8090'))
 UA = 'cccc-dash/1.0 (home dashboard)'
+OWNER_KEY = CONF.get('OWNER_KEY', '')
 
 RANGES = {  # name -> (length, GoatCounter grouping)
     '24h': (timedelta(hours=24), 'hour'),
@@ -99,6 +101,26 @@ def site_stats():
     if status != 200:
         raise SourceError(f'site stats: HTTP {status}')
     return json.loads(body)
+
+
+def site_books(answer=None):
+    """Hand-entered books the site isn't sure about (proxy.php type=book_check), or send a yes/no for one."""
+    if len(OWNER_KEY) < 32:
+        return 200, {'off': True}
+    h = {'X-Owner-Key': OWNER_KEY}
+    data = None
+    if answer is not None:
+        h['Content-Type'] = 'application/json'
+        data = json.dumps(answer).encode()
+    status, body, _, _ = fetch(f'{SITE}/proxy.php?type=book_check', headers=h, data=data,
+                               method='POST' if data else 'GET', timeout=60)
+    try:
+        out = json.loads(body)
+    except ValueError:
+        out = {'error': f'HTTP {status}'}
+    if status == 404:
+        out = {'error': 'The site refused the key: OWNER_KEY must match the one in CranL (and that version must be live)'}
+    return status, out
 
 
 def iso(dt):
@@ -219,7 +241,37 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({'error': type(e).__name__}, 502)
         if path == '/api/health':
             return self.send_json(MONITOR.snapshot())
+        if path == '/api/books':
+            try:
+                status, out = site_books()
+                return self.send_json(out, 200 if status == 200 else 502)
+            except Exception as e:
+                return self.send_json({'error': type(e).__name__}, 502)
         self.send(404, b'Not found', 'text/plain; charset=utf-8')
+
+    def do_POST(self):
+        # Only "Books to check" answers. Another website open in the same browser can't press these
+        # buttons: it can't send a JSON body without asking first (this server never says yes), and its
+        # Origin wouldn't match.
+        if urllib.parse.urlsplit(self.path).path != '/api/books/answer':
+            return self.send(404, b'Not found', 'text/plain; charset=utf-8')
+        origin = self.headers.get('Origin')
+        if (self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json'
+                or (origin and urllib.parse.urlsplit(origin).netloc != self.headers.get('Host'))):
+            return self.send_json({'error': 'refused'}, 403)
+        try:
+            n = min(int(self.headers.get('Content-Length') or 0), 1024)
+            body = json.loads(self.rfile.read(n) or b'{}')
+            wid, ans = int(body.get('work_id', 0)), body.get('answer')
+        except (ValueError, TypeError, AttributeError):
+            return self.send_json({'error': 'bad request'}, 400)
+        if wid < 1 or ans not in ('yes', 'no'):
+            return self.send_json({'error': 'bad request'}, 400)
+        try:
+            status, out = site_books({'work_id': wid, 'answer': ans})
+            return self.send_json(out, status if status in (200, 400, 409) else 502)
+        except Exception as e:
+            return self.send_json({'error': type(e).__name__}, 502)
 
     def log_message(self, format, *args):  # quiet: only errors reach the journal
         if args and str(args[1] if len(args) > 1 else '').startswith(('4', '5')):

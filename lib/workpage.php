@@ -261,7 +261,8 @@ function wpText($en)
             'volumes' => 'Volumes', 'published' => 'Published', 'authors' => 'Author', 'released' => 'Released', 'runtime' => 'Runtime',
             'directors' => 'Director', 'countries' => 'Country', 'seasons' => 'Seasons', 'networks' => 'Network',
             'creators' => 'Created by', 'platforms' => 'Platforms', 'developers' => 'Developer', 'publishers' => 'Publisher',
-            'playtime' => 'Average playtime', 'first_published' => 'First published', 'pages' => 'Pages'],
+            'playtime' => 'Average playtime', 'first_published' => 'First published', 'pages' => 'Pages', 'language' => 'Language'],
+        'lang_names' => ['ar' => 'Arabic', 'en' => 'English'],
         'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         'min' => '{n} min', 'hm' => '{h}h {m}m', 'hours' => 'about {n} hours', 'now' => 'now', 'sep' => ', ',
         'codes' => [
@@ -318,7 +319,8 @@ function wpText($en)
             'volumes' => 'المجلدات', 'published' => 'النشر', 'authors' => 'المؤلف', 'released' => 'تاريخ الصدور', 'runtime' => 'المدة',
             'directors' => 'الإخراج', 'countries' => 'البلد', 'seasons' => 'المواسم', 'networks' => 'القناة',
             'creators' => 'من إنشاء', 'platforms' => 'المنصات', 'developers' => 'المطوّر', 'publishers' => 'الناشر',
-            'playtime' => 'متوسط مدة اللعب', 'first_published' => 'أول نشر', 'pages' => 'الصفحات'],
+            'playtime' => 'متوسط مدة اللعب', 'first_published' => 'أول نشر', 'pages' => 'الصفحات', 'language' => 'اللغة'],
+        'lang_names' => ['ar' => 'العربية', 'en' => 'الإنجليزية'],
         'months' => ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
         'min' => '{n} دقيقة', 'hm' => '{h} س {m} د', 'hours' => 'نحو {n} ساعة', 'now' => 'الآن', 'sep' => '، ',
         'codes' => [
@@ -366,6 +368,10 @@ function wpSource($type, $cid)
         case 'tmdb': return ['TMDB', "https://www.themoviedb.org/$type/" . rawurlencode($num)];
         case 'rawg': return ['RAWG', 'https://rawg.io/games/' . rawurlencode($cid)];
         case 'openlibrary': return ['Open Library', 'https://openlibrary.org' . (preg_match('#^/works/OL\d+W$#', $cid) ? $cid : '')];
+        // Hardcover's address uses the book's slug (kept in the details' url); the site's front page otherwise
+        case 'hardcover': return ['Hardcover', 'https://hardcover.app'];
+        case 'google': return ['Google Books', 'https://books.google.com/books?id=' . rawurlencode($num)];
+        case 'goodreads': return ['Goodreads', 'https://www.goodreads.com/book/show/' . rawurlencode($num)];
     }
     return null;
 }
@@ -458,6 +464,8 @@ function wpFacts($type, array $f, array $t)
             $add('authors', !empty($f['authors']) ? $list($f['authors']) : null);
             $add('first_published', $f['first_published'] ?? null);
             $add('pages', $f['pages'] ?? null);
+            $add('publishers', !empty($f['publishers']) ? $list($f['publishers']) : null);
+            $add('language', !empty($f['language']) ? ($t['lang_names'][$f['language']] ?? $f['language']) : null);
             break;
     }
     return $rows;

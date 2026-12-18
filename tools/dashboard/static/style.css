@@ -150,3 +150,30 @@ main { padding: 20px 28px 10px; display: flex; flex-direction: column; gap: 18px
 .sent li .when { color: var(--faint); font: 11px var(--mono); }
 .sent li .msg { flex-basis: 100%; color: var(--dim); font: 12px var(--mono); white-space: pre-line; }
 .sent li.empty { color: var(--faint); background: none; border: 0; padding: 0; }
+
+/* Books to check */
+.books { margin-bottom: 18px; border-color: color-mix(in srgb, var(--yellow) 45%, var(--line)); }
+.books-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.books-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto; gap: 14px; align-items: center;
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+.books-list li.empty { display: block; color: var(--faint); }
+.books-list li.done { opacity: .6; }
+.books-list .side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.books-list .side small { color: var(--faint); font: 11px var(--mono); }
+.books-list .side b { font-weight: 600; overflow-wrap: anywhere; }
+.books-list .side a { color: var(--text); text-decoration: none; }
+.books-list .side a:hover b { text-decoration: underline; }
+.books-list .side.found { flex-direction: row; gap: 12px; align-items: center; }
+.books-list .side.found > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.books-list .side em { color: var(--orange); font-style: normal; font-size: 12px; }
+.books-list img, .books-list .nocover { width: 44px; height: 66px; object-fit: cover; border-radius: 4px; flex: none; background: var(--ink-4); }
+.books-list .to { color: var(--faint); font: 18px var(--mono); }
+.books-list .btns { display: flex; gap: 8px; color: var(--dim); font: 12px var(--mono); }
+.books-list button { font: 600 12px var(--sans); border-radius: 8px; padding: 8px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--ink-4); color: var(--text); }
+.books-list button.yes { background: var(--acc); color: #0b0d11; border-color: var(--acc); }
+.books-list button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 760px) {
+  .books-list li { grid-template-columns: 1fr; gap: 10px; }
+  .books-list .to { display: none; }
+}
+.books-list .side > *, .books-list .side.found > div > * { text-align: left; }

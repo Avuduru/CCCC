@@ -96,7 +96,9 @@ function logClassification(action) {
                 action: action,
                 // "Did you finish it?" and "the work is free of every category" (lib/community.php)
                 finished: state.finished === 'ongoing' ? 'ongoing' : state.finished === true ? 'yes' : state.finished === false ? 'no' : null,
-                clean_confirmed: !!state.checkedClean
+                clean_confirmed: !!state.checkedClean,
+                // A book entered by hand from the book search: looked up again daily (book_waiting)
+                ...(state.type === 'manual' && state.manualKind === 'book' ? { manual_kind: 'book', book_link: state.bookLink || '' } : {})
             })
         }).then(r => {
             // Health signal (anonymous count, see analytics.js): a server error means saving is broken;

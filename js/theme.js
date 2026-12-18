@@ -17,6 +17,8 @@
     function current() { return saved() || (mq && mq.matches ? 'day' : 'night'); }
 
     apply(current());
+    // The library home's shelves switch (js/library.js), read here too so the page paints in the visitor's pick
+    try { if (localStorage.getItem('cccc-lib-view') === 'type') root.setAttribute('data-lib', 'type'); } catch (e) { /* default */ }
     document.addEventListener('DOMContentLoaded', function () { apply(current()); });
     if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!saved()) apply(current()); });
 

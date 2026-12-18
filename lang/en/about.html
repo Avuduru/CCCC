@@ -75,6 +75,12 @@
         .g-moral  { --c: #ff6b6b; --cb: rgba(255,90,90,0.10);   --cl: rgba(255,90,90,0.45); }
         .g-games  { --c: #34d0b8; --cb: rgba(52,208,184,0.10);  --cl: rgba(52,208,184,0.45); }
         .g-exc    { --c: #c8ff5e; --cb: rgba(200,255,94,0.10);  --cl: rgba(200,255,94,0.45); }
+        /* Day: the same hues, deep enough to read on paper */
+        html[data-theme="day"] .g-levels { --c: #a64f05; }
+        html[data-theme="day"] .g-belief { --c: #6b3fc4; }
+        html[data-theme="day"] .g-moral  { --c: #b42318; }
+        html[data-theme="day"] .g-games  { --c: #0b7d6f; }
+        html[data-theme="day"] .g-exc    { --c: var(--acc-ink); --cb: rgba(63,90,12,0.08); --cl: rgba(63,90,12,0.4); }
         .cl-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; font-family: var(--font-body); font-size: 15px; color: var(--text-1); }
         .cl-legend span { display: inline-flex; align-items: center; gap: 7px; }
         .cl-legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--c); display: inline-block; }

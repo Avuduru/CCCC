@@ -65,16 +65,16 @@
 .wp-flag-name { grid-column: 2; grid-row: 1; align-self: end; font-size: 20px; font-weight: 700; line-height: 1.2; }
 .wp-flag-pct { grid-column: 2; grid-row: 2; align-self: start; font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
 .wp-flag-level { grid-column: 3; grid-row: 1 / span 2; padding: 3px 11px; border-radius: 999px; font-size: 16px; font-weight: 700; white-space: nowrap; }
-.wp-l1 .wp-flag-level { color: var(--accent-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
-.wp-l2 .wp-flag-level { color: var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
-.wp-l3 .wp-flag-level { color: var(--accent-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
-.wp-disputed .wp-flag-level { color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
+.wp-l1 .wp-flag-level { color: var(--tx-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
+.wp-l2 .wp-flag-level { color: var(--tx-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
+.wp-l3 .wp-flag-level { color: var(--tx-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
+.wp-disputed .wp-flag-level { color: var(--tx-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
 .wp-disputed img { opacity: .4; }
 .wp-flag.wp-l1 { border-color: color-mix(in srgb, var(--accent-red) 40%, var(--line)); }
-.wp-flag-level.wp-l1 { color: var(--accent-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
-.wp-flag-level.wp-l2 { color: var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
-.wp-flag-level.wp-l3 { color: var(--accent-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
-.wp-flag-level.wp-disputed { color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
+.wp-flag-level.wp-l1 { color: var(--tx-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
+.wp-flag-level.wp-l2 { color: var(--tx-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
+.wp-flag-level.wp-l3 { color: var(--tx-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
+.wp-flag-level.wp-disputed { color: var(--tx-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
 /* A level only from raters who didn't finish: dashed, like the card's «تصنيف أولي» pill */
 .wp-partial .wp-flag-level, .wp-flag-level.wp-dash { background: transparent; border: 2px dashed currentColor; padding: 1px 9px; }
 .wp-partial-note { color: var(--text-2); }

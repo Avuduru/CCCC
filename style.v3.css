@@ -1329,3 +1329,57 @@ body {
 .soft-check-btns { display: flex; gap: 10px; justify-content: flex-end; }
 .soft-check-btns button { font: 600 14px var(--font-ar); padding: 8px 14px; border-radius: 4px; cursor: pointer; border: 1px solid var(--line-bright); background: var(--ink-3); color: var(--text-0); }
 .soft-check-btns .sc-back { background: var(--acc); color: var(--ink-0); border-color: var(--acc-dim); }
+
+/* ───────────────── Control panel polish (desktop) — owner 12-17 ─────────────────
+   Same layout, tidied to match the header: one section-head style for all four parts,
+   every control 40px tall with an 8px radius, the categories as keys (no box around them),
+   "did you finish it" and the badges as rows split by hairlines, and the note as one slim
+   line. Phones keep their own layout (phone.css). */
+.search-prompt { display: inline-flex; align-items: center; }
+/* Name + rating boxes: a column flex item with flex: 1 and no room collapsed them to 22px */
+.cl-field .search-wrapper { flex: none; }
+@media (min-width: 641px) {
+    .top-controls { --drop: #4d6b14; gap: 16px; padding: 16px; border-radius: 10px; }
+    /* Section heads: one style for all four (lime pixel + name, hairline under) */
+    .section-head, .ratings-head { padding-bottom: 7px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+    .kicker { font-family: var(--font-ar); font-size: 15px; font-weight: 700; color: var(--text-1); text-transform: none; gap: 7px; }
+    .kicker-dot { width: 7px; height: 7px; box-shadow: none; }
+    .kicker-dot-warn { background: var(--acc); box-shadow: none; }
+    .ratings-section { border-top: 0; padding-top: 0; gap: 10px; }
+    .ratings-head .kicker { order: -1; }
+    .ratings-title { font-size: 17px; color: var(--acc); }
+    /* One height (40px) and one radius (8px) for every control */
+    .control-label { font-size: 17px; min-width: 88px; }
+    .orientation-selector { flex: 1; display: grid; grid-template-columns: 1fr 1fr; background: var(--ink-1); border: 1px solid var(--line-bright); border-radius: 8px; padding: 3px; gap: 3px; }
+    .orient-btn { height: 32px; justify-content: center; border-radius: 6px; font-size: 16px; }
+    .orient-btn.active { background: var(--acc); color: var(--ink-0); box-shadow: none; }
+    .dropdown-toggle { height: 40px; padding: 0 12px; border-radius: 8px; background: var(--ink-1); }
+    .dropdown-menu { border-radius: 8px; }
+    .search-wrapper { height: 40px; border-radius: 8px; background: var(--ink-1); }
+    .search-wrapper:focus-within { border-color: var(--acc); box-shadow: 3px 3px 0 var(--drop); }
+    .search-hint { border-radius: 5px; }
+    /* Categories: keys, no box around them */
+    .tags-cloud { padding: 0; background: none; border: 0; gap: 6px; }
+    .category-tag { border-radius: 7px; padding: 7px 10px 7px 9px; font-size: 16px; color: var(--text-0); transition: transform .08s, box-shadow .08s, border-color .08s; }
+    .category-tag:hover { background: var(--ink-3); border-color: var(--acc); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--drop); }
+    .rating-bar-container { border-radius: 6px; }
+    /* Did you finish it + badges: rows divided by hairlines, not boxes */
+    .finish-row { margin: 0; padding: 10px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .finish-row.needs-answer { padding: 10px; border-radius: 8px; }
+    .finish-seg { border-radius: 8px; border-color: var(--line-bright); }
+    .finish-seg button { height: 32px; background: var(--ink-1); }
+    .toggles-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .toggle-badge { flex: 1 1 auto; justify-content: center; gap: 7px; padding: 0 6px; height: 36px; border: 1px solid var(--line-bright); border-radius: 8px; background: var(--ink-1); }
+    .toggle-badge:hover { border-color: var(--text-3); background: var(--ink-1); }
+    .toggle-badge span:not(.toggle-square) { font-size: 14.5px; color: var(--text-1); }
+    .toggle-square { width: 12px; height: 12px; border-radius: 3px; background: transparent; border: 1.5px solid var(--text-2); }
+    .toggle-square::after { display: none; }
+    .toggle-badge.active { border-color: var(--acc); background: var(--acc-deep); }
+    .toggle-badge.active span:not(.toggle-square) { color: var(--acc); }
+    .toggle-badge.active .toggle-square { background: var(--acc); border-color: var(--acc); box-shadow: none; }
+    /* The note: one slim line with an orange edge */
+    .warning-text { margin-top: 0; text-align: start; padding: 9px 12px; border: 0; border-inline-start: 3px solid var(--accent-orange);
+        border-radius: 8px; border-start-start-radius: 0; border-end-start-radius: 0; background: rgba(255, 154, 60, 0.07); font-size: 14.5px; line-height: 1.45; }
+    .warning-text br { display: none; }
+    .warn-prefix { font-family: var(--font-ar); font-size: 15px; letter-spacing: 0; margin-inline-end: 4px; margin-left: 0; }
+}

@@ -1,20 +1,33 @@
-/* ───────────────── Header "F" (cartridge), night theme — owner 12-17 ─────────────────
-   One header for every page: a lime label with a hard black outline and an offset shadow.
-   The dark "window" holds the logo and name; nav sits on the label; square keys at the end;
-   a pixel spec line underneath. Keys lift on hover and sink when pressed.
+/* ───────────────── Site header ("R3" cartridge) — owner 12-17 ─────────────────
+   One header for every page: a dark body with a lime outline and a hard offset shadow,
+   logo + name, nav after a divider, square keys at the end, and a lime pixel strip underneath.
+   Keys lift on hover and sink when pressed. Every colour is a --fx-* variable, so a day theme
+   only swaps the values (html[data-theme="day"] below).
    Logical sides only, so /en mirrors without extra rules. */
 
 .topbar.fx {
-    --fx-label: #c8ff5e;
-    --fx-label-2: #b5ec46;
-    --fx-key: #d9ff8a;
-    --fx-ink: #0b0d11;
+    --fx-body: #15181e;
+    --fx-edge: #c8ff5e;              /* outline */
+    --fx-drop: #4d6b14;              /* hard shadow */
+    --fx-text: #f2f2ee;
+    --fx-link: #e6e8e0;
+    --fx-cur: #c8ff5e;               /* current page */
+    --fx-cur-bg: transparent;
+    --fx-hover: rgba(255, 255, 255, 0.08);
+    --fx-divider: rgba(200, 255, 94, 0.35);
+    --fx-url: #c8ff5e;
+    --fx-key-bg: transparent;
+    --fx-key-fg: #c8ff5e;
+    --fx-cta-bg: #c8ff5e;
+    --fx-cta-fg: #0b0d11;
+    --fx-strip: #c8ff5e;
+    --fx-strip-ink: #0b0d11;
     display: block; padding: 0; gap: 0; flex-wrap: nowrap;
-    background: var(--fx-label);
-    border: 2.5px solid var(--fx-ink);
+    background: var(--fx-body);
+    border: 2.5px solid var(--fx-edge);
     border-radius: 12px;
-    box-shadow: 5px 5px 0 var(--fx-ink), 5px 5px 0 2.5px rgba(200, 255, 94, 0.25);
-    color: var(--fx-ink);
+    box-shadow: 5px 5px 0 var(--fx-drop);
+    color: var(--fx-text);
     overflow: visible;
     margin-right: 7px;   /* room for the shadow (it falls to the right in both directions) */
     margin-bottom: 7px;
@@ -22,25 +35,25 @@
 .topbar.fx::before { display: none; }
 .fx-row { display: flex; align-items: stretch; min-height: 56px; }
 
-/* The dark window: logo + name */
-.fx-brand {
-    display: flex; align-items: center; gap: 12px; padding: 8px 16px;
-    background: var(--fx-ink); color: var(--text-0); text-decoration: none;
-    border-start-start-radius: 9px; border-end-start-radius: 0;
-    min-width: 0;
-}
+/* Logo + name */
+.fx-brand { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-width: 0; }
+.fx-home { display: inline-flex; flex: none; }
 .fx-brand .brand-logo { height: 30px; width: auto; flex: none; }
 .fx-brand .brand-meta { gap: 3px; }
-.fx-brand .brand-ar { font-size: 21px; font-weight: 700; color: var(--text-0); }
-.fx-url { font-family: var(--font-en); font-size: 9px; letter-spacing: 0.04em; color: var(--fx-label); direction: ltr; text-align: end; }
+.fx-brand .brand-ar { font-size: 21px; font-weight: 700; color: var(--fx-text); }
+.fx-url { font-family: var(--font-en); font-size: 9px; letter-spacing: 0.04em; color: var(--fx-url); direction: ltr; text-align: end; }
 
-/* Nav on the label */
-.fx-nav { display: flex; align-items: center; gap: 2px; padding: 0 10px; min-width: 0; }
+/* Nav, after a divider */
+.fx-nav {
+    display: flex; align-items: center; gap: 2px; min-width: 0;
+    margin-block: 12px; padding-inline: 14px 10px; border-inline-start: 2px solid var(--fx-divider);
+}
 .fx-nav a {
-    font-family: var(--font-ar); font-size: 20px; font-weight: 700; color: var(--fx-ink);
+    font-family: var(--font-ar); font-size: 20px; font-weight: 700; color: var(--fx-link);
     text-decoration: none; padding: 4px 10px; border-radius: 6px; white-space: nowrap;
 }
-.fx-nav a:hover { background: rgba(11, 13, 17, 0.1); }
+.fx-nav a:hover { background: var(--fx-hover); }
+.fx-nav a[aria-current="page"] { color: var(--fx-cur); background: var(--fx-cur-bg); }
 .fx-nav a[aria-current="page"]::before {
     content: "◀"; display: inline-block; font-size: 11px; margin-inline-end: 6px; vertical-align: 2px;
     animation: fx-blink 1s steps(1) infinite;
@@ -52,29 +65,29 @@
 .fx-keys { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
 .fx-key, .fx-cta {
     display: inline-grid; place-items: center; height: 36px; min-width: 36px;
-    border: 2px solid var(--fx-ink); border-radius: 8px; background: var(--fx-key); color: var(--fx-ink);
-    box-shadow: 2px 2px 0 var(--fx-ink); text-decoration: none; cursor: pointer;
+    border: 2px solid var(--fx-edge); border-radius: 8px; background: var(--fx-key-bg); color: var(--fx-key-fg);
+    box-shadow: 2px 2px 0 var(--fx-drop); text-decoration: none; cursor: pointer;
     transition: transform .08s, box-shadow .08s;
 }
 .fx-key svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .fx-lang { font-family: var(--font-en); font-size: 11px; padding: 0 6px; }
 .fx-lang:lang(ar) { font-family: var(--font-ar); font-size: 22px; font-weight: 700; line-height: 1; }
-.fx-cta { padding: 0 14px; background: var(--fx-ink); color: var(--fx-label); font-family: var(--font-ar); font-size: 18px; font-weight: 700; white-space: nowrap; box-shadow: 2px 2px 0 rgba(11, 13, 17, 0.45); }
+.fx-cta { padding: 0 14px; background: var(--fx-cta-bg); color: var(--fx-cta-fg); font-family: var(--font-ar); font-size: 18px; font-weight: 700; white-space: nowrap; }
 .fx-cta[aria-current="page"] { display: none; }
-.fx-key:hover, .fx-cta:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--fx-ink); }
-.fx-key:active, .fx-cta:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--fx-ink); }
-.topbar.fx a:focus-visible, .topbar.fx summary:focus-visible { outline: 3px dashed var(--fx-ink); outline-offset: 2px; }
+.fx-key:hover, .fx-cta:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--fx-drop); }
+.fx-key:active, .fx-cta:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--fx-drop); }
+.topbar.fx a:focus-visible, .topbar.fx summary:focus-visible { outline: 3px dashed var(--fx-edge); outline-offset: 2px; }
 
-/* Pixel spec line */
+/* Pixel strip */
 .fx-spec {
     display: flex; align-items: center; gap: 16px; padding: 4px 16px;
-    border-top: 2.5px solid var(--fx-ink); background: var(--fx-label-2);
+    border-top: 2px solid var(--fx-edge); background: var(--fx-strip);
     border-end-start-radius: 9px; border-end-end-radius: 9px;
-    font-family: var(--font-en); font-size: 10px; letter-spacing: 0.02em; color: var(--fx-ink);
+    font-family: var(--font-en); font-size: 10px; letter-spacing: 0.02em; color: var(--fx-strip-ink);
     direction: ltr; white-space: nowrap; overflow: hidden;
 }
 .fx-spec .fx-end { margin-left: auto; }
-.fx-led { display: inline-block; width: 7px; height: 7px; background: var(--fx-ink); margin-right: 6px; animation: fx-blink 1.6s steps(1) infinite; }
+.fx-led { display: inline-block; width: 7px; height: 7px; background: var(--fx-strip-ink); margin-right: 6px; animation: fx-blink 1.6s steps(1) infinite; }
 
 /* Phone menu (hidden on wider screens) */
 .fx-menu { display: none; position: relative; }
@@ -82,12 +95,12 @@
 .fx-menu > summary::-webkit-details-marker { display: none; }
 .fx-sheet {
     position: absolute; inset-inline-end: 0; top: calc(100% + 10px); z-index: 60; min-width: 190px;
-    display: grid; padding: 6px; background: var(--fx-label); border: 2.5px solid var(--fx-ink);
-    border-radius: 10px; box-shadow: 4px 4px 0 var(--fx-ink);
+    display: grid; padding: 6px; background: var(--fx-body); border: 2.5px solid var(--fx-edge);
+    border-radius: 10px; box-shadow: 4px 4px 0 var(--fx-drop);
 }
-.fx-sheet a { font-family: var(--font-ar); font-size: 19px; font-weight: 700; color: var(--fx-ink); text-decoration: none; padding: 8px 10px; border-radius: 6px; }
-.fx-sheet a:hover, .fx-sheet a[aria-current="page"] { background: rgba(11, 13, 17, 0.12); }
-.fx-sheet [hidden] { display: none; }
+.fx-sheet a { font-family: var(--font-ar); font-size: 19px; font-weight: 700; color: var(--fx-link); text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+.fx-sheet a:hover { background: var(--fx-hover); }
+.fx-sheet a[aria-current="page"] { color: var(--fx-cur); background: var(--fx-cur-bg); }
 
 @media (max-width: 1100px) {
     .fx-brand .brand-ar { font-size: 18px; }
@@ -96,13 +109,16 @@
 @media (max-width: 900px) {
     .fx-nav, .fx-cta { display: none; }
     .fx-menu { display: block; }
+    .fx-brand { padding: 8px 12px; }
 }
 @media (max-width: 640px) {
     .topbar.fx { margin: 10px 14px 14px 10px; border-radius: 10px; }
-    .fx-row { min-height: 48px; }
-    .fx-brand { padding: 6px 10px; gap: 8px; }
+    .fx-row { min-height: 52px; }
+    .fx-brand { padding: 6px 10px; gap: 9px; }
     .fx-brand .brand-logo { height: 22px !important; }
-    .fx-brand .brand-ar { font-size: 16px; }
+    .fx-brand .brand-meta { min-width: 0; }
+    /* The full name on two lines instead of cut off */
+    .fx-brand .brand-ar { font-size: 15px; line-height: 1.05; white-space: normal; overflow: visible; text-overflow: clip; max-width: 160px; }
     .fx-url { display: none; }
     .fx-keys { gap: 6px; padding: 0 8px; }
     .fx-key { height: 32px; min-width: 32px; }

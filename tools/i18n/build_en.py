@@ -37,19 +37,40 @@ ALLOWED_ARABIC_ATTR = re.compile(r'(src|href)="/assets/icons/[^"]*"')
 # Shared by all three pages ----------------------------------------------------------
 NAME_AR = 'التصنيف المحافظ للمحتوى الإبداعي'
 NAME_EN = 'Conservative Classification of Creative Content'
+# The header splits the name in two, so phones can put each half on its own line (header.css)
+NAME_AR_2 = '<span>التصنيف المحافظ</span> <span>للمحتوى الإبداعي</span>'
+NAME_EN_2 = '<span>Conservative Classification</span> <span>of Creative Content</span>'
 FONTS_EN = ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700'
             '&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=fallback" rel="stylesheet">')
 
 HEADER_BRAND = [
-    # The small line becomes the Arabic name, the large line the English one
-    (f'<div class="brand-ar">{NAME_AR}</div>', f'<div class="brand-ar">{NAME_EN}</div>'),
-    ('<div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>',
-     f'<div class="brand-en" lang="ar" dir="rtl">{NAME_AR}</div>'),
+    (f'<div class="brand-ar">{NAME_AR_2}</div>', f'<div class="brand-ar">{NAME_EN_2}</div>'),
 ]
 
+# The site header (header.css), the same on every page; hrefs are fixed by PAGE_LINKS.
+# None = "at least once": the menu sheet repeats the links.
+HEADER_NAV = [
+    ('aria-label="التنقل"', 'aria-label="Main"', None),
+    ('data-platform hidden>المكتبة</a>', 'data-platform hidden>Library</a>', None),
+    ('data-platform hidden>فلتري</a>', 'data-platform hidden>My filter</a>', None),
+    ('>الدليل</a>', '>Guide</a>', None),
+    ('>عن المشروع</a>', '>About</a>', None),
+    ('>اصنع بطاقة</a>', '>Make a card</a>', None),
+    ('aria-label="بحث" title="بحث"', 'aria-label="Search" title="Search"', 1),
+    ('aria-label="القائمة" title="القائمة"', 'aria-label="Menu" title="Menu"', 1),
+    ('aria-label="تسجيل الدخول" title="تسجيل الدخول"', 'aria-label="Sign in" title="Sign in"', 1),
+    ('aria-label="الوضع النهاري أو الليلي" title="الوضع النهاري أو الليلي"', 'aria-label="Day or night mode" title="Day or night mode"', 1),
+]
+
+
+def header_lang(ar_path, en_path):
+    """The language link at the end of the strip: English pages link back to the Arabic one."""
+    return (f'<a class="fx-lang" href="{en_path}" lang="en" hreflang="en">English</a>',
+            f'<a class="fx-lang" href="{ar_path}" lang="ar" hreflang="ar">العربية</a>', 1)
+
 GUIDE_TEXT = {
-    'l1.stories': ('لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه: موجود في معظمه، أو من أوله إلى آخره، مثل ملابس البطلة الكاشفة، أو آلهة تظهر طوال الوقت، أو قتال دموي في كل حلقة.',
-                   "Skip every part with it and there's nothing left to follow: it's in most of it, or runs from start to end, such as the heroine's revealing outfit, gods who keep appearing, or bloody fighting in every episode."),
+    'l1.stories': ('لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه: موجود في معظمه، أو من أوله إلى آخره، مثل ملابس البطلة الكاشفة، أو آلهة تظهر طوال الوقت، أو قتل دموي لا تفهم القصة دون مشاهده.',
+                   "Skip every part with it and there's nothing left to follow: it's in most of it, or runs from start to end, such as the heroine's revealing outfit, gods who keep appearing, or bloody killing you can't follow the story without."),
     'l1.games': ('لا تستطيع إنهاء اللعبة دونه: يتكرر في المهمات الرئيسية، أو هو جزء من أسلوب اللعب الأساسي، أو من مظهر الشخصية التي تلعب بها، أو تقابله في كل مكان في العالم المفتوح.',
                  "You can't finish the game without it: in the main missions again and again, in the core gameplay, in the look of the character you play, or everywhere in the open world."),
     'l1.mech': ('اللعبة مبنية عليها: الشخصيات أو التقدم أو القوة أو المظاهر تأتي منها في الأساس.',
@@ -141,12 +162,9 @@ def common_head():
 def index_rules():
     r = [
         ('<link\n        href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback"\n        rel="stylesheet">', FONTS_EN, 1),
-        (f'<h1 class="brand-ar">{NAME_AR}</h1>', f'<h1 class="brand-ar">{NAME_EN}</h1>', 1),   # the tool page's main heading
-        HEADER_BRAND[1] + (1,),
-        ('<a class="status-about" href="/en" lang="en" hreflang="en">English</a>', '<a class="status-about" href="/" lang="ar" hreflang="ar">العربية</a>', 1),
-        ('<a class="status-about" href="about">عن المشروع</a>', '<a class="status-about" href="/en/about">About</a>', 1),
-        ('<a class="status-about" href="library" data-platform hidden>المكتبة</a>', '<a class="status-about" href="/en/library" data-platform hidden>Library</a>', 1),
-        ('<span class="status-text">الإصدار 1.0</span>', '<span class="status-text">Version 1.0</span>', 1),
+        (f'<h1 class="brand-ar">{NAME_AR_2}</h1>', f'<h1 class="brand-ar">{NAME_EN_2}</h1>', 1),   # the tool page's main heading
+        *HEADER_NAV,
+        header_lang('/', '/en'),
         ('<!-- Phones: the guide comes first (phone.css); desktop keeps the تنبيه box below -->', '<!-- Phones: the guide comes first (phone.css); desktop keeps the Note box below -->', 1),
         ('<span class="guide-panel-text">دليل التصنيف المحافظ</span>', '<span class="guide-panel-text">Rating guide</span>', 1),
         ('<path d="M10 3 5 8l5 5"/>', '<path d="M6 3l5 5-5 5"/>', 1),   # chevron points forward (right)
@@ -197,8 +215,6 @@ def index_rules():
         ('<span class="warn-prefix">تنبيه!</span>', '<span class="warn-prefix">Note</span>', 1),
         ('قبل تصنيف أي عمل، اقرأ:', 'Before you rate a work, read:', 1),
         ('<a href="#" id="open-info-modal">دليل التصنيف المحافظ</a>', '<a href="#" id="open-info-modal">Rating guide</a>', 1),
-        ('<a class="phone-about-link" href="about">عن المشروع</a>', '<a class="phone-about-link" href="/en/about">About</a>', 1),
-        ('<a class="phone-about-link" href="library" data-platform hidden>المكتبة</a>', '<a class="phone-about-link" href="/en/library" data-platform hidden>Library</a>', 1),
         ('<a class="phone-about-link" href="/en" lang="en" hreflang="en">English</a>', '<a class="phone-about-link" href="/" lang="ar" hreflang="ar">العربية</a>', 1),
         ('<span class="kicker-dot"></span>معاينة البطاقة</span>', '<span class="kicker-dot"></span>Card preview</span>', 1),
         ('id="ratio-meta">16:9 · جاهزة للتصدير</span>', 'id="ratio-meta">16:9 · ready to export</span>', 1),
@@ -254,8 +270,8 @@ def about_rules():
          '<!-- Headings use the site\'s own Handjet files (style.v3.css); paragraphs use IBM Plex Sans (ltr.css) -->', 1),
         ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">', FONTS_EN, 1),
         *[(a, b, 1) for a, b in HEADER_BRAND],
-        ('<a class="about-lang" href="/en/about" lang="en" hreflang="en">English</a>', '<a class="about-lang" href="/about" lang="ar" hreflang="ar">العربية</a>', 1),
-        ('<a class="about-back" href="./">→ العودة إلى الأداة</a>', '<a class="about-back" href="/en">← Back to the tool</a>', 1),
+        *HEADER_NAV,
+        header_lang('/about', '/en/about'),
         ('<h1>عن المشروع</h1>', '<h1>About</h1>', 1),
         ('<p class="lead">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح للمتابعين والمراجعين وصناع المحتوى، ولأي جهة أخرى، تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري.</p>',
          '<p class="lead">CCCC (Conservative Classification of Creative Content) lets viewers, reviewers, creators and anyone else rate creative works by what they contain, not by age.</p>', 1),
@@ -285,6 +301,11 @@ def about_rules():
          '<p>Titles, details and images come from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> (movies and TV), <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>, <a href="https://www.steamgriddb.com" target="_blank" rel="noopener">SteamGridDB</a> and <a href="https://howlongtobeat.com" target="_blank" rel="noopener">HowLongToBeat</a> (games), <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> and <a href="https://kitsu.io" target="_blank" rel="noopener">Kitsu</a> (anime and manga), and <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a> (books). This product uses the TMDB API but is not endorsed or certified by TMDB.</p>', 1),
         # Changelog: add each new entry's English here, matching the Arabic in about.html
         ('<h2>سجل التغييرات</h2>', '<h2>Changelog</h2>', 1),
+        # ('<span class="cl-upd">حُدِّث في ', '<span class="cl-upd">updated ', 1),  # unused since 12-17 (one dated v3 entry)
+        # Folded versions (12-17): each summary row says how many changes it holds; update these with the Arabic
+                ('<span class="cl-n">15 تغييرا</span>', '<span class="cl-n">15 changes</span>', 1),
+        ('<span class="cl-n">6 تغييرات</span>', '<span class="cl-n">6 changes</span>', 1),
+        ('<span class="cl-n">الإصدار الأول</span>', '<span class="cl-n">First release</span>', 1),
         ('<p>نسجّل هنا كل تغيير في دليل التصنيف يغيّر معنى التصنيف. ويُحفظ مع كل تصنيف رقم إصدار الدليل الذي صُنِّف وفقه، فلا تختلط التصنيفات القديمة بالجديدة.</p>',
          '<p>Every change to the rating guide that changes what a rating means is listed here. Each rating is saved with the version of the guide it was made under, so older and newer ratings never get mixed up.</p>', 1),
         ('<span class="g-levels"><i></i>الدرجات</span>',
@@ -322,7 +343,7 @@ def about_rules():
         ('<span class="cl-tag">سحر</span>',
          '<span class="cl-tag">Magic</span>', 1),
         ('<span class="cl-tag">شذوذ</span>',
-         '<span class="cl-tag">LGBTQ+ themes</span>', 1),
+         '<span class="cl-tag">LGBTQ+ themes</span>', 2),
         ('<span class="cl-tag">إدمانيات</span>',
          '<span class="cl-tag">Addictive design</span>', 1),
         ('<span class="cl-tag">تبذير</span>',
@@ -331,24 +352,26 @@ def about_rules():
          '<span class="cl-tag">Gambling</span>', 1),
         ('<span class="cl-tag">صياغة</span>',
          '<span class="cl-tag">Wording</span>', 1),
-        ("<span class=\"cl-txt\">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span>",
-         "<span class=\"cl-txt\">Items under \"Doesn't count\" that belong to another category now say so (\"→ count under Vices\"), and the category name opens it. No category's meaning changed.</span>", 1),
-        ("<span class=\"cl-txt\">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله.</span>",
-         "<span class=\"cl-txt\">A new section at the top of the guide: how to mark categories, what to do when unsure (\"saw it? better to warn. didn't see it? don't guess\"), and how to rate a work you haven't finished.</span>", 1),
-        ("<span class=\"cl-txt\">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو ستتخطاه كثيرا (متكرر)، أو مرات قليلة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث.</span>",
-         "<span class=\"cl-txt\">Now measured with the skip test: skip it and there's nothing left to follow (Core), you'd skip it a lot (Recurring), or only a few times (Passing). Added a scale for game mechanics, and rules for one long stretch, a single scene, and mentions.</span>", 1),
-        ("<span class=\"cl-txt\">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله.</span>",
-         "<span class=\"cl-txt\">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do.</span>", 1),
-        ("<span class=\"cl-txt\">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب، ومنه قراءة الأفكار. ولا تدخل فيه القوى الخارقة وحدها ولا ألعاب الخفة.</span>",
-         "<span class=\"cl-txt\">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen, including mind reading. Superpowers alone and sleight of hand don't count.</span>", 1),
+        ('<span class="cl-txt">مثال «عابر» كان تنكرا في زي الجنس الآخر، وهذا يناقض قاعدة أن التنكر لغاية في القصة لا يُحتسب. صار المثال: شخصية تتشبه بالجنس الآخر للضحك في مشهد واحد.</span>',
+         "<span class=\"cl-txt\">The Passing example was a cross-dressing disguise, which contradicted the rule that a disguise the plot needs doesn't count. It's now a character cross-dressing for laughs in one scene.</span>", 1),
+        ("<span class=\"cl-txt\">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها.</span>",
+         "<span class=\"cl-txt\">Items under \"Doesn't count\" that belong to another category now say so (\"→ count under Vices\"), and the category name opens it.</span>", 1),
+        ("<span class=\"cl-txt\">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله. وأُضيف اختبار لكل فئة، واختبار شامل في آخر الدليل.</span>",
+         "<span class=\"cl-txt\">A new section at the top of the guide: how to mark categories, what to do when unsure (\"saw it? better to warn. didn't see it? don't guess\"), and how to rate a work you haven't finished. Added a test for each category and a full test at the end of the guide.</span>", 1),
+        ("<span class=\"cl-txt\">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو صار جزءا معتادا تتوقع عودته (متكرر)، أو بقي مواقف متفرقة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث، وقاعدة «المحتوى لا الشخصية».</span>",
+         "<span class=\"cl-txt\">Now measured with the skip test: skip it and there's nothing left to follow (Core), it has become a usual part of the work you expect to come back (Recurring), or it stays a few scattered moments (Passing). Added a scale for game mechanics, rules for one long stretch, a single scene and mentions, and \"the content, not the character\".</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله. ويُحتسب تطور الإنسان من الحيوان مقدَّما حقيقة، ورسم الصليب. ولا يُحتسب زفاف في كنيسة دون عبادة، ولا الإيسيكاي.</span>",
+         "<span class=\"cl-txt\">Now includes gods and beliefs that conflict with Islam when presented as real in the work's world, worship shown on screen, claims of godhood, and what only God can do. Human evolution from animals presented as fact counts, and so does the sign of the cross; a church wedding with no worship, and isekai, don't.</span>", 1),
+        ("<span class=\"cl-txt\">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب. ولا تدخل فيه القوى الخارقة وحدها، ومنها قراءة الأفكار، ولا ألعاب الخفة.</span>",
+         "<span class=\"cl-txt\">Defined by its source and form: spells, rituals, symbols, summoning, pacts, curses and claiming the unseen. Superpowers alone, mind reading among them, and sleight of hand don't count.</span>", 1),
         ("<span class=\"cl-txt\">يقتصر على العلاقة الجنسية وأشكالها. وانتقل اللمس والتحرش والنكات الجنسية إلى «مفاسد».</span>",
          "<span class=\"cl-txt\">Now only intercourse and its forms. Touching, harassment and sexual jokes moved to Vices.</span>", 1),
-        ("<span class=\"cl-txt\">حُدِّد ما يُحتسب للنساء، وأُضيفت الملابس الضيقة التي تُظهر شكل الجسد، والأجساد غير البشرية بملامح الجسد المستورة.</span>",
-         "<span class=\"cl-txt\">What counts for women is now spelled out; added skin-tight clothes that show the body's shape, and non-human bodies with covered human features.</span>", 1),
+        ("<span class=\"cl-txt\">حُدِّد ما يُحتسب للنساء، وأُضيفت الملابس الضيقة التي تُظهر شكل الجسد، والأجساد غير البشرية بملامح الجسد المستورة. ويُحتسب ما يُخفيه الماء أو البخار. ولا تُحتسب الملابس العادية، ولا التنورة قرب الركبة، ولا الجوارب السميكة، ولا ملابس الطفل الصغير.</span>",
+         "<span class=\"cl-txt\">What counts for women is now spelled out; added skin-tight clothes that show the body's shape, and non-human bodies with covered human features. Nudity hidden by water or steam counts; ordinary clothes, a skirt near the knee, thick tights and a young child's clothes don't.</span>", 1),
         ("<span class=\"cl-txt\">صار يشمل التشبه بالجنس الآخر، هوية أو للضحك، وما يعرضه العمل رومانسيا دون تصريح.</span>",
          "<span class=\"cl-txt\">Now includes cross-dressing as identity or for laughs, and romance the work frames on screen without stating it.</span>", 1),
-        ("<span class=\"cl-txt\">صار يشمل الوحوش والحيوانات، مع حدٍّ واضح للدماء.</span>",
-         "<span class=\"cl-txt\">Now includes monsters and animals, with a clear line for blood.</span>", 1),
+        ("<span class=\"cl-txt\">صار يشمل الوحوش والحيوانات، مع حدٍّ واضح للدماء. ولا تُحتسب القسوة بلا جرح ظاهر. والأنمي القتالي الذي يسيل فيه الدم في أغلب معاركه «متكرر».</span>",
+         "<span class=\"cl-txt\">Now includes monsters and animals, with a clear line for blood. Cruelty with no visible wound doesn't count. A battle anime where most fights draw blood is Recurring.</span>", 1),
         ("<span class=\"cl-txt\">صار يشمل اللمس والتحرش والنكات الجنسية، والقبلات ولو بين زوجين، والمراهنة على الشاشة، ومشاهد الحانات التي يُشرب فيها.</span>",
          "<span class=\"cl-txt\">Now includes touching, harassment and sexual jokes; kisses, even between a married couple; betting on screen; and bar scenes where people drink.</span>", 1),
         ("<span class=\"cl-txt\">صار يشمل كل ما يدفعك إلى العودة في مواعيد، أو يعاقبك على الغياب، أو يضغط عليك اجتماعيا.</span>",
@@ -357,8 +380,8 @@ def about_rules():
          "<span class=\"cl-txt\">Now covers any push to spend real money inside the game, including cosmetics and battle passes. Renamed from Pay-to-win.</span>", 1),
         ("<span class=\"cl-txt\">يقتصر على المحتويات العشوائية التي تُنال بمال حقيقي. والقمار داخل القصة صار في «مفاسد».</span>",
          "<span class=\"cl-txt\">Now only random items you get with real money. Gambling inside the story moved to Vices.</span>", 1),
-        ("<span class=\"cl-txt\">الشارة تعني الخلو التام، ولكل شارة حدّ واضح: الصوت البشري وحده لا يمنع «لا موسيقى»، واللعن يمنع «لا ألفاظ نابية»، والإعجاب المعروض يمنع «لا علاقات حب».</span>",
-         "<span class=\"cl-txt\">A badge means none at all, and each badge now has a clear line: the human voice alone doesn't block \"No music\", curses block \"No profanity\", and a crush shown on screen blocks \"No dating/affairs\".</span>", 1),
+        ("<span class=\"cl-txt\">الشارة تعني الخلو التام، ولكل شارة حدّ واضح: الصوت البشري وحده لا يمنع «لا موسيقى»، واللعن يمنع «لا ألفاظ نابية»، والإعجاب المعروض يمنع «لا علاقات حب». ولا تُعطى «لا موسيقى» للكتب والمانغا، فلا يُسمع فيها شيء.</span>",
+         "<span class=\"cl-txt\">A badge means none at all, and each badge now has a clear line: the human voice alone doesn't block \"No music\", curses block \"No profanity\", and a crush shown on screen blocks \"No dating/affairs\". \"No music\" isn't given to books and manga: nothing in them is heard.</span>", 1),
         ('<span class="cl-txt">صارت أسماؤها تصف حضور المحتوى لا شدته: أساسي ومتكرر وعابر، بدلًا من شديد ومتوسط وخفيف. وتشمل الدرجة الأولى ما يلازم العمل طوال عرضه.</span>',
          '<span class="cl-txt">Renamed to describe how present the content is, not how strong: Core, Recurring and Passing (formerly Severe, Moderate and Mild). Level 1 now also covers content that is present throughout a work.</span>', 1),
         ('<span class="cl-txt">صار يشمل السخرية من الأنبياء، والدعوة إلى عقائد تخالف الإسلام، وتعبّد اللاعب لغير الله في الألعاب.</span>',
@@ -396,10 +419,8 @@ def guide_rules():
         ('<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">', FONTS_EN, 1),
         ('href="style.v3.css?v=5"', 'href="/style.v3.css"', 1),
         *[(a, b, 1) for a, b in HEADER_BRAND],
-        ('<a class="guide-back guide-lang" href="/en/guide" lang="en" hreflang="en">English</a>', '<a class="guide-back guide-lang" href="/guide" lang="ar" hreflang="ar">العربية</a>', 1),
-        ('<span>دليل التصنيف</span>', '<span>Rating guide</span>', 1),
-        ('<span>→ العودة إلى الأداة</span>', '<span>← Back to the tool</span>', 1),
-        ('<span class="kicker-dot"></span>الدليل</span>', '<span class="kicker-dot"></span>Guide</span>', 1),
+        *HEADER_NAV,
+        header_lang('/guide', '/en/guide'),
         ('<h1>دليل التصنيف المحافظ</h1>', '<h1>Rating guide</h1>', 1),
         (GUIDE_TEXT['intro'][0] + ' <a href="about">المزيد عن المشروع</a>', GUIDE_TEXT['intro'][1] + ' <a href="/en/about">About the project</a>', 1),
         # version-agnostic, so a new GUIDE.v<N> label needs no change here
@@ -417,13 +438,20 @@ def guide_rules():
     r += [(f'<b class="lv lv{i}">{a}</b>', f'<b class="lv lv{i}">{lv[a]}</b>', 10) for i, a in enumerate(lv, 1)]
     labels = {'0': ('لا يوجد', 'None'), '1': ('أساسي', 'Core'), '2': ('متكرر', 'Recurring'), '3': ('عابر', 'Passing'),
               'yes': ('نعم', 'Yes'), 'no': ('لا', 'No')}
-    for ans in sorted({q[2] for q in V3.QUIZ}):
+    for ans in sorted({q[2] for q in V3.QUIZ} | {q[2] for qs in V3.CAT_QUIZ.values() for q in qs}):
         a, e = labels[ans]
         r.append((f'<b>{V3.ANSWER[0]} {a}.</b>', f'<b>{V3.ANSWER[1]} {e}.</b>', None))
 
     pairs = [GUIDE_TEXT[k] for k in LEVEL_KEYS + ['exceptions']]
     pairs += [GUIDE_TEXT[key] for _a, _e, _i, key in FLAG_NAMES]
     pairs += V3.pairs() + V3.page_pairs() + V3.jump_pairs(V3.pairs())
+    pairs += V3.cat_quiz_pairs()
+    pairs += V3.cat_ex_pairs()   # the well-known works under each category's rules (tools/guide_examples.py)
+    # their headings, matched whole (some are under 25 letters)
+    r += [(f'<h4>{V3.CAT_EX_HEAD[0].format(name=ar)}</h4>', f'<h4>{V3.CAT_EX_HEAD[1].format(name=en)}</h4>', 1)
+          for ar, en, _i, key in FLAG_NAMES if key in V3.CAT_EX]
+    pairs += [(V3.CAT_QUIZ_HEAD[0].format(name=ar), V3.CAT_QUIZ_HEAD[1].format(name=en)) for ar, en, _i, _k in FLAG_NAMES]
+    pairs += [(a.format(name=ar), e.format(name=en)) for a, e in V3.CAT_QUIZ_END for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(ar, en) for ar, en, _i, _k in FLAG_NAMES]
     pairs += [(n, e) for n, e, _a, _b in V3.BADGES]
     long_, short = [], []
@@ -447,7 +475,9 @@ PAGES = [
 ]
 
 # Links between pages and local file paths ---------------------------------------------
-PAGE_LINKS = [('href="./"', 'href="/en"'), ('href="about"', 'href="/en/about"'), ('href="guide"', 'href="/en/guide"')]
+PAGE_LINKS = [('href="./"', 'href="/en"'), ('href="about"', 'href="/en/about"'), ('href="guide"', 'href="/en/guide"'),
+              ('href="library"', 'href="/en/library"'), ('href="library?search=1"', 'href="/en/library?search=1"'),
+              ('href="my-filter"', 'href="/en/my-filter"')]
 LOCAL_PATH = re.compile(r'\b(src|href)="(?!https?:|//|#|/|data:|mailto:)((?:assets|js)/[^"]*|[\w.-]+\.(?:css|js|png|ico))"')
 
 

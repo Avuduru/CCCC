@@ -159,6 +159,7 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $w = $s->fetch(PDO::FETCH_ASSOC);
     if (!$w || (int)$w['rater_count'] < 1 || !in_array($w['content_type'], WORK_PAGE_TYPES, true)) return false;
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
+    if (in_array($w['content_type'], ['book', 'manga'], true)) unset($result['badges']['nomusic']);   // read, not heard
     if ($result['total'] < 1) return false;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
     $result['since'] = wpSince($pdo, $id, $w['content_type'], $details, $result);
@@ -243,7 +244,7 @@ function wpText($en)
         'title_suffix' => '— content rating | Muhafid (CCCC)',
         'desc' => '{title}: what visitors found in it — blasphemy, sexual content, nudity, vices, magic and more. Rated on muhafid.com.',
         'home' => '/en', 'guide_url' => '/en/guide',
-        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide'],
+        'nav' => ['label' => 'Main', 'library' => 'Library', 'search' => 'Search', 'card' => 'Make a card', 'filter' => 'My filter', 'guide' => 'Guide', 'about' => 'About', 'menu' => 'Menu', 'signin' => 'Sign in', 'theme' => 'Day or night mode'],
         'tabs' => ['rating' => 'Content', 'story' => 'Story', 'details' => 'Details'],
         'votes_head' => 'How visitors rated it', 'agreed_of' => '{k} of {n} visitors agree', 'level_q' => 'What does “{level}” mean?',
         'in_games' => 'In games:', 'what_counts' => 'What counts as {name}? Read the guide', 'rate_self' => 'See it differently? Rate it yourself',
@@ -300,7 +301,7 @@ function wpText($en)
         'title_suffix' => '— تصنيف المحتوى | محافظ (CCCC)',
         'desc' => '{title}: ما وجده الزوار فيه من كفريات وجنس وتعرٍّ ومفاسد وسحر وغيرها. مصنَّف على muhafid.com.',
         'home' => '/', 'guide_url' => '/guide',
-        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل'],
+        'nav' => ['label' => 'التنقل', 'library' => 'المكتبة', 'search' => 'بحث', 'card' => 'اصنع بطاقة', 'filter' => 'فلتري', 'guide' => 'الدليل', 'about' => 'عن المشروع', 'menu' => 'القائمة', 'signin' => 'تسجيل الدخول', 'theme' => 'الوضع النهاري أو الليلي'],
         'tabs' => ['rating' => 'المحتوى', 'story' => 'القصة', 'details' => 'التفاصيل'],
         'votes_head' => 'كيف قيّمه الزوار', 'agreed_of' => 'اتفق عليه {k} من {n}', 'level_q' => 'ما معنى «{level}»؟',
         'in_games' => 'في الألعاب:', 'what_counts' => 'ما الذي يُعدّ {name}؟ اقرأ الدليل', 'rate_self' => 'رأيك مختلف؟ قيّمه بنفسك',
@@ -575,7 +576,7 @@ function wpSheet($f, array $res, $votes, $isGame, $en, $cta)
                     <dialog class="wp-sheet" id="sheet-<?= $f ?>" aria-labelledby="sheet-<?= $f ?>-h">
                         <div class="wp-sheet-in">
                             <div class="wp-sheet-head">
-                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
+                                <img<?= $agreed ? '' : ' class="ic-plain"' ?> src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="60" height="60">
                                 <div>
                                     <h2 id="sheet-<?= $f ?>-h"><?= h($name) ?> <span class="wp-flag-level wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-dash' : '' ?>"><?= h($agreed ? $t['levels'][$res['level']] : $t['disputed']) ?></span></h2>
 <?php if ($agreed): ?>
@@ -653,6 +654,7 @@ function wpShell(array $o)
     $nav = $t['nav'];
     $active = $o['active'] ?? '';
     $cur = fn($k) => $k === $active ? ' aria-current="page"' : '';
+    $links = ['library' => "$p/library", 'filter' => "$p/my-filter", 'guide' => $t['guide_url'], 'about' => "$p/about"];
     $tabs = ['library' => "$p/library", 'search' => "$p/library?search=1", 'card' => $t['home'], 'filter' => "$p/my-filter"];
 
     ob_start();
@@ -672,6 +674,7 @@ function wpShell(array $o)
     <link rel="alternate" hreflang="en" href="<?= h(SITE_URL . $o['enp']) ?>">
     <link rel="alternate" hreflang="x-default" href="<?= h(SITE_URL . $o['ar']) ?>">
     <meta name="theme-color" content="#0e1014">
+    <script src="<?= wpAsset('/js/theme.js') ?>"></script>
     <meta property="og:site_name" content="<?= h($t['site']) ?>">
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= h($o['title']) ?>">
@@ -691,33 +694,49 @@ function wpShell(array $o)
 <?php foreach ($o['css'] ?? [] as $css): ?>
     <link rel="stylesheet" href="<?= wpAsset($css) ?>">
 <?php endforeach; ?>
+    <link rel="stylesheet" href="<?= wpAsset('/header.css') ?>">
+    <script src="<?= wpAsset('/js/zoom.js') ?>"></script>
 <?php foreach ($o['js'] ?? [] as $js): ?>
     <script type="module" src="<?= wpAsset($js) ?>"></script>
 <?php endforeach; ?>
 </head>
 <body class="wp-body">
-    <div class="wp-shell">
-        <header class="topbar">
-            <div class="topbar-brand">
-                <a href="<?= $p ?>/library" class="wp-logo"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
-                <div class="brand-meta">
-<?php if ($en): ?>
-                    <div class="brand-en" lang="ar" dir="rtl">التصنيف المحافظ للمحتوى الإبداعي</div>
-                    <div class="brand-ar">Conservative Classification of Creative Content</div>
-<?php else: ?>
-                    <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
-                    <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
-<?php endif; ?>
+    <div class="fx-wrap">
+        <header class="topbar fx">
+            <div class="fx-row">
+                <div class="fx-brand">
+                    <a href="<?= $t['home'] ?>" class="fx-home"><img src="<?= wpAsset('/assets/LOGO.png') ?>" alt="CCCC" class="brand-logo"></a>
+                    <div class="brand-meta">
+                        <div class="brand-ar"><?= $en ? '<span>Conservative Classification</span> <span>of Creative Content</span>' : '<span>التصنيف المحافظ</span> <span>للمحتوى الإبداعي</span>' ?></div>
+                        <div class="fx-url">MUHAFID.COM</div>
+                    </div>
+                </div>
+                <nav class="fx-nav" aria-label="<?= h($nav['label']) ?>">
+<?php foreach ($links as $k => $href): ?>
+                    <a href="<?= h($href) ?>"<?= $cur($k) ?>><?= h($nav[$k]) ?></a>
+<?php endforeach; ?>
+                </nav>
+                <div class="fx-keys">
+                    <a class="fx-cta" href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
+                    <a class="fx-key" href="<?= $p ?>/library?search=1"<?= $cur('search') ?> aria-label="<?= h($nav['search']) ?>" title="<?= h($nav['search']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+                    <details class="fx-menu">
+                        <summary class="fx-key" aria-label="<?= h($nav['menu']) ?>" title="<?= h($nav['menu']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                        <nav class="fx-sheet" aria-label="<?= h($nav['label']) ?>">
+                            <a href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
+<?php foreach ($links as $k => $href): ?>
+                            <a href="<?= h($href) ?>"<?= $cur($k) ?>><?= h($nav[$k]) ?></a>
+<?php endforeach; ?>
+                        </nav>
+                    </details>
+                    <!-- Accounts (later): the sign-in key, then the signed-in avatar -->
+                    <button type="button" class="fx-key fx-theme" aria-label="<?= h($nav['theme']) ?>" title="<?= h($nav['theme']) ?>"><svg class="fx-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="fx-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+                    <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="<?= h($nav['signin']) ?>" title="<?= h($nav['signin']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
                 </div>
             </div>
-            <nav class="wp-nav" aria-label="<?= h($nav['label']) ?>">
-                <a class="wp-navlink" href="<?= $p ?>/library"<?= $cur('library') ?>><?= h($nav['library']) ?></a>
-                <a class="wp-navlink" href="<?= $p ?>/my-filter"<?= $cur('filter') ?>><?= h($nav['filter']) ?></a>
-                <a class="wp-navlink" href="<?= $t['guide_url'] ?>"><?= h($nav['guide']) ?></a>
-                <a class="wp-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a>
-                <a class="wp-navcta" href="<?= $t['home'] ?>"><?= h($nav['card']) ?></a>
-            </nav>
+            <div class="fx-spec"><a class="fx-lang" href="<?= h($en ? $o['ar'] : $o['enp']) ?>" lang="<?= $en ? 'ar' : 'en' ?>" hreflang="<?= $en ? 'ar' : 'en' ?>"><?= $t['other'] ?></a></div>
         </header>
+    </div>
+    <div class="wp-shell">
 <?php
     $top = ob_get_clean();
     ob_start();
@@ -840,7 +859,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
 <?php     foreach ($present as $f => $res): ?>
 <?php       $agreed = $res['state'] === 'agreed'; ?>
                             <li><button type="button" class="wp-flag wp-<?= $agreed ? 'l' . $res['level'] : 'disputed' ?><?= !empty($res['partial']) ? ' wp-partial' : '' ?>" data-sheet="sheet-<?= $f ?>" aria-haspopup="dialog">
-                                <img src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
+                                <img<?= $agreed ? '' : ' class="ic-plain"' ?> src="<?= h(wpIcon($f, $agreed ? $res['level'] : null, $en)) ?>" alt="" width="56" height="56" loading="lazy">
                                 <span class="wp-flag-name"><?= h($t['flag_names'][$f]) ?></span>
 <?php       if ($agreed): ?>
                                 <span class="wp-flag-pct"><?= h(wpFill($t['agree'], ['k' => $res['counts'][$res['level']], 'n' => $res['of']])) ?></span>
@@ -861,7 +880,7 @@ function renderWorkPage(array $w, array $r, $d, $en)
                         <h3><?= h($t['absent']) ?><?= $since ?></h3><?php $since = ''; ?>
                         <ul class="wp-chips wp-absent">
 <?php     foreach ($absent as $f => $res): ?>
-                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) ?>"><img src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
+                            <li title="<?= h(wpFill($t['agree'], ['k' => $res['counts'][0], 'n' => $res['of']])) ?>"><img class="ic-plain" src="<?= h(wpIcon($f, null, $en)) ?>" alt="" width="24" height="24" loading="lazy"><?= h($t['flag_names'][$f]) ?></li>
 <?php     endforeach; ?>
                         </ul>
 <?php   endif; ?>

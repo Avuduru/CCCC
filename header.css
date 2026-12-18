@@ -1,0 +1,173 @@
+/* ───────────────── Site header ("R3" cartridge) — owner 12-17 ─────────────────
+   One header for every page: a dark body with a lime outline and a hard offset shadow,
+   logo + name, nav after a divider, square keys at the end, and a lime pixel strip underneath
+   holding the other-language link.
+   Keys lift on hover and sink when pressed. Every colour is a --fx-* variable, so a day theme
+   only swaps the values (html[data-theme="day"] below).
+   Logical sides only, so /en mirrors without extra rules. */
+
+.topbar.fx {
+    --fx-body: #15181e;
+    --fx-edge: #c8ff5e;              /* outline */
+    --fx-drop: #4d6b14;              /* hard shadow */
+    --fx-text: #f2f2ee;
+    --fx-link: #e6e8e0;
+    --fx-cur: #c8ff5e;               /* current page */
+    --fx-cur-bg: transparent;
+    --fx-hover: rgba(255, 255, 255, 0.08);
+    --fx-divider: rgba(200, 255, 94, 0.35);
+    --fx-url: #c8ff5e;
+    --fx-key-bg: transparent;
+    --fx-key-fg: #c8ff5e;
+    --fx-cta-bg: #c8ff5e;
+    --fx-cta-fg: #0b0d11;
+    --fx-strip: #c8ff5e;
+    --fx-strip-ink: #0b0d11;
+    --fx-spec-h: 20px;
+    display: block; padding: 0; gap: 0; flex-wrap: nowrap;
+    /* The strip's colour is part of the header's own background, so the header's rounded corners
+       cut it in one piece (a separately rounded strip left a seam at the corners) */
+    background: var(--fx-strip) linear-gradient(to top, var(--fx-strip) var(--fx-spec-h), var(--fx-body) var(--fx-spec-h)) no-repeat;
+    border: 2.5px solid var(--fx-edge);
+    border-radius: 12px;
+    box-shadow: 5px 5px 0 var(--fx-drop);
+    color: var(--fx-text);
+    overflow: visible;
+    margin-right: 7px;   /* room for the shadow (it falls to the right in both directions) */
+    margin-bottom: 7px;
+}
+/* Day theme ("Day 2", owner 12-17): paper body, ink outline and shadow, an ink strip with lime text.
+   Nothing sets data-theme yet; the site-wide day theme will. */
+html[data-theme="day"] .topbar.fx {
+    --fx-body: #fbfaf4;
+    --fx-edge: #0b0d11;
+    --fx-drop: #0b0d11;
+    --fx-text: #0b0d11;
+    --fx-link: #2a2e36;
+    --fx-cur: #0b0d11;
+    --fx-cur-bg: #c8ff5e;
+    --fx-hover: rgba(11, 13, 17, 0.07);
+    --fx-divider: rgba(11, 13, 17, 0.25);
+    --fx-url: #4d6b14;
+    --fx-key-bg: #fbfaf4;
+    --fx-key-fg: #0b0d11;
+    --fx-cta-bg: #0b0d11;
+    --fx-cta-fg: #c8ff5e;
+    --fx-strip: #0b0d11;
+    --fx-strip-ink: #c8ff5e;
+}
+.topbar.fx::before { display: none; }
+/* The same frame on every page (the tool page's .app-shell has the same width and padding) */
+.fx-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
+.fx-row { display: flex; align-items: stretch; min-height: 56px; }
+
+/* Logo + name */
+.fx-brand { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-width: 0; }
+.fx-home { display: inline-flex; flex: none; }
+.fx-brand .brand-logo { height: 30px; width: auto; flex: none; }
+.fx-brand .brand-meta { gap: 3px; }
+.fx-brand .brand-ar { font-size: 21px; font-weight: 700; color: var(--fx-text); }
+.fx-url { font-family: var(--font-en); font-size: 9px; letter-spacing: 0.04em; color: var(--fx-url); direction: ltr; text-align: end; }
+
+/* Nav, after a divider */
+.fx-nav {
+    display: flex; align-items: center; gap: 2px; min-width: 0;
+    margin-block: 12px; padding-inline: 14px 10px; border-inline-start: 2px solid var(--fx-divider);
+}
+.fx-nav a {
+    font-family: var(--font-ar); font-size: 20px; font-weight: 700; color: var(--fx-link);
+    text-decoration: none; padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+}
+.fx-nav a:hover { background: var(--fx-hover); }
+.fx-nav a[aria-current="page"] { color: var(--fx-cur); background: var(--fx-cur-bg); }
+.fx-nav a[aria-current="page"]::before {
+    content: "◀"; display: inline-block; font-size: 11px; margin-inline-end: 6px; vertical-align: 2px;
+    animation: fx-blink 1s steps(1) infinite;
+}
+[dir="ltr"] .fx-nav a[aria-current="page"]::before { content: "▶"; }
+@keyframes fx-blink { 50% { opacity: 0; } }
+
+/* Square keys + the "make a card" button */
+.fx-keys { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.fx-key, .fx-cta {
+    display: inline-grid; place-items: center; height: 36px; min-width: 36px;
+    border: 2px solid var(--fx-edge); border-radius: 8px; background: var(--fx-key-bg); color: var(--fx-key-fg);
+    box-shadow: 2px 2px 0 var(--fx-drop); text-decoration: none; cursor: pointer;
+    transition: transform .08s, box-shadow .08s;
+}
+/* Sun/moon key: shows what it switches to */
+.fx-theme .fx-moon, html[data-theme="day"] .fx-theme .fx-sun { display: none; }
+html[data-theme="day"] .fx-theme .fx-moon { display: block; }
+.fx-key svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Accounts (later): the sign-in key / your avatar, a rounded square at the far end of the keys */
+.fx-avatar { padding: 0; border-radius: 10px; overflow: hidden; font: inherit; }
+.fx-avatar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.fx-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fx-cta { padding: 0 14px; background: var(--fx-cta-bg); color: var(--fx-cta-fg); font-family: var(--font-ar); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.fx-cta[aria-current="page"] { display: none; }
+.fx-key:hover, .fx-cta:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--fx-drop); }
+.fx-key:active, .fx-cta:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--fx-drop); }
+.topbar.fx a:focus-visible, .topbar.fx summary:focus-visible { outline: 3px dashed var(--fx-edge); outline-offset: 2px; }
+
+/* Pixel strip */
+.fx-spec {
+    box-sizing: border-box; height: var(--fx-spec-h);
+    display: flex; align-items: center; gap: 16px; padding: 0 16px;
+    border-top: 2px solid var(--fx-edge);
+    font-family: var(--font-en); font-size: 10px; letter-spacing: 0.02em; color: var(--fx-strip-ink);
+    justify-content: flex-end;   /* the link sits at the page's end: left on Arabic pages, right on English ones */
+    white-space: nowrap; overflow: hidden;
+}
+/* The strip holds only the other-language link (MUHAFID.COM / V1.0 removed, owner 12-17) */
+.fx-spec .fx-lang { color: var(--fx-strip-ink); text-decoration: none; font-family: var(--font-en); font-size: 10px; }
+.fx-spec .fx-lang:lang(ar) { font-family: var(--font-ar); font-size: 15px; font-weight: 700; line-height: 1; }
+.fx-spec .fx-lang:hover { text-decoration: underline; text-underline-offset: 2px; }
+.topbar.fx .fx-spec .fx-lang:focus-visible { outline: 2px solid var(--fx-strip-ink); outline-offset: 1px; }
+
+/* Phone menu (hidden on wider screens) */
+.fx-menu { display: none; position: relative; }
+.fx-menu > summary { list-style: none; }
+.fx-menu > summary::-webkit-details-marker { display: none; }
+.fx-sheet {
+    position: absolute; inset-inline-end: 0; top: calc(100% + 10px); z-index: 60; min-width: 190px;
+    display: grid; padding: 6px; background: var(--fx-body); border: 2.5px solid var(--fx-edge);
+    border-radius: 10px; box-shadow: 4px 4px 0 var(--fx-drop);
+}
+.fx-sheet a { font-family: var(--font-ar); font-size: 19px; font-weight: 700; color: var(--fx-link); text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+.fx-sheet a:hover { background: var(--fx-hover); }
+.fx-sheet a[aria-current="page"] { color: var(--fx-cur); background: var(--fx-cur-bg); }
+
+@media (max-width: 1100px) {
+    .fx-brand .brand-ar { font-size: 18px; }
+    .fx-nav a { font-size: 18px; padding: 4px 7px; }
+}
+@media (max-width: 900px) {
+    .fx-nav, .fx-cta { display: none; }
+    .fx-menu { display: block; }
+    .fx-brand { padding: 8px 12px; }
+}
+@media (max-width: 640px) {
+    .topbar.fx { margin: 10px 14px 14px 10px; border-radius: 10px; }
+    .fx-row { min-height: 52px; }
+    .fx-brand { padding: 6px 10px; gap: 9px; }
+    .fx-brand .brand-logo { height: 22px !important; }
+    .fx-brand .brand-meta { min-width: 0; }
+    /* The full name on two set lines (the HTML splits it into two spans) */
+    .fx-brand .brand-ar { font-size: 15px; line-height: 1.05; white-space: nowrap; overflow: visible; text-overflow: clip; }
+    .fx-brand .brand-ar > span { display: block; }
+    .fx-url { display: none; }
+    .fx-keys { gap: 6px; padding: 0 8px; }
+    .fx-key { height: 32px; min-width: 32px; }
+    .topbar.fx { --fx-spec-h: 18px; }
+    .fx-spec { font-size: 8.5px; gap: 10px; padding: 0 10px; }
+    .fx-spec .fx-lang { font-size: 9px; }
+    .fx-spec .fx-lang:lang(ar) { font-size: 14px; }
+    .fx-wrap { padding: 0; }
+    /* Library, work and my-filter pages have the tab bar at the bottom: no menu or card button up here */
+    .wp-body .fx-menu, .wp-body .fx-cta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fx-nav a[aria-current="page"]::before { animation: none; }
+    .fx-key, .fx-cta { transition: none; }
+}
+.topbar.fx [hidden] { display: none !important; }

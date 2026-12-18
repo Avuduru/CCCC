@@ -134,6 +134,7 @@ function summary(box, f) {
         document.body.classList.toggle('fit-mine', mine);
         let any = false;
         for (const l of lists) {
+            if (l.matches('.lb-bytype') && document.documentElement.dataset.lib !== 'type') continue;   // shelves switch: off
             const ok = !!l.querySelector('li.lb-card[data-judge="yes"]');
             l.classList.toggle('fit-empty', mine && !ok);
             any ||= ok;
@@ -147,6 +148,7 @@ function summary(box, f) {
         apply();
     });
     apply();
+    document.addEventListener('lib-view', apply);
     box.append(sw, none);
     box.hidden = false;
 }

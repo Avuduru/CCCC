@@ -12,7 +12,7 @@
 /* Enlarged preview (js/phone.js) — only ever opened from the phone layout */
 .preview-sheet {
     position: fixed; inset: 0; z-index: 990;
-    background: #08090c; color: var(--text-0);
+    background: var(--ink-0); color: var(--text-0);
     display: flex; flex-direction: column;
 }
 .preview-sheet-head {
@@ -51,8 +51,9 @@
         display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
         font-family: var(--font-ar); font-weight: 700; line-height: 1;
     }
-    .ph-export { background: var(--acc); color: var(--ink-0); border: 1px solid var(--acc-dim); }
-    .ph-copy { background: var(--ink-4); color: var(--text-0); border: 1px solid var(--line-bright); }
+    .ph-export { background: var(--acc); color: var(--on-acc); border: 0; box-shadow: 3px 3px 0 var(--acc-drop); }
+    .ph-copy { background: var(--ink-4); color: var(--text-0); border: 1px solid var(--line-bright); box-shadow: 3px 3px 0 #07080b; }
+    .ph-export:active, .ph-copy:active { transform: translate(2px, 2px); box-shadow: none; }
 }
 
 @media (max-width: 640px) {
@@ -86,7 +87,7 @@
     .preview-bar-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-1); }
     .preview-enlarge {
         height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 4px;
-        background: none; border: 0; color: var(--acc); cursor: pointer;
+        background: none; border: 0; color: var(--acc-ink); cursor: pointer;
         font-family: var(--font-ar); font-size: 19px; font-weight: 600;
     }
     /* A 4:5 card at full width would fill half the screen: pin it small, beside its info */
@@ -111,7 +112,7 @@
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
         border-radius: 0; border-width: 1px 0 0;
         padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-        background: rgba(13, 15, 20, 0.96);
+        background: var(--veil);
     }
     .footer-meta { display: none; }
     .footer-actions { width: 100%; gap: 10px; flex-direction: row-reverse; }   /* Export first (right) */
@@ -125,12 +126,12 @@
     /* The guide comes first */
     .guide-panel {
         display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px;
-        background: rgba(255, 154, 60, 0.08); border: 1px solid rgba(255, 154, 60, 0.45);
-        border-radius: 8px; color: #ffb067; text-decoration: none;
+        background: var(--ink-3); border: 1px solid var(--line-bright);
+        border-radius: 8px; color: var(--text-0); text-decoration: none;
     }
     .guide-panel-icon {
         width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center;
-        border-radius: 16px; background: rgba(255, 154, 60, 0.18);
+        border-radius: 16px; background: rgba(200, 255, 94, 0.14); color: var(--acc-ink);
     }
     .guide-panel-text { flex: 1; font-family: var(--font-ar); font-size: 21px; font-weight: 700; }
     .guide-panel-chev { color: var(--text-1); flex: none; }
@@ -138,7 +139,7 @@
     .phone-links { display: flex; justify-content: center; gap: 28px; }
     .phone-about-link {
         display: flex; align-items: center; justify-content: center; min-height: 44px;
-        color: var(--acc); font-family: var(--font-ar); font-size: 18px; font-weight: 600; text-decoration: none;
+        color: var(--acc-ink); font-family: var(--font-ar); font-size: 18px; font-weight: 600; text-decoration: none;
     }
     #info-modal .guide-intro { font-size: 16px; }
 
@@ -149,6 +150,7 @@
     .control-row:has(.orientation-selector) .control-label { display: none; }
     .orientation-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; padding: 4px; gap: 4px; border-radius: 8px; }
     .orient-btn { height: 44px; justify-content: center; font-size: 20px; border-radius: 6px; }
+    .orient-btn.active { background: var(--acc); color: var(--on-acc); box-shadow: none; }   /* filled, as on desktop */
 
     /* Content type: a row of buttons instead of the dropdown */
     .type-row .custom-dropdown { display: none; }
@@ -162,7 +164,7 @@
         background: var(--ink-3); border: 1px solid var(--line-bright); color: var(--text-0);
         font-family: var(--font-ar); font-size: 20px; font-weight: 600;
     }
-    .type-chip.active { border-color: var(--acc); color: var(--acc); }
+    .type-chip.active { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
 
     /* Search + classifier */
     .search-wrapper { height: 50px; border-radius: 8px; padding: 0 14px; }
@@ -182,12 +184,16 @@
     .mf-seg button { height: 38px; font-size: 17px; padding: 0 12px; }
 
     /* ── Stickers ── */
-    .ratings-section { padding-top: 16px; }
-    .ratings-title { font-size: 24px; }
+    /* Same head as the desktop panel: lime pixel + «التصنيف», the type's name in lime at the end, a hairline under */
+    .ratings-section { padding-top: 4px; border-top: 0; }
+    .ratings-head { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .ratings-head .kicker { order: -1; font-family: var(--font-ar); font-size: 18px; font-weight: 700; color: var(--text-1); text-transform: none; gap: 8px; }
+    .ratings-head .kicker-dot, .ratings-head .kicker-dot-warn { width: 8px; height: 8px; background: var(--acc); box-shadow: none; }
+    .ratings-title { font-size: 20px; color: var(--acc-ink); }
     .tags-cloud { background: none; border: 0; padding: 0; gap: 8px; }
     .category-tag {
         height: 44px; padding: 0 16px; font-size: 20px; border-radius: 8px;
-        border-style: dashed; color: var(--text-0);
+        color: var(--text-0);
     }
     .category-tag .plus-icon { font-size: 16px; }
 
@@ -247,7 +253,7 @@
         color: var(--text-1); font-family: var(--font-ar); font-size: 18px; font-weight: 600;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
     }
-    .guide-tab.active { background: var(--ink-1); border-color: var(--line-bright); color: var(--acc); }
+    .guide-tab.active { background: var(--ink-1); border-color: var(--line-bright); color: var(--acc-ink); }
     #info-modal .modal-body { padding: 16px 16px 32px; border-top: 1px solid var(--line); }
     #info-modal .section-title { font-size: 22px; }
     #info-modal .grade-title { font-size: 22px; }
@@ -278,4 +284,13 @@
     .soft-check .sc-note { font-size: 15px; }
     .finish-required { font-size: 16px; }
     .soft-check-btns button { font-size: 17px; height: 44px; }
+}
+
+/* Day theme: deeper text on the tinted level keys and the info title */
+@media (max-width: 640px) {
+    html[data-theme="day"] .level-btn.lvl-3 { color: var(--soft-yellow); }
+    html[data-theme="day"] .level-btn.lvl-2 { color: var(--soft-orange); }
+    html[data-theme="day"] .level-btn.lvl-1 { color: var(--soft-red); }
+    html[data-theme="day"] .level-btn.active { color: #0e1014; }
+    html[data-theme="day"] #info-modal .modal-header h2 { color: var(--soft-orange); }
 }

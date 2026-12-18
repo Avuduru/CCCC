@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/theme.js"></script>
     <!-- SEO -->
     <title>عن المشروع — محافظ (CCCC)</title>
     <meta name="description" content="التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة مفتوحة المصدر تتيح للمتابعين والمراجعين وصناع المحتوى تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري.">
@@ -41,21 +42,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">
     <link rel="stylesheet" href="style.v3.css">
+    <link rel="stylesheet" href="header.css">
+    <script src="js/zoom.js"></script>
     <style>
         body { margin: 0; background: var(--ink-1); color: var(--text-0); font-family: var(--font-ar); }
-        .about-shell { max-width: 760px; margin: 0 auto; padding: 16px 16px 56px; }
-        .about-back { color: var(--acc); text-decoration: none; font-family: var(--font-ar); font-size: 17px; font-weight: 600; white-space: nowrap; }
-        .about-back:hover { text-decoration: underline; }
-        .about-nav { display: flex; align-items: center; gap: 18px; }
-        .about-lang { color: var(--text-1); text-decoration: none; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; }
-        .about-lang:hover { color: var(--acc); }
+        .about-shell { max-width: 1180px; margin: 0 auto; padding: 0 28px 56px; }
+        .about > section, .about > p:not(.lead), .about-actions, .about .changelog { max-width: 760px; }
 
-        .about h1 { font-size: 46px; font-weight: 700; line-height: 1.1; margin: 44px 0 14px; }
-        .about .lead { font-family: var(--font-body); font-size: 19px; line-height: 1.8; color: var(--text-0); margin: 0 0 8px; }
+        /* Page title, same on guide, library and my filter: big title, a lead, a hairline under */
+        .about h1 { font-size: 54px; font-weight: 700; line-height: 1; margin: 40px 0 0; }
+        .about .lead { font-family: var(--font-body); font-size: 17px; line-height: 1.75; color: var(--text-1); margin: 12px 0 0;
+            padding: 0 0 24px; padding-inline-end: max(0px, calc(100% - 720px)); border-bottom: 1px solid var(--line); }
+        .about .lead + section { border-top: 0; margin-top: 0; }   /* the title's hairline already divides them */
         .about section { padding: 26px 0 4px; border-top: 1px dashed var(--line); margin-top: 22px; }
         .about h2 { font-size: 26px; font-weight: 700; margin: 0 0 10px; }
         .about p { font-family: var(--font-body); font-size: 17px; line-height: 1.85; color: var(--text-1); margin: 0 0 12px; }
-        .about a { color: var(--acc); }
+        .about a { color: var(--acc-ink); }
         .about strong { color: var(--text-0); font-weight: 700; }
 
         .levels { list-style: none; padding: 0; margin: 4px 0 14px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -71,6 +73,12 @@
         .g-moral  { --c: #ff6b6b; --cb: rgba(255,90,90,0.10);   --cl: rgba(255,90,90,0.45); }
         .g-games  { --c: #34d0b8; --cb: rgba(52,208,184,0.10);  --cl: rgba(52,208,184,0.45); }
         .g-exc    { --c: #c8ff5e; --cb: rgba(200,255,94,0.10);  --cl: rgba(200,255,94,0.45); }
+        /* Day: the same hues, deep enough to read on paper */
+        html[data-theme="day"] .g-levels { --c: #a64f05; }
+        html[data-theme="day"] .g-belief { --c: #6b3fc4; }
+        html[data-theme="day"] .g-moral  { --c: #b42318; }
+        html[data-theme="day"] .g-games  { --c: #0b7d6f; }
+        html[data-theme="day"] .g-exc    { --c: var(--acc-ink); --cb: rgba(63,90,12,0.08); --cl: rgba(63,90,12,0.4); }
         .cl-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; font-family: var(--font-body); font-size: 15px; color: var(--text-1); }
         .cl-legend span { display: inline-flex; align-items: center; gap: 7px; }
         .cl-legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--c); display: inline-block; }
@@ -80,44 +88,79 @@
         .g-levels .cl-tag, .cl-legend .g-levels i { background: linear-gradient(90deg, #ff5a5a, #ff9a3c, #ffd84a); color: #0e1014; border-color: transparent; }
         .cl-txt { flex: 1; min-width: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.85; color: var(--text-1); }
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
-        .cl-ver { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--acc); }
+        /* Each version folds (owner 12-17): the newest meaning change opens, the rest show a one-line summary. */
+        .changelog > li { padding: 0; }
+        .changelog summary.cl-head { list-style: none; cursor: pointer; margin: 0; padding: 12px 16px; border-radius: 8px; min-height: 48px; }
+        .changelog summary.cl-head::-webkit-details-marker { display: none; }
+        .changelog summary.cl-head::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 2px 4px; border-right: 2px solid var(--text-1); border-bottom: 2px solid var(--text-1); transform: rotate(135deg); transition: transform .15s; }
+        .changelog details[open] > summary.cl-head::before { transform: rotate(45deg); }
+        .changelog summary.cl-head:hover .cl-ver { text-decoration: underline; }
+        .changelog details > .cl-items { padding: 0 16px; margin-top: 0; margin-bottom: 14px; }
+        .cl-n { font-family: var(--font-body); font-size: 14px; color: var(--text-1); }
+        .cl-dots { display: inline-flex; gap: 4px; margin-inline-start: auto; }
+        .cl-dots i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); display: inline-block; }
+        .cl-dots i.g-levels { background: linear-gradient(90deg, #ff5a5a, #ff9a3c, #ffd84a); }
+        @media (prefers-reduced-motion: reduce) { .changelog summary.cl-head::before { transition: none; } }
+        .cl-ver { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--acc-ink); }
         .cl-head time { font-family: var(--font-mono); font-size: 13px; color: var(--text-1); }
+        .cl-upd { font-size: 13px; color: var(--text-1); }
         /* Decimal versions (v2.1…) = wording only, meaning unchanged: shown quieter */
-        .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 10px 16px 2px; }
+        .changelog > li.cl-minor { background: transparent; border-style: dashed; padding: 0; }
         .changelog > li.cl-minor .cl-ver { color: var(--text-1); }
 
         .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
         .about-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 8px; text-decoration: none; font-size: 20px; font-weight: 700; }
-        .btn-primary { background: var(--acc); color: var(--ink-0) !important; }
-        .btn-quiet { background: var(--ink-3); color: var(--text-0) !important; border: 1px solid var(--line-bright); }
+        .btn-primary { color: var(--on-acc) !important; }   /* lime + drop: style.v3.css */
+        .btn-quiet { background: var(--ink-3); color: var(--text-0) !important; border: 1px solid var(--line-bright); box-shadow: 3px 3px 0 #07080b; }
 
         @media (max-width: 640px) {
-            .topbar { flex-wrap: nowrap; gap: 10px; padding: 10px 12px; }
-            .topbar .brand-logo { height: 26px !important; }
-            .brand-en { font-size: 8px; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .brand-ar { font-size: 17px; }
-            .about h1 { font-size: 36px; margin-top: 30px; }
-            .about .lead { font-size: 18px; }
+            .about-shell { padding: 0 16px 48px; }
+            .about h1 { font-size: 40px; margin-top: 22px; }
+            .about .lead { font-size: 15.5px; line-height: 1.7; padding-bottom: 16px; }
             .about p { font-size: 16px; }
             .about-actions a { flex: 1 1 100%; }
         }
     </style>
 </head>
 <body>
-    <div class="about-shell">
-        <header class="topbar">
-            <div class="topbar-brand">
-                <a href="./" style="display: inline-flex;"><img src="assets/LOGO.png" alt="CCCC" class="brand-logo" style="height: 32px; width: auto; object-fit: contain;"></a>
+    <div class="fx-wrap">
+    <header class="topbar fx">
+        <div class="fx-row">
+            <div class="fx-brand">
+                <a href="./" class="fx-home"><img src="assets/LOGO.png" alt="CCCC" class="brand-logo"></a>
                 <div class="brand-meta">
-                    <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
-                    <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
+                    <div class="brand-ar"><span>التصنيف المحافظ</span> <span>للمحتوى الإبداعي</span></div>
+                    <div class="fx-url">MUHAFID.COM</div>
                 </div>
             </div>
-            <nav class="about-nav">
-                <a class="about-lang" href="/en/about" lang="en" hreflang="en">English</a>
-                <a class="about-back" href="./">→ العودة إلى الأداة</a>
+            <nav class="fx-nav" aria-label="التنقل">
+                <a href="library" data-platform hidden>المكتبة</a>
+                <a href="my-filter" data-platform hidden>فلتري</a>
+                <a href="guide">الدليل</a>
+                <a href="about" aria-current="page">عن المشروع</a>
             </nav>
-        </header>
+            <div class="fx-keys">
+                <a class="fx-cta" href="./">اصنع بطاقة</a>
+                <a class="fx-key" href="library?search=1" data-platform hidden aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+                <details class="fx-menu">
+                    <summary class="fx-key" aria-label="القائمة" title="القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                    <nav class="fx-sheet" aria-label="التنقل">
+                        <a href="./">اصنع بطاقة</a>
+                        <a href="library" data-platform hidden>المكتبة</a>
+                        <a href="my-filter" data-platform hidden>فلتري</a>
+                        <a href="guide">الدليل</a>
+                        <a href="about" aria-current="page">عن المشروع</a>
+                    </nav>
+                </details>
+                <!-- Accounts (later): the sign-in key, then the signed-in avatar -->
+                <button type="button" class="fx-key fx-theme" aria-label="الوضع النهاري أو الليلي" title="الوضع النهاري أو الليلي"><svg class="fx-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="fx-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+                <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="تسجيل الدخول" title="تسجيل الدخول"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
+            </div>
+        </div>
+        <div class="fx-spec"><a class="fx-lang" href="/en/about" lang="en" hreflang="en">English</a></div>
+    </header>
+    </div>
+    <div class="about-shell">
 
         <main class="about">
             <h1>عن المشروع</h1>
@@ -167,32 +210,31 @@
                 <p>نسجّل هنا كل تغيير في دليل التصنيف يغيّر معنى التصنيف. ويُحفظ مع كل تصنيف رقم إصدار الدليل الذي صُنِّف وفقه، فلا تختلط التصنيفات القديمة بالجديدة.</p>
                 <div class="cl-legend"><span class="g-levels"><i></i>الدرجات</span><span class="g-belief"><i></i>محاذير عقدية</span><span class="g-moral"><i></i>محاذير أخلاقية</span><span class="g-games"><i></i>آليات الألعاب</span><span class="g-exc"><i></i>المستثنيات</span></div>
                 <ol class="changelog">
-                    <li class="cl-minor">
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3.1</span><time datetime="2026-12-08" dir="ltr">2026-12-08</time></div>
-                        <ul class="cl-items">
-                            <li class="g-levels"><span class="cl-tag">صياغة</span><span class="cl-txt">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها. لم يتغير معنى أي فئة.</span></li>
-                        </ul>
-                    </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time datetime="2026-12-06" dir="ltr">2026-12-06</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v3</span><time dir="ltr">RELEASE-DATE</time><span class="cl-n">15 تغييرا</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
-                            <li class="g-levels"><span class="cl-tag">كيف تصنّف</span><span class="cl-txt">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله.</span></li>
-                            <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو ستتخطاه كثيرا (متكرر)، أو مرات قليلة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث.</span></li>
-                            <li class="g-belief"><span class="cl-tag">كفريات</span><span class="cl-txt">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله.</span></li>
-                            <li class="g-belief"><span class="cl-tag">سحر</span><span class="cl-txt">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب، ومنه قراءة الأفكار. ولا تدخل فيه القوى الخارقة وحدها ولا ألعاب الخفة.</span></li>
+                            <li class="g-levels"><span class="cl-tag">كيف تصنّف</span><span class="cl-txt">قسم جديد في أول الدليل: كيف تُعلَّم الفئات، والترجيح عند التردد («شاهدته؟ الأفضل أن تحذّر. لم تشاهده؟ لا تخمّن.»)، وتصنيف ما لم تُكمله. وأُضيف اختبار لكل فئة، واختبار شامل في آخر الدليل.</span></li>
+                            <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">صارت تُقاس باختبار التخطي: لو تخطيته لن يبقى ما تتابعه (أساسي)، أو صار جزءا معتادا تتوقع عودته (متكرر)، أو بقي مواقف متفرقة (عابر). وأُضيف مقياس لآليات الألعاب، وقواعد للمقطع الطويل والمشهد الواحد وذكر ما حدث، وقاعدة «المحتوى لا الشخصية».</span></li>
+                            <li class="g-levels"><span class="cl-tag">صياغة</span><span class="cl-txt">ما يُذكر في «لا يُحتسب» لأنه في فئة أخرى صار يقول ذلك صراحة («← تُحتسب في «مفاسد»»)، واسم الفئة يفتحها.</span></li>
+                            <li class="g-belief"><span class="cl-tag">كفريات</span><span class="cl-txt">صار يشمل الآلهة والعقائد المخالفة حين تُقدَّم حقيقة في عالم العمل، والعبادة المعروضة، ودعوى الألوهية، وما لا يقدر عليه إلا الله. ويُحتسب تطور الإنسان من الحيوان مقدَّما حقيقة، ورسم الصليب. ولا يُحتسب زفاف في كنيسة دون عبادة، ولا الإيسيكاي.</span></li>
+                            <li class="g-belief"><span class="cl-tag">سحر</span><span class="cl-txt">يُعرَّف بمصدره وشكله: التعويذة والطقس والرمز والاستحضار والعقد واللعنة وادعاء علم الغيب. ولا تدخل فيه القوى الخارقة وحدها، ومنها قراءة الأفكار، ولا ألعاب الخفة.</span></li>
                             <li class="g-moral"><span class="cl-tag">جنس</span><span class="cl-txt">يقتصر على العلاقة الجنسية وأشكالها. وانتقل اللمس والتحرش والنكات الجنسية إلى «مفاسد».</span></li>
-                            <li class="g-moral"><span class="cl-tag">تعري</span><span class="cl-txt">حُدِّد ما يُحتسب للنساء، وأُضيفت الملابس الضيقة التي تُظهر شكل الجسد، والأجساد غير البشرية بملامح الجسد المستورة.</span></li>
+                            <li class="g-moral"><span class="cl-tag">تعري</span><span class="cl-txt">حُدِّد ما يُحتسب للنساء، وأُضيفت الملابس الضيقة التي تُظهر شكل الجسد، والأجساد غير البشرية بملامح الجسد المستورة. ويُحتسب ما يُخفيه الماء أو البخار. ولا تُحتسب الملابس العادية، ولا التنورة قرب الركبة، ولا الجوارب السميكة، ولا ملابس الطفل الصغير.</span></li>
                             <li class="g-moral"><span class="cl-tag">شذوذ</span><span class="cl-txt">صار يشمل التشبه بالجنس الآخر، هوية أو للضحك، وما يعرضه العمل رومانسيا دون تصريح.</span></li>
-                            <li class="g-moral"><span class="cl-tag">صادم</span><span class="cl-txt">صار يشمل الوحوش والحيوانات، مع حدٍّ واضح للدماء.</span></li>
+                            <li class="g-moral"><span class="cl-tag">شذوذ</span><span class="cl-txt">مثال «عابر» كان تنكرا في زي الجنس الآخر، وهذا يناقض قاعدة أن التنكر لغاية في القصة لا يُحتسب. صار المثال: شخصية تتشبه بالجنس الآخر للضحك في مشهد واحد.</span></li>
+                            <li class="g-moral"><span class="cl-tag">صادم</span><span class="cl-txt">صار يشمل الوحوش والحيوانات، مع حدٍّ واضح للدماء. ولا تُحتسب القسوة بلا جرح ظاهر. والأنمي القتالي الذي يسيل فيه الدم في أغلب معاركه «متكرر».</span></li>
                             <li class="g-moral"><span class="cl-tag">مفاسد</span><span class="cl-txt">صار يشمل اللمس والتحرش والنكات الجنسية، والقبلات ولو بين زوجين، والمراهنة على الشاشة، ومشاهد الحانات التي يُشرب فيها.</span></li>
                             <li class="g-games"><span class="cl-tag">إدمانيات</span><span class="cl-txt">صار يشمل كل ما يدفعك إلى العودة في مواعيد، أو يعاقبك على الغياب، أو يضغط عليك اجتماعيا.</span></li>
                             <li class="g-games"><span class="cl-tag">تبذير</span><span class="cl-txt">صار يشمل كل دفع إلى إنفاق مال حقيقي داخل اللعبة، ومنه المظاهر وتذكرة المعركة. واسمه بالإنجليزية صار Squandering.</span></li>
                             <li class="g-games"><span class="cl-tag">قمار</span><span class="cl-txt">يقتصر على المحتويات العشوائية التي تُنال بمال حقيقي. والقمار داخل القصة صار في «مفاسد».</span></li>
-                            <li class="g-exc"><span class="cl-tag">المستثنيات</span><span class="cl-txt">الشارة تعني الخلو التام، ولكل شارة حدّ واضح: الصوت البشري وحده لا يمنع «لا موسيقى»، واللعن يمنع «لا ألفاظ نابية»، والإعجاب المعروض يمنع «لا علاقات حب».</span></li>
+                            <li class="g-exc"><span class="cl-tag">المستثنيات</span><span class="cl-txt">الشارة تعني الخلو التام، ولكل شارة حدّ واضح: الصوت البشري وحده لا يمنع «لا موسيقى»، واللعن يمنع «لا ألفاظ نابية»، والإعجاب المعروض يمنع «لا علاقات حب». ولا تُعطى «لا موسيقى» للكتب والمانغا، فلا يُسمع فيها شيء.</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v2</span><time datetime="2026-11-18" dir="ltr">2026-11-18</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v2</span><time datetime="2026-11-18" dir="ltr">2026-11-18</time><span class="cl-n">6 تغييرات</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">صارت أسماؤها تصف حضور المحتوى لا شدته: أساسي ومتكرر وعابر، بدلًا من شديد ومتوسط وخفيف. وتشمل الدرجة الأولى ما يلازم العمل طوال عرضه.</span></li>
                             <li class="g-belief"><span class="cl-tag">كفريات</span><span class="cl-txt">صار يشمل السخرية من الأنبياء، والدعوة إلى عقائد تخالف الإسلام، وتعبّد اللاعب لغير الله في الألعاب.</span></li>
@@ -201,9 +243,11 @@
                             <li class="g-moral"><span class="cl-tag">مفاسد</span><span class="cl-txt">أُضيف الخمر، وصار يشمل التقبيل والإغراء، ولا يشمل التدخين.</span></li>
                             <li class="g-moral"><span class="cl-tag">صادم</span><span class="cl-txt">حُدِّد بالعنف الدموي والأشلاء والتعذيب والانتحار والاغتصاب وقسوة اللاعب، دون «المشاهد المثيرة للاشمئزاز».</span></li>
                         </ul>
+                        </details>
                     </li>
                     <li>
-                        <div class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v1</span><time datetime="2026-11-17" dir="ltr">2026-11-17</time></div>
+                        <details>
+                        <summary class="cl-head"><span class="cl-ver" dir="ltr">GUIDE.v1</span><time datetime="2026-11-17" dir="ltr">2026-11-17</time><span class="cl-n">الإصدار الأول</span><span class="cl-dots" aria-hidden="true"><i class="g-levels"></i><i class="g-belief"></i><i class="g-moral"></i><i class="g-games"></i><i class="g-exc"></i></span></summary>
                         <ul class="cl-items">
                             <li class="g-levels"><span class="cl-tag">الدرجات</span><span class="cl-txt">الإصدار الأول عند الإطلاق، بثلاث درجات: شديد ومتوسط وخفيف.</span></li>
                             <li class="g-belief"><span class="cl-tag">محاذير عقدية</span><span class="cl-txt">كفريات وسحر.</span></li>
@@ -211,6 +255,7 @@
                             <li class="g-games"><span class="cl-tag">خاص بالألعاب</span><span class="cl-txt">إدمانيات وتبذير وقمار.</span></li>
                             <li class="g-exc"><span class="cl-tag">المستثنيات</span><span class="cl-txt">الموسيقى والألفاظ النابية والعلاقات العاطفية خارج الزواج.</span></li>
                         </ul>
+                        </details>
                     </li>
                 </ol>
             </section>

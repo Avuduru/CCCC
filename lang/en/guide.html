@@ -433,6 +433,38 @@
             .js .g-cq-top { margin-inline: -18px; padding-inline: 18px; }
         }
 
+        /* Phone: a test takes the whole screen — progress on top, the question, then the answers low where the thumb is */
+        @media (max-width: 560px) {
+            .js .g-gt.live { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; overflow-y: auto;
+                overscroll-behavior: contain; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); background: var(--ink-1); }
+            body:has(.g-gt.live) { overflow: hidden; }
+            .js .g-gt.live .g-gt-run:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
+            .js .g-gt.live .g-gt-top { position: sticky; top: 0; z-index: 1; margin: 0 -16px 14px; padding: 10px 16px;
+                border-radius: 0; border-width: 0 0 1px; }
+            .js .g-gt.live .g-gt-q.on { flex: 1 0 auto; }
+            .js .g-gt.live .g-gt-end:not([hidden]) { margin-top: 16px; }
+            .g-gt .g-q-text { font-size: 18px; }
+
+            /* the category test keeps the sheet's full height, so it doesn't jump */
+            .js .g-drawer.quizzing .g-drawer-panel { height: 92vh; height: 92dvh; }
+            .js .g-drawer.quizzing .g-drawer-scroll { display: flex; flex-direction: column; }
+            .js .g-drawer.quizzing .g-detail.on { flex: 1 0 auto; display: flex; flex-direction: column; }
+            .js .g-detail.quizzing .g-cq-box { flex: 1 0 auto; display: flex; flex-direction: column; }
+            .js .g-cq.on { flex: 1 0 auto; }
+            .g-cq .g-q-text { font-size: 17px; }
+
+            /* answers: big keys, two per row (four levels make a 2×2) */
+            .g-cq .g-opts, .g-gt .g-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .g-cq .g-opt, .g-gt .g-opt { min-height: 54px; padding: 8px 6px; border-radius: 12px; font-size: 22px; }
+            .g-opts .g-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .js .g-cq-next:not([hidden]) { min-height: 52px; margin-top: 14px; border-radius: 12px; font-size: 22px; }
+            .g-cq-back, .g-gt-stop { min-height: 40px; padding: 0 16px; font-size: 14px; }
+            .g-cq-btns button { min-height: 46px; padding: 0 20px; }
+            .g-gt-quick { min-height: 46px; }
+            .g-intro a { white-space: nowrap; }
+            .g-chip { min-height: 40px; }
+        }
+
         .guide-footnote { margin-top: 64px; text-align: center; font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.4px; color: var(--text-2); }
 
         @media (max-width: 1000px) {
@@ -2735,17 +2767,27 @@
         var all = $$('.g-gt-q', gt), start = $('.g-gt-start', gt), runEl = $('.g-gt-run', gt), end = $('.g-gt-end', gt);
         var quick = false;
         function intoView() { if (gt.getBoundingClientRect().top < 0) gt.scrollIntoView({ block: 'start' }); }
-        function home() { runEl.hidden = true; end.hidden = true; start.hidden = false; }
+        // Phones: the test fills the screen (CSS). The page behind it gets shorter meanwhile, so keep its place and put it back after.
+        var keepY = null;
+        function live(on) {
+            var was = gt.classList.contains('live'), y = window.scrollY;   // read before the page gets shorter
+            gt.classList.toggle('live', on);
+            if (on && !was && getComputedStyle(gt).position === 'fixed') keepY = y;
+            if (on) gt.scrollTop = 0;
+            else if (was && keepY !== null) { window.scrollTo(0, keepY); keepY = null; }
+        }
+        function home() { runEl.hidden = true; end.hidden = true; start.hidden = false; live(false); }
         function toEnd() {
             runEl.hidden = true;
             end.hidden = false;
+            live(true);
             intoView();
             ($('.g-rv-go', end).hidden ? $('.g-gt-again', end) : $('.g-rv-go', end)).focus({ preventScroll: true });
         }
         var run = testRun({
             cases: all, host: gt, step: $('.g-gt-step', gt), bar: $('.g-gt-bar i', gt), right: $('.g-gt-right', gt), pass: gt.dataset.pass,
             place: function (q) { runEl.appendChild(q); },
-            onShow: function () { start.hidden = true; end.hidden = true; runEl.hidden = false; intoView(); },
+            onShow: function () { live(true); start.hidden = true; end.hidden = true; runEl.hidden = false; intoView(); },
             onEnd: function (r) {
                 endMsgs(end, r);
                 $$('.g-gt-by li', end).forEach(function (li) {

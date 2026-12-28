@@ -109,6 +109,7 @@ class Monitor:
         self.alerts = {}          # id -> {fails, alerted, since, last_sent}
         self.sent = []            # last notifications, newest first
         self.last_heartbeat = ''  # local date of the last daily summary
+        self.books_told = 0       # hand-entered books waiting for the owner's yes/no, as last told
         self.home_online = True
         self.last_game_fresh = 0.0
         self.started = time.time()
@@ -121,6 +122,7 @@ class Monitor:
             self.alerts = s.get('alerts', {})
             self.sent = s.get('sent', [])[:20]
             self.last_heartbeat = s.get('last_heartbeat', '')
+            self.books_told = int(s.get('books_told', 0))
         except Exception:
             pass
 
@@ -129,7 +131,8 @@ class Monitor:
             self.state_file.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.state_file.with_suffix('.tmp')
             tmp.write_text(json.dumps({'alerts': self.alerts, 'sent': self.sent[:20],
-                                       'last_heartbeat': self.last_heartbeat}), encoding='utf-8')
+                                       'last_heartbeat': self.last_heartbeat,
+                                       'books_told': self.books_told}), encoding='utf-8')
             tmp.replace(self.state_file)
         except Exception:
             pass   # not writable: keep state in memory only
@@ -558,6 +561,19 @@ class Monitor:
         else:
             self.notify('Daily: all good', f'{len(self.checks)} checks passing' + extra, priority=2, tags=['green_circle'])
 
+    def books(self):
+        """One quiet message when a hand-entered book starts waiting for the owner's yes/no
+        (site stats books_waiting.unsure; answered in the dashboard's "Books to check")."""
+        s, d, _ = self._site_json({'type': 'stats'})
+        bw = (d or {}).get('books_waiting') if s == 200 else None
+        if not isinstance(bw, dict):
+            return                        # stats failed, or books not live yet
+        n = int(bw.get('unsure', 0))
+        if n > self.books_told:
+            self.notify('Books to check', f'{n} hand-entered book' + (' needs' if n == 1 else 's need')
+                        + ' your yes/no: open the dashboard, "Books to check".', priority=2, tags=['books'])
+        self.books_told = n
+
     # ------------------------------------------------------------------ loop + snapshot
     def run_once(self, deep=True, dry=False):
         results = self.quick()
@@ -570,6 +586,11 @@ class Monitor:
                 return
             self.process(results)
             self.heartbeat()
+            if deep and self.home_online:
+                try:
+                    self.books()
+                except Exception:
+                    pass
             self._save()
 
     def loop(self):

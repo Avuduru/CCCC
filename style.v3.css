@@ -599,6 +599,13 @@ body {
     flex: 1 !important;
     font-size: 15px;
 }
+/* Books: "can't find it? paste its link, or add it yourself" under the results (ui.js bookNotFoundRow) */
+.search-result-item.search-book-miss { cursor: default; flex-wrap: wrap; gap: 6px 8px; background: var(--ink-2); }
+.search-result-item.search-book-miss:hover { background: var(--ink-2); }
+.search-book-miss span { white-space: normal !important; font-size: 13.5px; color: var(--text-1); flex: 1 1 220px !important; }
+.search-book-add { font: inherit; font-size: 14px; font-weight: 700; color: var(--ink-0); background: var(--acc);
+    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.search-book-add:hover { filter: brightness(1.08); }
 
 /* ─── Size Controls (Synopsis Size) ─── */
 .size-controls {

@@ -14,6 +14,8 @@
 //   synopsis           ['en' => …, 'ar' => …] plain text; 'ar_machine' => true when we translated it
 //   url                the work's page at the source
 //   partial            true when part of it couldn't be fetched (retried within the hour)
+//   gr                 books only: the one Goodreads look-up for this book (lib/books.php), kept across refreshes so
+//                      Goodreads is read once per book: ['at' => 'Y-m-d', 'synopsis' => …, 'cover' => …] (empty when it had nothing)
 //   seasons_aired      TMDB tv only: [[season number, 'Y-m-d' start], …] of the seasons that started airing
 //                      (TMDB also lists planned seasons with planned dates); read by lib/workpage.php
 //                      (wpNewContent). Missing in copies stored before it: no note until the weekly refresh.
@@ -50,7 +52,7 @@ function workDetails(PDO $pdo, array $w)
     // Fresh copy, or a failure noted less than an hour ago (stored aged so it expires then)
     if ($age < DETAILS_TTL && ($usable || $old === false)) return $usable ? $old : null;
 
-    $new = fetchDetails($w['content_type'], $w['content_id'], $w['title']);
+    $new = fetchDetails($w['content_type'], $w['content_id'], $w['title'], $usable ? $old : null);
     if ($new) {
         // Part of it missing (a second call failed): keep it, but try again within the hour
         storeDetails($pdo, $w['id'], $new, !empty($new['partial']) ? DETAILS_TTL - DETAILS_RETRY : 0);
@@ -93,7 +95,7 @@ function detHttp($url, $headers = [], $post = null, $timeout = 8, $connect = 3)
 }
 
 /** Fetch and normalize a work's details from its source; null if the source can't be read. */
-function fetchDetails($type, $cid, $title)
+function fetchDetails($type, $cid, $title, $old = null)
 {
     $d = null;
     if ($type === 'anime' || $type === 'manga') {
@@ -105,10 +107,13 @@ function fetchDetails($type, $cid, $title)
     } elseif ($type === 'game') {
         if (preg_match('/^[a-z0-9-]{1,200}$/i', $cid)) $d = detRawg($cid, $title);
     } elseif ($type === 'book') {
+        require_once __DIR__ . '/books.php';
         if (preg_match('#^/works/OL\d+W$#', $cid)) $d = detOpenLibrary($cid);
+        elseif (preg_match(BOOK_ID_RE, $cid)) $d = detBook($cid);
     }
     if (!$d) return null;
     $d = array_replace(emptyDetails(), $d);
+    if ($type === 'book') $d = detBookGaps($d, $old);
     // Arabic synopsis: the source's own if it has one, else a machine translation (marked as such)
     if (empty($d['synopsis']['ar']) && !empty($d['synopsis']['en'])) {
         $ar = detTranslate($d['synopsis']['en']);
@@ -325,6 +330,69 @@ function detOpenLibrary($key)
         'url' => "https://openlibrary.org$key",
         'partial' => $partial,
     ];
+}
+
+/** A book from Hardcover / Google Books / Goodreads (lib/books.php) -> details. */
+function detBook($cid)
+{
+    $b = bookById($cid);
+    if (!$b) return null;
+    $desc = (string)$b['description'];
+    $lang = $b['lang'] ? (['Arabic' => 'ar', 'English' => 'en'][$b['lang']] ?? $b['lang']) : null;
+    $cover = bookFindCover($b);
+    return [
+        'cover' => $cover,
+        'cover_small' => $cover !== null && $cover === $b['cover_url'] && !empty($b['cover_small']),
+        'year' => $b['first_publish_year'] ? (int)$b['first_publish_year'] : null,
+        'facts' => array_filter([
+            'authors' => array_slice($b['author_name'], 0, 4),
+            'first_published' => $b['first_publish_year'] ? (string)$b['first_publish_year'] : null,
+            'pages' => $b['number_of_pages_median'] ?: null,
+            'publishers' => $b['publisher'] ? [$b['publisher']] : null,
+            'language' => $lang,
+        ], fn($v) => $v !== null && $v !== []),
+        'genres' => array_slice($b['categories'], 0, 8),
+        'synopsis' => $desc === '' ? [] : (detMostlyArabic($desc) ? ['ar' => $desc] : ['en' => $desc]),
+        'isbn' => $b['isbn'],
+        'url' => $b['url'],
+    ];
+}
+
+/**
+ * A book page missing its synopsis or cover: one look at Goodreads (by ISBN), once per book — the result
+ * (even "nothing") is kept in 'gr' and reused on every later refresh, so Goodreads isn't asked again.
+ */
+function detBookGaps(array $d, $old)
+{
+    $gr = is_array($old) && isset($old['gr']) ? $old['gr'] : null;
+    $needs = empty($d['synopsis']['ar']) && empty($d['synopsis']['en']) || empty($d['cover']) || !empty($d['cover_small']);
+    if ($gr === null && $needs && !empty($d['isbn'])) {
+        $page = null;
+        foreach (array_slice($d['isbn'], 0, 2) as $isbn) {
+            if ($page = grPage('/book/isbn/' . rawurlencode($isbn))) break;
+            if (grResting()) break;
+        }
+        // Resting / out of today's pages: no 'gr' yet, so the next refresh tries again
+        if ($page || !grResting()) {
+            $gr = ['at' => gmdate('Y-m-d'), 'synopsis' => $page['description'] ?? null, 'cover' => $page['cover_url'] ?? null];
+        }
+    }
+    if ($gr) {
+        $d['gr'] = $gr;
+        if (empty($d['synopsis']['ar']) && empty($d['synopsis']['en']) && !empty($gr['synopsis'])) {
+            $d['synopsis'] = detMostlyArabic($gr['synopsis']) ? ['ar' => $gr['synopsis']] : ['en' => $gr['synopsis']];
+        }
+        if ((empty($d['cover']) || !empty($d['cover_small'])) && !empty($gr['cover'])) $d['cover'] = $gr['cover'];
+    }
+    unset($d['isbn'], $d['cover_small']);
+    return $d;
+}
+
+function detMostlyArabic($s)
+{
+    $ar = preg_match_all('/[\x{0600}-\x{06FF}]/u', (string)$s);
+    $latin = preg_match_all('/[A-Za-z]/', (string)$s);
+    return $ar > 0 && $ar >= 2 * $latin;
 }
 
 /** English -> Arabic, same service as the site's translate (Google's), or null. */

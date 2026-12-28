@@ -5,6 +5,9 @@ the Caddyfile blocks `/tools` on the site). Refreshes every minute.
 
 - **Visits** — GoatCounter API (read-only key, kept in `/opt/cccc-dash/dash.env`, never sent to the browser).
 - **Ratings** — `https://muhafid.com/proxy.php?type=stats` (public, counts only).
+- **Books to check** — books visitors entered by hand that the site found a likely match for but isn't sure:
+  Yes / No per book (`proxy.php?type=book_check`). Needs `OWNER_KEY` in `dash.env`, the same value as in CranL
+  Environment; without it the box stays hidden. A quiet Telegram message when the number goes up.
 - **Monitor** (`monitor.py`, runs all day in the background, read-only — never saves a rating):
   every 2 min the home internet, home page and database; every 10 min every search type and card feature
   through the site, the sources on their own, security (headers + private files blocked; no answer = "couldn't check", not an alert), the TLS certificate,

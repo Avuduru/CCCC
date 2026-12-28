@@ -111,6 +111,8 @@ function setupEventListeners() {
             state.finished = null;
             state.checkedClean = false;
             state.airing = null;
+            state.manualKind = null;   // set to 'book' by the book search's "enter it yourself" (ui.js)
+            state.bookLink = '';
 
             // Manual starts empty (the card shows dimmed hints until filled in);
             // a new type always starts fresh — nothing carries over between works.

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SEO -->
     <title>Muhafid · Conservative Classification of Creative Content (CCCC)</title>
-    <meta name="description" content="Rate movies, TV, anime, manga, games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.">
+    <meta name="description" content="Rate movies, TV, anime, comics (manga, manhwa), games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.">
     <link rel="canonical" href="https://muhafid.com/en">
     <link rel="alternate" hreflang="ar" href="https://muhafid.com/">
     <link rel="alternate" hreflang="en" href="https://muhafid.com/en">
@@ -17,7 +17,7 @@
     <meta property="og:site_name" content="Muhafid">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Muhafid · Conservative Classification of Creative Content (CCCC)">
-    <meta property="og:description" content="Rate movies, TV, anime, manga, games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.">
+    <meta property="og:description" content="Rate movies, TV, anime, comics (manga, manhwa), games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.">
     <meta property="og:url" content="https://muhafid.com/en">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="ar_AR">
@@ -27,9 +27,9 @@
     <meta property="og:image:alt" content="Conservative Classification of Creative Content — muhafid.com">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Muhafid · Conservative Classification of Creative Content (CCCC)">
-    <meta name="twitter:description" content="Rate movies, TV, anime, manga, games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.">
+    <meta name="twitter:description" content="Rate movies, TV, anime, comics (manga, manhwa), games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.">
     <meta name="twitter:image" content="https://muhafid.com/assets/og/muhafid-en.jpg">
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://muhafid.com/#website","url":"https://muhafid.com/","name":"Muhafid","alternateName":["محافظ","CCCC","Conservative Classification of Creative Content","التصنيف المحافظ للمحتوى الإبداعي"],"inLanguage":["ar","en"]},{"@type":"WebApplication","name":"Conservative Classification of Creative Content (CCCC)","url":"https://muhafid.com/en","description":"Rate movies, TV, anime, manga, games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.","inLanguage":"en","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://muhafid.com/assets/og/muhafid-en.jpg","isPartOf":{"@id":"https://muhafid.com/#website"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://muhafid.com/#website","url":"https://muhafid.com/","name":"Muhafid","alternateName":["محافظ","CCCC","Conservative Classification of Creative Content","التصنيف المحافظ للمحتوى الإبداعي"],"inLanguage":["ar","en"]},{"@type":"WebApplication","name":"Conservative Classification of Creative Content (CCCC)","url":"https://muhafid.com/en","description":"Rate movies, TV, anime, comics (manga, manhwa), games and books by what they contain, not by age, and make a share-ready rating card. Free, no sign-up.","inLanguage":"en","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://muhafid.com/assets/og/muhafid-en.jpg","isPartOf":{"@id":"https://muhafid.com/#website"}}]}</script>
     <!-- /SEO -->
 
     <!-- Fonts -->
@@ -170,13 +170,13 @@
                                 <span class="chev">▾</span>
                             </button>
                             <div class="dropdown-menu">
-                                <div class="dropdown-item active" data-value="anime">Anime</div>
-                                <div class="dropdown-item" data-value="manga">Manga</div>
-                                <div class="dropdown-item" data-value="movie">Movie</div>
-                                <div class="dropdown-item" data-value="tv">TV series</div>
-                                <div class="dropdown-item" data-value="game">Game</div>
-                                <div class="dropdown-item" data-value="book">Book</div>
-                                <div class="dropdown-item" data-value="manual">Manual</div>
+                                <div class="dropdown-item active" data-value="anime"><span class="dd-name">Anime</span><small class="dd-sub">Japanese · Chinese donghua · Korean</small></div>
+                                <div class="dropdown-item" data-value="manga"><span class="dd-name">Comics</span><small class="dd-sub">Manga · manhwa · Western comics · light novels</small></div>
+                                <div class="dropdown-item" data-value="movie"><span class="dd-name">Movie</span><small class="dd-sub">Live action · Western animation</small></div>
+                                <div class="dropdown-item" data-value="tv"><span class="dd-name">TV series</span><small class="dd-sub">Live action · Western animation</small></div>
+                                <div class="dropdown-item" data-value="game"><span class="dd-name">Game</span><small class="dd-sub">PC · console · mobile</small></div>
+                                <div class="dropdown-item" data-value="book"><span class="dd-name">Book</span><small class="dd-sub">Novels and other books</small></div>
+                                <div class="dropdown-item" data-value="manual"><span class="dd-name">Manual</span><small class="dd-sub">Anything search can't find</small></div>
                             </div>
                         </div>
                     </div>
@@ -195,7 +195,7 @@
                             <span class="search-hint">Enter</span>
                             <div id="search-results" class="hidden"></div>
                         </div>
-                        <!-- RAWG's free plan requires a link wherever its data is used: shown only on the Games tab -->
+                        <!-- RAWG (games) and Comic Vine (comics) ask for a link wherever their data is used: js/app.js syncDataCredit -->
                         <a id="data-credit" class="data-credit" href="https://rawg.io" target="_blank" rel="noopener" hidden>Game data: RAWG</a>
                     </div>
 

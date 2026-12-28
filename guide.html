@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/theme.js"></script>
     <!-- SEO -->
     <title>دليل التصنيف المحافظ: الدرجات والموجودات والمستثنيات — محافظ</title>
     <meta name="description" content="كيف تصنّف عملًا: الدرجات الثلاث (أساسي ومتكرر وعابر)، والموجودات العشر، والمستثنيات (الموسيقى والألفاظ النابية والعلاقات العاطفية).">
@@ -42,12 +43,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=fallback" rel="stylesheet">
     <link rel="stylesheet" href="style.v3.css?v=5">
+    <link rel="stylesheet" href="header.css">
 
     <!-- Match main app topbar zoom -->
     <script>
         function updateAppScale() {
             var scale = Math.min(window.innerWidth / 1700, window.innerHeight / 940);
             scale = Math.max(0.75, Math.min(1.5, scale));
+            if (window.innerWidth <= 640) scale = 1;   // phones at real size, as on the tool page
             document.documentElement.style.setProperty('--app-zoom', scale);
         }
         window.addEventListener('resize', updateAppScale);
@@ -61,26 +64,22 @@
            (inline-start/end), so the English page mirrors without extra rules. */
         html { scroll-behavior: smooth; }
         body { background: var(--ink-1); }
-        .guide-topbar-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
-        .guide-back { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px;
-            color: var(--text-1); letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; }
-        .guide-back:hover { color: var(--acc); }
-        .guide-nav { display: flex; align-items: center; gap: 22px; }
 
         /* One spacing scale for the whole page */
         .g-page { --gap: 16px; --pad: 22px; --r: 16px; max-width: 1180px; margin: 0 auto; padding: 0 28px 72px; }
-        .g-hero { padding: 44px 0 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 40px; }
-        .g-hero .kicker { grid-column: 1 / -1; margin-bottom: 6px; }
-        .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 58px; line-height: 1; color: var(--text-0); }
-        .g-intro { margin: 10px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17.5px; line-height: 1.75; color: var(--text-1); }
-        .g-intro a { color: var(--acc); text-underline-offset: 4px; }
+        /* Page title, same on about, library and my filter: big title, a lead, a hairline under */
+        .g-hero { padding: 40px 0 24px; border-bottom: 1px solid var(--line); margin-bottom: 26px;
+            display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 40px; }
+        .g-hero h1 { grid-column: 1 / -1; margin: 0; font-family: var(--font-ar); font-size: 54px; line-height: 1; font-weight: 700; color: var(--text-0); }
+        .g-intro { margin: 12px 0 0; max-width: 720px; font-family: var(--font-body); font-size: 17px; line-height: 1.75; color: var(--text-1); }
+        .g-intro a { color: var(--acc-ink); text-underline-offset: 4px; }
         .g-ver { margin: 0 0 6px; }
-        .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc);
+        .g-ver a { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px; color: var(--acc-ink);
             text-decoration: none; padding: 5px 11px; border-radius: 999px; background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.25); }
 
         /* Section links, pinned while scrolling */
         .g-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-            padding: 10px 0; background: rgba(13,15,20,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+            padding: 10px 0; background: var(--veil); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
         .g-nav::-webkit-scrollbar { display: none; }
         .g-nav a { flex: none; padding: 7px 15px; border-radius: 999px; font-family: var(--font-body); font-size: 15px;
             color: var(--text-1); text-decoration: none; transition: background .15s, color .15s; }
@@ -89,7 +88,7 @@
 
         .g-sec { padding-top: 60px; scroll-margin-top: 60px; }
         .g-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .g-num { font-family: var(--font-mono); font-size: 12px; color: var(--acc); background: var(--acc-deep);
+        .g-num { font-family: var(--font-mono); font-size: 12px; color: var(--acc-ink); background: var(--acc-deep);
             border: 1px solid rgba(200,255,94,0.25); padding: 4px 8px; border-radius: 6px; }
         .g-head h2 { margin: 0; font-family: var(--font-ar); font-size: 42px; line-height: 1; color: var(--text-0); }
         .g-lead { margin: 0 0 20px; max-width: 780px; font-family: var(--font-body); font-size: 16.5px; line-height: 1.8; color: var(--text-1); }
@@ -104,9 +103,9 @@
             padding: 11px 16px; font-family: var(--font-ar); font-size: 21px; line-height: 1.2; color: var(--text-0); }
         .g-special summary::-webkit-details-marker { display: none; }
         .g-special summary::after { content: '+'; flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
-            background: var(--ink-3); color: var(--acc); font-family: var(--font-mono); font-size: 17px; line-height: 1; }
+            background: var(--ink-3); color: var(--acc-ink); font-family: var(--font-mono); font-size: 17px; line-height: 1; }
         .g-special details[open] summary::after { content: '−'; }
-        .g-special summary:hover { color: var(--acc); }
+        .g-special summary:hover { color: var(--acc-ink); }
         .g-special summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 12px; }
         .g-special details p { margin: 0; padding: 0 16px 14px; font-family: var(--font-body); font-size: 15px; line-height: 1.8; color: var(--text-1); }
         .g-sec h3, .g-sec h4 { font-weight: 700; }
@@ -117,22 +116,22 @@
         .g-step { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px var(--pad) 20px; }
         .g-step-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
         .g-step-n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-            background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3); color: var(--acc); font-family: var(--font-mono); font-size: 15px; }
+            background: var(--acc-deep); border: 1px solid rgba(200,255,94,0.3); color: var(--acc-ink); font-family: var(--font-mono); font-size: 15px; }
         .g-step h3 { margin: 0; font-family: var(--font-ar); font-size: 26px; line-height: 1.1; color: var(--text-0); }
         .g-step .g-t { margin: 0; font-size: 15px; line-height: 1.75; color: var(--text-1); }
         .g-golden { margin-top: var(--gap); padding: 22px var(--pad) var(--pad); border-radius: 18px; border: 1px solid rgba(200,255,94,0.22);
-            background: linear-gradient(160deg, rgba(46,58,20,0.55), rgba(20,23,30,0.9) 60%); }
-        .g-golden-l { margin: 0 0 6px; text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--acc); }
+            background: linear-gradient(160deg, color-mix(in srgb, var(--acc-deep) 55%, transparent), color-mix(in srgb, var(--ink-2) 90%, transparent) 60%); }
+        .g-golden-l { margin: 0 0 6px; text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--acc-ink); }
         .g-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
         .g-side { display: flex; flex-direction: column; gap: 10px; }
         .g-side-h { margin: 0 0 2px; text-align: center; font-family: var(--font-ar) !important; font-size: 30px; line-height: 1.3; color: var(--text-0); }
-        .g-side.warn .g-side-h { color: #ffb874; }
+        .g-side.warn .g-side-h { color: var(--soft-orange); }
         .g-case { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px;
             border-radius: 12px; background: var(--ink-1); border-inline-start: 4px solid var(--text-3); }
         .g-case.warn { border-inline-start-color: var(--accent-orange); }
         .g-if { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--text-1); }
         .g-then { flex: none; font-family: var(--font-ar); font-size: 23px; font-weight: 700; color: var(--text-0); }
-        .g-case.warn .g-then { color: #ffb874; }
+        .g-case.warn .g-then { color: var(--soft-orange); }
 
         /* 02 Levels */
         .g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -144,10 +143,10 @@
         .g-tab[aria-selected="true"] { border-color: rgba(200,255,94,0.5); background: var(--acc-deep); color: var(--text-0); }
         .g-tab[aria-selected="true"] small { color: var(--text-1); }
         .g-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
-        .g-level { --lv: var(--accent-red); --lvt: #ff8585; background: var(--ink-2); border: 1px solid var(--line);
+        .g-level { --lv: var(--accent-red); --lvt: var(--soft-red); background: var(--ink-2); border: 1px solid var(--line);
             border-top: 4px solid var(--lv); border-radius: var(--r); padding: 18px var(--pad) 20px; }
-        .g-level.lv2 { --lv: var(--accent-orange); --lvt: #ffb874; }
-        .g-level.lv3 { --lv: var(--accent-yellow); --lvt: #ffe68a; }
+        .g-level.lv2 { --lv: var(--accent-orange); --lvt: var(--soft-orange); }
+        .g-level.lv3 { --lv: var(--accent-yellow); --lvt: var(--soft-yellow); }
         .g-level-top { display: flex; align-items: center; gap: 10px; }
         .g-badge { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--lv);
             color: #0e1014; font-family: var(--font-en); font-size: 15px; }
@@ -179,6 +178,7 @@
         .g-flag img { width: 76px; height: 76px; object-fit: contain; }
         .g-flag-name { font-family: var(--font-ar); font-size: 25px; line-height: 1; color: var(--text-0); }
         .g-flag-tag { font-family: var(--font-body); font-size: 12px; color: var(--g); }
+        html[data-theme="day"] .g-flag-tag { color: color-mix(in srgb, var(--g) 78%, #000); }
         .g-flag.is-out { display: none; }
 
         /* Category panel. Without JS the panels simply follow the grid. */
@@ -197,7 +197,7 @@
         .g-aside .g-note { margin: 0 !important; }
         .g-yes, .g-no, .g-ex { background: var(--ink-1); border: 1px solid var(--line-dim); border-radius: 14px; padding: 16px 18px; }
         .g-cols h4, .g-ex h4 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-family: var(--font-ar); font-size: 22px; }
-        .g-yes h4 { color: var(--acc); }
+        .g-yes h4 { color: var(--acc-ink); }
         .g-no h4 { color: var(--text-1); }
         .g-ex h4 { color: var(--text-0); }
         .g-yes ul, .g-no ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px;
@@ -206,9 +206,9 @@
         .g-yes li { color: var(--text-0); }
         .g-yes li::before, .g-no li::before { position: absolute; inset-inline-start: 0; top: 0.3em; width: 17px; height: 17px; border-radius: 50%;
             display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; line-height: 1; }
-        .g-yes li::before { content: '✓'; color: var(--acc); background: var(--acc-deep); }
+        .g-yes li::before { content: '✓'; color: var(--acc-ink); background: var(--acc-deep); }
         .g-no li::before { content: '✕'; color: var(--text-1); background: var(--ink-4); }
-        .g-note { margin: 12px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: rgba(46,58,20,0.5);
+        .g-note { margin: 12px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--acc-deep) 50%, transparent);
             border-inline-start: 3px solid var(--acc); font-size: 15px !important; line-height: 1.7; color: var(--text-0) !important; }
         .g-ex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
             font-family: var(--font-body); font-size: 14.5px; line-height: 1.7; color: var(--text-1); }
@@ -286,7 +286,7 @@
         .g-badgecard { display: flex; flex-direction: column; gap: 12px; background: var(--ink-2); border: 1px solid var(--line);
             border-radius: var(--r); padding: 20px var(--pad) var(--pad); }
         .g-badgecard img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 2px 12px rgba(200,255,94,0.18)); }
-        .g-badgecard h3 { margin: 0 0 6px; font-family: var(--font-ar); font-size: 26px; color: var(--acc); }
+        .g-badgecard h3 { margin: 0 0 6px; font-family: var(--font-ar); font-size: 26px; color: var(--acc-ink); }
         .g-badgecard .g-t { margin: 0; font-size: 15px; line-height: 1.8; color: var(--text-1); }
 
         /* 05 Quiz */
@@ -362,7 +362,7 @@
         .g-rv-tag { display: none; }
         .reviewing .g-rv-tag { display: inline-block; align-self: flex-start; margin-bottom: 4px; padding: 2px 12px; border-radius: 999px;
             border: 1px solid color-mix(in srgb, var(--accent-orange) 55%, transparent); background: color-mix(in srgb, var(--accent-orange) 14%, var(--ink-1));
-            font-family: var(--font-body); font-size: 12px; color: var(--accent-orange); }
+            font-family: var(--font-body); font-size: 12px; color: var(--tx-orange); }
         .g-gt.reviewing .g-gt-tag, .g-gt.reviewing .g-gt-right { display: none; }
         .g-cq-btns .g-rv-go { border: 1px solid var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 16%, var(--ink-1)); color: var(--text-0); }
         .g-cq-btns .g-rv-go[hidden] { display: none; }
@@ -388,7 +388,7 @@
         .js .g-gt-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 12px 18px; border-radius: 12px;
             border: 1px solid var(--line); background: var(--ink-2); font-family: var(--font-body); font-size: 13.5px; color: var(--text-1); }
         .g-gt-step, .g-gt-right { white-space: nowrap; }
-        .g-gt-right { color: #7fd99a; }
+        .g-gt-right { color: var(--soft-green); }
         .g-gt-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
         .g-gt-bar i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .25s ease; }
         .g-gt-stop { padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line-bright); background: none; color: var(--text-0);
@@ -431,6 +431,38 @@
             .js .g-cq-top { margin-inline: -18px; padding-inline: 18px; }
         }
 
+        /* Phone: a test takes the whole screen — progress on top, the question, then the answers low where the thumb is */
+        @media (max-width: 560px) {
+            .js .g-gt.live { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; overflow-y: auto;
+                overscroll-behavior: contain; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); background: var(--ink-1); }
+            body:has(.g-gt.live) { overflow: hidden; }
+            .js .g-gt.live .g-gt-run:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
+            .js .g-gt.live .g-gt-top { position: sticky; top: 0; z-index: 1; margin: 0 -16px 14px; padding: 10px 16px;
+                border-radius: 0; border-width: 0 0 1px; }
+            .js .g-gt.live .g-gt-q.on { flex: 1 0 auto; }
+            .js .g-gt.live .g-gt-end:not([hidden]) { margin-top: 16px; }
+            .g-gt .g-q-text { font-size: 18px; }
+
+            /* the category test keeps the sheet's full height, so it doesn't jump */
+            .js .g-drawer.quizzing .g-drawer-panel { height: 92vh; height: 92dvh; }
+            .js .g-drawer.quizzing .g-drawer-scroll { display: flex; flex-direction: column; }
+            .js .g-drawer.quizzing .g-detail.on { flex: 1 0 auto; display: flex; flex-direction: column; }
+            .js .g-detail.quizzing .g-cq-box { flex: 1 0 auto; display: flex; flex-direction: column; }
+            .js .g-cq.on { flex: 1 0 auto; }
+            .g-cq .g-q-text { font-size: 17px; }
+
+            /* answers: big keys, two per row (four levels make a 2×2) */
+            .g-cq .g-opts, .g-gt .g-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .g-cq .g-opt, .g-gt .g-opt { min-height: 54px; padding: 8px 6px; border-radius: 12px; font-size: 22px; }
+            .g-opts .g-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .js .g-cq-next:not([hidden]) { min-height: 52px; margin-top: 14px; border-radius: 12px; font-size: 22px; }
+            .g-cq-back, .g-gt-stop { min-height: 40px; padding: 0 16px; font-size: 14px; }
+            .g-cq-btns button { min-height: 46px; padding: 0 20px; }
+            .g-gt-quick { min-height: 46px; }
+            .g-intro a { white-space: nowrap; }
+            .g-chip { min-height: 40px; }
+        }
+
         .guide-footnote { margin-top: 64px; text-align: center; font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.4px; color: var(--text-2); }
 
         @media (max-width: 1000px) {
@@ -442,10 +474,9 @@
         @media (max-width: 760px) {
             .g-page { --pad: 18px; padding: 0 16px 56px; }
             .g-steps, .g-sides, .g-cols, .g-special-list { grid-template-columns: 1fr; }
-            .guide-topbar-wrap { padding: 12px 12px 0; }
-            .g-hero { padding: 28px 0 16px; grid-template-columns: 1fr; }
-            .g-hero h1 { font-size: 42px; }
-            .g-intro { font-size: 16.5px; }
+            .g-hero { padding: 22px 0 16px; margin-bottom: 18px; grid-template-columns: 1fr; }
+            .g-hero h1 { font-size: 40px; }
+            .g-intro { font-size: 15.5px; line-height: 1.7; }
             .g-head h2 { font-size: 34px; }
             .g-side-h { font-size: 24px; }
             .g-side.hold { margin-top: 8px; }
@@ -479,30 +510,46 @@
 </head>
 
 <body>
-<div class="guide-topbar-wrap">
-    <header class="topbar">
-        <div class="topbar-brand">
-            <a href="./" style="display: inline-flex;"><img src="assets/LOGO.png" alt="CCCC Logo" class="brand-logo" style="height: 32px; width: auto; object-fit: contain;"></a>
-            <div class="brand-meta">
-                <div class="brand-en">CONSERVATIVE CLASSIFICATION OF CREATIVE CONTENT</div>
-                <div class="brand-ar">التصنيف المحافظ للمحتوى الإبداعي</div>
+<div class="fx-wrap">
+    <header class="topbar fx">
+        <div class="fx-row">
+            <div class="fx-brand">
+                <a href="./" class="fx-home"><img src="assets/LOGO.png" alt="CCCC" class="brand-logo"></a>
+                <div class="brand-meta">
+                    <div class="brand-ar"><span>التصنيف المحافظ</span> <span>للمحتوى الإبداعي</span></div>
+                    <div class="fx-url">MUHAFID.COM</div>
+                </div>
+            </div>
+            <nav class="fx-nav" aria-label="التنقل">
+                <a href="library" data-platform hidden>المكتبة</a>
+                <a href="my-filter" data-platform hidden>فلتري</a>
+                <a href="guide" aria-current="page">الدليل</a>
+                <a href="about">عن المشروع</a>
+            </nav>
+            <div class="fx-keys">
+                <a class="fx-cta" href="./">اصنع بطاقة</a>
+                <a class="fx-key" href="library?search=1" data-platform hidden aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+                <details class="fx-menu">
+                    <summary class="fx-key" aria-label="القائمة" title="القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                    <nav class="fx-sheet" aria-label="التنقل">
+                        <a href="./">اصنع بطاقة</a>
+                        <a href="library" data-platform hidden>المكتبة</a>
+                        <a href="my-filter" data-platform hidden>فلتري</a>
+                        <a href="guide" aria-current="page">الدليل</a>
+                        <a href="about">عن المشروع</a>
+                    </nav>
+                </details>
+                <!-- Accounts (later): the sign-in key, then the signed-in avatar -->
+                <button type="button" class="fx-key fx-theme" aria-label="الوضع النهاري أو الليلي" title="الوضع النهاري أو الليلي"><svg class="fx-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="fx-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+                <button type="button" class="fx-key fx-avatar" data-account hidden aria-label="تسجيل الدخول" title="تسجيل الدخول"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>
             </div>
         </div>
-        <div class="guide-nav">
-        <a class="guide-back guide-lang" href="/en/guide" lang="en" hreflang="en">English</a>
-        <a href="./" class="guide-back">
-            <span class="status-dot"></span>
-            <span>دليل التصنيف</span>
-            <span class="status-sep">/</span>
-            <span>→ العودة إلى الأداة</span>
-        </a>
-        </div>
+        <div class="fx-spec"><a class="fx-lang" href="/en/guide" lang="en" hreflang="en">English</a></div>
     </header>
 </div>
 
 <main class="g-page">
     <header class="g-hero">
-        <span class="kicker"><span class="kicker-dot"></span>الدليل</span>
         <h1>دليل التصنيف المحافظ</h1>
         <p class="g-intro">التصنيف المحافظ للمحتوى الإبداعي (CCCC) أداة تتيح تصنيف الأعمال الإبداعية بحسب ما تحتويه، لا بحسب رقم عمري. <a href="about">المزيد عن المشروع</a></p>
         <p class="g-ver"><a href="about#changelog" title="سجل التغييرات">GUIDE.v3</a></p>
@@ -2722,17 +2769,27 @@
         var all = $$('.g-gt-q', gt), start = $('.g-gt-start', gt), runEl = $('.g-gt-run', gt), end = $('.g-gt-end', gt);
         var quick = false;
         function intoView() { if (gt.getBoundingClientRect().top < 0) gt.scrollIntoView({ block: 'start' }); }
-        function home() { runEl.hidden = true; end.hidden = true; start.hidden = false; }
+        // Phones: the test fills the screen (CSS). The page behind it gets shorter meanwhile, so keep its place and put it back after.
+        var keepY = null;
+        function live(on) {
+            var was = gt.classList.contains('live'), y = window.scrollY;   // read before the page gets shorter
+            gt.classList.toggle('live', on);
+            if (on && !was && getComputedStyle(gt).position === 'fixed') keepY = y;
+            if (on) gt.scrollTop = 0;
+            else if (was && keepY !== null) { window.scrollTo(0, keepY); keepY = null; }
+        }
+        function home() { runEl.hidden = true; end.hidden = true; start.hidden = false; live(false); }
         function toEnd() {
             runEl.hidden = true;
             end.hidden = false;
+            live(true);
             intoView();
             ($('.g-rv-go', end).hidden ? $('.g-gt-again', end) : $('.g-rv-go', end)).focus({ preventScroll: true });
         }
         var run = testRun({
             cases: all, host: gt, step: $('.g-gt-step', gt), bar: $('.g-gt-bar i', gt), right: $('.g-gt-right', gt), pass: gt.dataset.pass,
             place: function (q) { runEl.appendChild(q); },
-            onShow: function () { start.hidden = true; end.hidden = true; runEl.hidden = false; intoView(); },
+            onShow: function () { live(true); start.hidden = true; end.hidden = true; runEl.hidden = false; intoView(); },
             onEnd: function (r) {
                 endMsgs(end, r);
                 $$('.g-gt-by li', end).forEach(function (li) {

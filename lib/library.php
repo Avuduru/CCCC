@@ -3,7 +3,8 @@
 // rated works; nothing here is per visitor: what suits whom is worked out in the browser
 // (js/fit.js, from the visitor's filter kept on their device).
 //
-//   /library               shelves: most rated, all clear, rated recently; a search box
+//   /library               shelves: most rated, rated recently; a search box. A switch adds a shelf
+//                          per type ("By type"), kept on the device (js/library.js, js/theme.js)
 //   /library?q=…           search in the rated works (title)
 //   /library/top           all works by number of ratings
 //   /library/<type>        one type, by number of ratings (?page=N)
@@ -24,7 +25,7 @@ function libText($en)
         'title' => 'Library', 'lead' => "Works visitors have rated: what's in them, before you watch, read or play.",
         'search_ph' => 'Search rated works…', 'search_btn' => 'Search', 'all' => 'All', 'types_label' => 'Type',
         'types' => ['anime' => 'Anime', 'movie' => 'Movies', 'tv' => 'TV', 'game' => 'Games', 'manga' => 'Manga', 'book' => 'Books'],
-        'top' => 'Most rated', 'popular' => 'Well-known works',
+        'top' => 'Most rated', 'popular' => 'Well-known works', 'view_label' => 'Shelves', 'view_short' => 'Compact', 'view_type' => 'By type',
         'recent' => 'Rated recently', 'see_all' => 'See all',
         'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings', 'ai' => 'AI rating',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
@@ -42,7 +43,7 @@ function libText($en)
         'title' => 'المكتبة', 'lead' => 'أعمال صنّفها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
         'search_ph' => 'ابحث في الأعمال المصنّفة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
-        'top' => 'الأكثر تصنيفًا', 'popular' => 'أعمال مشهورة',
+        'top' => 'الأكثر تصنيفًا', 'popular' => 'أعمال مشهورة', 'view_label' => 'طريقة العرض', 'view_short' => 'مختصر', 'view_type' => 'حسب النوع',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
         'ratings' => ['تصنيف واحد', 'تصنيفان', '{n} تصنيفات', '{n} تصنيفًا'], 'few' => 'يحتاج تصنيفات أكثر', 'ai' => 'تقدير آلي',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مصنّف باسم «{q}».',
@@ -290,25 +291,32 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
         // Visitors' results first; works with only an AI rating («تقدير آلي») get their own shelf, one type after another
         $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null && empty($w['ai'])));
         libSortTop($rated);
-        $byType = [];
-        foreach ($all as $w) if (!empty($w['ai'])) $byType[$w['type']][] = $w;
-        foreach ($byType as &$list) usort($list, fn($a, $b) => $a['id'] <=> $b['id']);   // import order = the list's rank
+        $aiByType = [];
+        foreach ($all as $w) if (!empty($w['ai'])) $aiByType[$w['type']][] = $w;
+        foreach ($aiByType as &$list) usort($list, fn($a, $b) => $a['id'] <=> $b['id']);   // import order = the list's rank
         unset($list);
         $popular = [];
-        for ($i = 0; count($popular) < LIB_SHELF && $byType; $i++) {
-            foreach ($byType as $type => $list) {
-                if (!isset($list[$i])) { unset($byType[$type]); continue; }
+        for ($i = 0; count($popular) < LIB_SHELF && $aiByType; $i++) {
+            foreach ($aiByType as $type => $list) {
+                if (!isset($list[$i])) { unset($aiByType[$type]); continue; }
                 if (count($popular) < LIB_SHELF) $popular[] = $list[$i];
             }
         }
         $recent = array_values(array_filter($all, fn($w) => $w['n'] > 0));
         usort($recent, fn($a, $b) => $b['last'] <=> $a['last']);
+        $byType = [];
+        foreach (array_keys(libText($en)['types']) as $type) {   // the chips' order
+            $of = array_values(array_filter($all, fn($w) => $w['type'] === $type));
+            libSortTop($of);
+            if ($of) $byType[$type] = array_slice($of, 0, LIB_SHELF);
+        }
         $shelves = [
             'top' => array_slice($rated, 0, LIB_SHELF),
             'popular' => $popular,
-            'recent' => array_slice($recent, 0, 10),
+            'recent' => array_slice($recent, 0, LIB_SHELF),
         ];
-        $shown = array_merge(...array_values($shelves));
+        $shown = array_merge($shelves['top'], $shelves['popular'], $shelves['recent'], ...array_values($byType));
+        $shelves['types'] = $byType;
     }
     $details = libDetails($pdo, array_column($shown, 'id'));
     $missing = [];
@@ -324,13 +332,13 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
 // ── Rendering ────────────────────────────────────────────────────────────────
 
 /** The type chips, the work's place in a stable colour (a cover stand-in), and one card. */
-function libPoster(array $w, $d, $big = true)
+function libPoster(array $w, $d)
 {
     $hue = ($w['id'] * 47) % 360;
     $cover = $d['cover'] ?? null;
     return '<span class="lb-poster' . ($cover ? '' : ' lb-nocover') . '" style="--lb-hue: ' . $hue . '">'
         . ($cover ? '<img src="' . h($cover) . '" alt="" loading="lazy" decoding="async">' : '<span class="lb-ph" dir="auto">' . h($w['title']) . '</span>')
-        . ($big ? '<span class="fit-badge" aria-hidden="true" hidden></span>' : '')
+        . '<span class="fit-badge" aria-hidden="true" hidden></span>'
         . '</span>';
 }
 
@@ -349,7 +357,7 @@ function libIcons(array $w, $en)
     return $out ? '<span class="lb-icons">' . $out . '</span>' : '';
 }
 
-function libCard(array $w, $d, $en, array $L, $row = false)
+function libCard(array $w, $d, $en, array $L)
 {
     $t = wpText($en);
     $fit = wpFitAttr($w['r']);
@@ -357,9 +365,9 @@ function libCard(array $w, $d, $en, array $L, $row = false)
     $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . (wpShownCount($w['r']) ? libRatings(wpShownCount($w['r']), $L) : (!empty($w['ai']) ? $L['ai'] : ''))
           . (!empty($w['ai']) && wpShownCount($w['r']) ? ' · ' . $L['ai'] : '');
     $line = $fit === '' ? '<span class="fit-line fit-few">' . h($L['few']) . '</span>' : '<span class="fit-line"></span>';
-    return '<li class="lb-card' . ($row ? ' lb-row' : '') . '"' . ($fit !== '' ? ' data-fit="' . h($fit) . '"' : '') . '>'
+    return '<li class="lb-card"' . ($fit !== '' ? ' data-fit="' . h($fit) . '"' : '') . '>'
         . '<a href="' . h(workPath($w['type'], $w['id'], $w['title'], $en)) . '">'
-        . libPoster($w, $d, !$row)
+        . libPoster($w, $d)
         . '<span class="lb-text"><span class="lb-title" dir="auto">' . h($w['title']) . '</span>'
         . '<span class="lb-meta">' . h($meta) . '</span>' . $line . libIcons($w, $en) . '</span>'
         . '</a></li>';
@@ -379,7 +387,7 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $pageTitle, 'desc' => $L['desc'],
         'ar' => '/library' . ($view !== '' ? "/$view" : '') . $suffix, 'enp' => '/en/library' . ($view !== '' ? "/$view" : '') . $suffix,
-        'js' => ['/js/fit.js'], 'active' => $focus ? 'search' : 'library', 'robots' => WORK_PAGES_INDEXABLE,
+        'js' => ['/js/fit.js', '/js/library.js'], 'active' => $focus ? 'search' : 'library', 'robots' => WORK_PAGES_INDEXABLE,
     ]);
     $d = fn($w) => $details[$w['id']] ?? null;
     ob_start();
@@ -399,12 +407,20 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
                 <button type="submit"><?= h($L['search_btn']) ?></button>
             </form>
 
+            <div class="lb-bar">
             <nav class="lb-chips" aria-label="<?= h($L['types_label']) ?>">
                 <a href="<?= $base ?>"<?= $view === '' && $q === '' ? ' aria-current="page"' : '' ?>><?= h($L['all']) ?></a>
 <?php foreach ($L['types'] as $type => $name): ?>
                 <a href="<?= "$base/$type" ?>"<?= $view === $type ? ' aria-current="page"' : '' ?>><?= h($name) ?></a>
 <?php endforeach; ?>
             </nav>
+<?php if ($grid === null): ?>
+            <div class="lb-view" role="group" aria-label="<?= h($L['view_label']) ?>" hidden>
+                <button type="button" data-view="short"><?= h($L['view_short']) ?></button>
+                <button type="button" data-view="type"><?= h($L['view_type']) ?></button>
+            </div>
+<?php endif; ?>
+            </div>
 
             <div class="fit-summary" hidden></div>
 
@@ -452,11 +468,22 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
                 </ul>
             </section>
 <?php   endforeach; ?>
+<?php   foreach ($shelves['types'] as $type => $list): ?>
+            <section class="lb-shelf lb-bytype">
+                <div class="lb-shelf-head">
+                    <h2><?= h($L['types'][$type]) ?></h2>
+                    <a href="<?= "$base/$type" ?>"><?= h($L['see_all']) ?></a>
+                </div>
+                <ul class="lb-rail">
+<?php     foreach ($list as $w) echo '                    ' . libCard($w, $d($w), $en, $L) . "\n"; ?>
+                </ul>
+            </section>
+<?php   endforeach; ?>
 <?php   if ($shelves['recent']): ?>
             <section class="lb-shelf">
                 <div class="lb-shelf-head"><h2><?= h($L['recent']) ?></h2></div>
-                <ul class="lb-list">
-<?php     foreach ($shelves['recent'] as $w) echo '                    ' . libCard($w, $d($w), $en, $L, true) . "\n"; ?>
+                <ul class="lb-grid lb-tiles">
+<?php     foreach ($shelves['recent'] as $w) echo '                    ' . libCard($w, $d($w), $en, $L) . "\n"; ?>
                 </ul>
             </section>
 <?php   endif; ?>

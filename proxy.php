@@ -983,7 +983,7 @@ switch ($type) {
             'books.google.com', 'books.googleusercontent.com',       // Google Books thumbnails
         ];
         // Open Library stores its covers on archive.org: covers.openlibrary.org redirects to
-        // archive.org/download/<s|m|l>_covers_NNNN/..., which redirects to an iaNNN.us.archive.org
+        // archive.org/download/<s|m|l>_covers_NNNN/... (older covers: olcoversNNN/...), which redirects to an iaNNN.us.archive.org
         // server. archive.org is allowed only as part of that chain, never as a starting point,
         // so the proxy can't relay arbitrary archive.org / Wayback Machine content.
         $startHost = '';
@@ -991,7 +991,7 @@ switch ($type) {
             $host = strtolower(rtrim((string)$host, '.'));
             if (in_array($host, $allowedImageHosts, true)) return true;
             if ($hop === 0 || $startHost !== 'covers.openlibrary.org') return false;
-            if ($host === 'archive.org') return (bool)preg_match('#^/download/[sml]_covers_\d+/#', (string)$path);
+            if ($host === 'archive.org') return (bool)preg_match('#^/download/(?:[sml]_covers_\d+|olcovers\d+)/#', (string)$path);
             return (bool)preg_match('/^ia\d+\.us\.archive\.org$/', $host);
         };
         // All addresses the host resolves to must be public; returns the one to connect to

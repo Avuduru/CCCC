@@ -64,3 +64,6 @@ body { direction: ltr; }
 .cd-card[dir="ltr"].cd-tall .cd-title { text-align: center; }
 /* English synopsis reads left to right; an Arabic one typed in keeps its own direction */
 .cd-card[dir="ltr"] .cd-synopsis-text { direction: ltr; text-align: start; unicode-bidi: plaintext; }
+/* About changelog folds: the chevron points right when closed (left on Arabic pages) */
+.changelog summary.cl-head::before { transform: rotate(-45deg); }
+.changelog details[open] > summary.cl-head::before { transform: rotate(45deg); }

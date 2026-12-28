@@ -163,6 +163,7 @@ function buildWorkPage(PDO $pdo, $id, $en)
     $ai = aiResult($pdo, $id, $w['content_type'] === 'game');
     if ((int)$w['rater_count'] < 1 && !$ai) return false;
     $result = communityResult($pdo, $id, $w['content_type'] === 'game', GUIDE_VERSION);
+    if (in_array($w['content_type'], ['book', 'manga'], true)) unset($result['badges']['nomusic']);   // read, not heard
     if ($result['total'] < 1 && !$ai) return false;
     $result['ai'] = $ai;
     $details = workDetails($pdo, $w);   // null if the source couldn't be read yet: page without them
@@ -254,9 +255,9 @@ function wpText($en)
         'unsettled' => 'not settled yet', 'unsettled_help' => 'Most raters haven\'t picked the same level yet, so this shows the middle of their votes until more visitors rate it.',
         'partial' => 'This level comes only from people who didn\'t finish it.',
         'level_help' => [
-            1 => ['The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes.', 'You cannot finish the game without encountering this content.'],
-            2 => ['You can skip the content and still follow the story, but frequent skipping disrupts the experience.', 'You can finish the game while avoiding this content, but doing so makes it harder and changes the experience.'],
-            3 => ['The content is rare and easy to skip without losing track of the story.', 'You can ignore the content or take another route to finish the game.'],
+            1 => ['The work is built on this content: skip every part with it and there\'s nothing left to follow.', 'You can\'t finish the game without it: in the main missions again and again, in the core gameplay, in the look of the character you play, or everywhere in the open world.'],
+            2 => ['It keeps coming back across the work, even in most episodes or chapters, or takes up long stretches, but you can follow the work while skipping it.', 'You can finish the game while avoiding it, but avoiding it makes the game harder or changes the experience; or you keep running into it in side content and the open world.'],
+            3 => ['It shows up a little here and there, or in one scene even if the story turns on it, and you can skip it and keep following the work.', 'It\'s in optional content that\'s easy to leave, or in a few scenes you can skip, or in one mission even if it\'s required.'],
             0 => ['Visitors found none of it in this work.', 'Visitors found none of it in this game.'],
         ],
         'synopsis' => 'Synopsis', 'details' => 'Details', 'cover_by' => 'Cover: {src}', 'genres' => 'Genres', 'machine' => '', 'rating_head' => 'Content rating', 'read_more' => 'Read more', 'read_less' => 'Show less',
@@ -314,9 +315,9 @@ function wpText($en)
         'unsettled' => 'لم يتفقوا بعد', 'unsettled_help' => 'لم يتفق أغلب المصنّفين على درجة واحدة بعد، فنعرض الدرجة الوسطى بين أصواتهم حتى يصنّفه زوار أكثر.',
         'partial' => 'هذه الدرجة ممن لم يكملوه فقط.',
         'level_help' => [
-            1 => ['يتكرر المحتوى ويشكّل جزءًا أساسيًا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد.', 'لا يمكن إتمام اللعبة دون المرور بهذا المحتوى.'],
-            2 => ['يمكن تخطي المحتوى دون التأثير على فهم القصة، لكن تكرار التخطي يقطع تسلسلها.', 'يمكن إتمام اللعبة مع تجنب هذا المحتوى، لكن تجنبه يزيد صعوبتها ويغيّر التجربة.'],
-            3 => ['يظهر المحتوى نادرًا، ويسهل تخطيه دون التأثير على فهم القصة.', 'يمكن تجاهل المحتوى أو اتباع طرق بديلة لإتمام اللعبة.'],
+            1 => ['العمل مبني على هذا المحتوى: لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه.', 'لا تستطيع إنهاء اللعبة دونه: يتكرر في المهمات الرئيسية، أو هو جزء من أسلوب اللعب الأساسي، أو من مظهر الشخصية التي تلعب بها، أو تقابله في كل مكان في العالم المفتوح.'],
+            2 => ['يعود مرة بعد مرة في أنحاء العمل، ولو في أغلب حلقاته أو فصوله، أو يشغل مقاطع طويلة، لكنك تستطيع متابعة العمل وأنت تتخطاه.', 'تستطيع إنهاء اللعبة وأنت تتجنبه، لكن تجنبه يجعلها أصعب أو يغيّر التجربة، أو تقابله كثيرا في المهمات الجانبية والعالم المفتوح.'],
+            3 => ['يظهر قليلا هنا وهناك، أو في مشهد واحد مهما كانت أهميته في القصة، وتتخطاه وتتابع العمل.', 'يظهر في محتوى اختياري تستطيع تركه بسهولة، أو في مشاهد قليلة تتخطاها، أو في مهمة واحدة ولو كانت إجبارية.'],
             0 => ['لم يجد الزوار منه شيئًا في هذا العمل.', 'لم يجد الزوار منه شيئًا في هذه اللعبة.'],
         ],
         'synopsis' => 'القصة', 'details' => 'التفاصيل', 'cover_by' => 'الغلاف من: {src}', 'genres' => ['anime' => 'نوع الأنمي', 'manga' => 'نوع المانجا', 'tv' => 'نوع المسلسل', 'movie' => 'نوع الفيلم', 'game' => 'نوع اللعبة', 'book' => 'نوع الكتاب'],   // owner 12-10: «التصنيفات» clashed with the content classification

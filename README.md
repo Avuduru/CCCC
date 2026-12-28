@@ -69,9 +69,9 @@ Conservative Classification of Creative Content (CCCC)
 
 | الدرجة | اللون | في الأعمال القصصية | في الألعاب |
 |:---:|:---:|---|---|
-| **الأولى · أساسي** | 🟥 أحمر | يتكرر المحتوى ويشكل جزءا أساسيا من القصة، بحيث يصعب فهمها عند تخطيه، أو يلازم العمل طوال عرضه، كشخصية تظهر بملابس كاشفة في معظم المشاهد. | لا يمكن إتمام اللعبة دون المرور بهذا المحتوى. |
-| **الثانية · متكرر** | 🟧 برتقالي | يمكن تخطي المحتوى دون التأثير على فهم القصة، لكن تكرار التخطي يقطع تسلسلها. | يمكن إتمام اللعبة مع تجنب هذا المحتوى، لكن تجنبه يزيد صعوبتها ويغير التجربة. |
-| **الثالثة · عابر** | 🟨 أصفر | يظهر المحتوى نادرا، ويسهل تخطيه دون التأثير على فهم القصة. | يمكن تجاهل المحتوى أو اتباع طرق بديلة لإتمام اللعبة. |
+| **الأولى · أساسي** | 🟥 أحمر | العمل مبني على هذا المحتوى: لو تخطيت كل جزء يظهر فيه، لن يبقى من العمل ما تتابعه. | لا تستطيع إنهاء اللعبة دونه: يتكرر في المهمات الرئيسية، أو هو جزء من أسلوب اللعب الأساسي، أو من مظهر الشخصية التي تلعب بها، أو تقابله في كل مكان في العالم المفتوح. |
+| **الثانية · متكرر** | 🟧 برتقالي | يعود مرة بعد مرة في أنحاء العمل، ولو في أغلب حلقاته أو فصوله، أو يشغل مقاطع طويلة، لكنك تستطيع متابعة العمل وأنت تتخطاه. | تستطيع إنهاء اللعبة وأنت تتجنبه، لكن تجنبه يجعلها أصعب أو يغيّر التجربة، أو تقابله كثيرا في المهمات الجانبية والعالم المفتوح. |
+| **الثالثة · عابر** | 🟨 أصفر | يظهر قليلا هنا وهناك، أو في مشهد واحد مهما كانت أهميته في القصة، وتتخطاه وتتابع العمل. | يظهر في محتوى اختياري تستطيع تركه بسهولة، أو في مشاهد قليلة تتخطاها، أو في مهمة واحدة ولو كانت إجبارية. |
 
 #### الموجودات: ما قد يحتويه العمل
 
@@ -186,9 +186,9 @@ On phones the site has its own layout: the card stays pinned at the top while yo
 
 | Level | Color | In story-based media | In games |
 |:---:|:---:|---|---|
-| **1 · Core** | 🟥 Red | The content is central and appears frequently, so skipping it makes the story hard to follow; or it is present throughout, such as a character shown in revealing clothes in most scenes. | You cannot finish the game without encountering this content. |
-| **2 · Recurring** | 🟧 Orange | You can skip the content and still follow the story, but frequent skipping disrupts the experience. | You can finish the game while avoiding this content, but doing so makes it harder and changes the experience. |
-| **3 · Passing** | 🟨 Yellow | The content is rare and easy to skip without losing track of the story. | You can ignore the content or take another route to finish the game. |
+| **1 · Core** | 🟥 Red | The work is built on this content: skip every part with it and there's nothing left to follow. | You can't finish the game without it: in the main missions again and again, in the core gameplay, in the look of the character you play, or everywhere in the open world. |
+| **2 · Recurring** | 🟧 Orange | It keeps coming back across the work, even in most episodes or chapters, or takes up long stretches, but you can follow the work while skipping it. | You can finish the game while avoiding it, but avoiding it makes the game harder or changes the experience; or you keep running into it in side content and the open world. |
+| **3 · Passing** | 🟨 Yellow | It shows up a little here and there, or in one scene even if the story turns on it, and you can skip it and keep following the work. | It's in optional content that's easy to leave, or in a few scenes you can skip, or in one mission even if it's required. |
 
 **Warnings (what a work may contain)**
 
@@ -282,6 +282,7 @@ Developed and maintained by **Kureiji** ([@Avuduru](https://github.com/Avuduru) 
 | `tools/i18n/build_en.py` | Builds `lang/en/*.html` from the Arabic pages and holds their English wording |
 | `tools/i18n/seo.py` | Titles, descriptions, canonical/`hreflang` links, Open Graph / X cards and JSON-LD for every page in both languages |
 | `tools/guide_check.py` · `tools/guide_lock.json` | Guide integrity check and its lock (see "Changing the rating guide") |
+| `tools/guide_examples.py` | Writes the "well-known works" posters into each category panel of `guide.html` (data: `CAT_EX` in `tools/i18n/guide_v3_text.py`, from the AI ratings; posters load from their source, never stored). Run it, then `build_en.py`. Not part of the guide lock |
 | `tools/upstream_check.py` · `.github/workflows/upstream-check.yml` | Health check of every outside service (AniList, Kitsu, TMDB, RAWG, Open Library, HLTB, translate, image proxy), direct and through the site; runs every 6 h on GitHub and emails on failure. Run it by hand before blaming the site: `python tools/upstream_check.py` |
 | `.github/workflows/guide-check.yml` | Runs the guide check and the English-sync check on every PR and push to `main` |
 | `SECURITY.md` | Security model, what's enforced where, and owner-side checklist |
@@ -406,7 +407,7 @@ Ratings are live, so a change to what a category or level **means** must be trac
 
 **This is enforced.** `tools/guide_check.py` fingerprints the guide text (levels, content flags, exceptions) and stores it in `tools/guide_lock.json`. The **Guide integrity** GitHub Action runs it on every PR and push to `main`: it fails if the guide text changed without a lock, if `GUIDE_VERSION` and the locked version differ, if any `GUIDE.v<N>` label is stale, if the changelog is missing a version, or if the home page's guide modal disagrees with `guide.html`. It also checks that the English pages are in sync.
 
-**Versions:** a **whole number** (`v2` → `v3`) means the meaning changed; it's stored with every rating (`guide_version`) and gets a full changelog entry and a release. A **decimal** (`v2.1`, `v2.2`) means wording only: run `python tools/guide_check.py --lock --wording-only "fix a typo in Magic"`, set the `GUIDE.v` labels in `guide.html` to the new decimal, and add a short `class="cl-minor"` entry at the top of the changelog. Ratings keep storing the whole number, since what they mean didn't change. The next whole version resets the decimal.
+**Versions:** whole numbers only (`v2` → `v3`): a new number means the meaning changed; it's stored with every rating (`guide_version`) and gets a changelog entry and a release. The owner doesn't use decimal versions (12-17): changes made before a version goes live are folded into it (one changelog entry, dated on release day) and recorded in the lock entry's note. `guide_check.py --lock --wording-only` still exists for a real typo fix after release, but its decimal label isn't used.
 
 The stored `synopsis` is **user-generated text**: it's kept as plain text (control chars stripped, capped) and is never rendered server-side. Anything that later displays it must HTML-escape it and have a way to hide abuse — see `SECURITY.md`.
 

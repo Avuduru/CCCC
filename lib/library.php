@@ -25,9 +25,9 @@ function libText($en)
         'title' => 'Library', 'lead' => "Works visitors have rated: what's in them, before you watch, read or play.",
         'search_ph' => 'Search rated works…', 'search_btn' => 'Search', 'all' => 'All', 'types_label' => 'Type',
         'types' => ['anime' => 'Anime', 'movie' => 'Movies', 'tv' => 'TV', 'game' => 'Games', 'manga' => 'Manga', 'book' => 'Books'],
-        'top' => 'Most rated', 'view_label' => 'Shelves', 'view_short' => 'Compact', 'view_type' => 'By type',
+        'top' => 'Most rated', 'popular' => 'Well-known works', 'view_label' => 'Shelves', 'view_short' => 'Compact', 'view_type' => 'By type',
         'recent' => 'Rated recently', 'see_all' => 'See all',
-        'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings',
+        'ratings' => ['1 rating', '{n} ratings'], 'few' => 'Needs more ratings', 'ai' => 'AI rating',
         'results' => 'Results for “{q}”', 'no_results' => 'No rated work matches “{q}”.',
         'first' => 'Not here? Be the first to rate it', 'first_lead' => 'Search “{q}” in the sources, as:',
         'empty' => 'Nothing here yet.', 'page' => 'Page {p} of {n}', 'prev' => 'Previous', 'next' => 'Next',
@@ -40,14 +40,14 @@ function libText($en)
         'f_noscript' => 'This page needs JavaScript to save your filter on this device.',
         'f_desc' => 'Pick the content you avoid; every rated work then says whether it suits you.',
     ] : [
-        'title' => 'المكتبة', 'lead' => 'أعمال قيّمها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
-        'search_ph' => 'ابحث في الأعمال المقيّمة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
+        'title' => 'المكتبة', 'lead' => 'أعمال صنّفها الزوار: ماذا تحتوي، قبل أن تشاهد أو تقرأ أو تلعب.',
+        'search_ph' => 'ابحث في الأعمال المصنّفة…', 'search_btn' => 'بحث', 'all' => 'الكل', 'types_label' => 'النوع',
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
-        'top' => 'الأكثر تقييمًا', 'view_label' => 'طريقة العرض', 'view_short' => 'مختصر', 'view_type' => 'حسب النوع',
+        'top' => 'الأكثر تصنيفًا', 'popular' => 'أعمال مشهورة', 'view_label' => 'طريقة العرض', 'view_short' => 'مختصر', 'view_type' => 'حسب النوع',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
-        'ratings' => ['تقييم واحد', 'تقييمان', '{n} تقييمات', '{n} تقييمًا'], 'few' => 'يحتاج تقييمات أكثر',
-        'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مقيّم باسم «{q}».',
-        'first' => 'لم تجده؟ كن أول من يقيّمه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
+        'ratings' => ['تصنيف واحد', 'تصنيفان', '{n} تصنيفات', '{n} تصنيفًا'], 'few' => 'يحتاج تصنيفات أكثر', 'ai' => 'تقدير آلي',
+        'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مصنّف باسم «{q}».',
+        'first' => 'لم تجده؟ كن أول من يصنّفه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
         'empty' => 'لا شيء هنا بعد.', 'page' => 'صفحة {p} من {n}', 'prev' => 'السابق', 'next' => 'التالي',
         'desc' => 'أنمي وأفلام ومسلسلات وألعاب ومانجا وكتب، صنّفها الزوار بحسب ما تحتويه.',
         'suffix' => '| محافظ (CCCC)',
@@ -56,11 +56,11 @@ function libText($en)
         'f_loose' => 'إن كان أساسيًا أو متكررًا', 'f_strict' => 'حتى لو ظهر عابرًا',
         'f_note' => 'يُحفظ على جهازك فقط، بلا حساب. تغيّره متى شئت من «فلتري».',
         'f_noscript' => 'تحتاج هذه الصفحة إلى JavaScript لتحفظ فلترك على جهازك.',
-        'f_desc' => 'اختر المحتوى الذي تتجنبه، فيقول لك كل عمل مقيّم إن كان يناسبك.',
+        'f_desc' => 'اختر المحتوى الذي تتجنبه، فيقول لك كل عمل مصنّف إن كان يناسبك.',
     ];
 }
 
-/** "5 تقييمات" / "5 ratings". */
+/** "5 تصنيفات" / "5 ratings". */
 function libRatings($n, array $L)
 {
     $w = $L['ratings'];
@@ -182,7 +182,10 @@ function libRedirect($to)
 function libWorks(PDO $pdo, $q = '')
 {
     $types = "'" . implode("','", WORK_PAGE_TYPES) . "'";
-    $sql = "SELECT id, content_type, content_id, title FROM works WHERE rater_count >= 1 AND content_type IN ($types)";
+    // Works visitors rated, and works with an AI rating (lib/ai.php: shown until visitors have a result)
+    $ai = aiRows($pdo);
+    $aiIds = $ai ? ' OR id IN (' . implode(',', array_map('intval', array_keys($ai))) . ')' : '';
+    $sql = "SELECT id, content_type, content_id, title FROM works WHERE (rater_count >= 1$aiIds) AND content_type IN ($types)";
     $args = [];
     if ($q !== '') {
         if (normTitle($q) === '') return [];   // only symbols / emoji: nothing to look for (not "everything")
@@ -209,9 +212,14 @@ function libWorks(PDO $pdo, $q = '')
         $works[$id]['last'] = max($works[$id]['last'], (int)$row['ts']);
     }
     foreach ($works as $id => &$w) {
-        if (!$w['rows']) { unset($works[$id]); continue; }
+        if (!$w['rows'] && !isset($ai[$id])) { unset($works[$id]); continue; }
         $w['n'] = count($w['rows']);
         $w['r'] = summarizeVotes($w['rows'], $w['type'] === 'game', GUIDE_VERSION);
+        $w['ai'] = false;
+        if ($w['r']['version'] === null && isset($ai[$id])) {   // no visitor result yet: the AI's
+            $w['r'] = aiShape($ai[$id], $w['type'] === 'game');
+            $w['ai'] = true;
+        }
         unset($w['rows']);
     }
     unset($w);
@@ -280,9 +288,21 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
     } else {
         $page = 1;   // the home has no pages
         $all = array_values($works);
-        $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null));
+        // Visitors' results first; works with only an AI rating («تقدير آلي») get their own shelf, one type after another
+        $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null && empty($w['ai'])));
         libSortTop($rated);
-        $recent = $all;
+        $aiByType = [];
+        foreach ($all as $w) if (!empty($w['ai'])) $aiByType[$w['type']][] = $w;
+        foreach ($aiByType as &$list) usort($list, fn($a, $b) => $a['id'] <=> $b['id']);   // import order = the list's rank
+        unset($list);
+        $popular = [];
+        for ($i = 0; count($popular) < LIB_SHELF && $aiByType; $i++) {
+            foreach ($aiByType as $type => $list) {
+                if (!isset($list[$i])) { unset($aiByType[$type]); continue; }
+                if (count($popular) < LIB_SHELF) $popular[] = $list[$i];
+            }
+        }
+        $recent = array_values(array_filter($all, fn($w) => $w['n'] > 0));
         usort($recent, fn($a, $b) => $b['last'] <=> $a['last']);
         $byType = [];
         foreach (array_keys(libText($en)['types']) as $type) {   // the chips' order
@@ -292,9 +312,10 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
         }
         $shelves = [
             'top' => array_slice($rated, 0, LIB_SHELF),
+            'popular' => $popular,
             'recent' => array_slice($recent, 0, LIB_SHELF),
         ];
-        $shown = array_merge($shelves['top'], $shelves['recent'], ...array_values($byType));
+        $shown = array_merge($shelves['top'], $shelves['popular'], $shelves['recent'], ...array_values($byType));
         $shelves['types'] = $byType;
     }
     $details = libDetails($pdo, array_column($shown, 'id'));
@@ -341,7 +362,8 @@ function libCard(array $w, $d, $en, array $L)
     $t = wpText($en);
     $fit = wpFitAttr($w['r']);
     $year = $d['year'] ?? null;
-    $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . libRatings($w['n'], $L);
+    $meta = $t['types'][$w['type']] . ($year ? ' · ' . $year : '') . ' · ' . (wpShownCount($w['r']) ? libRatings(wpShownCount($w['r']), $L) : (!empty($w['ai']) ? $L['ai'] : ''))
+          . (!empty($w['ai']) && wpShownCount($w['r']) ? ' · ' . $L['ai'] : '');
     $line = $fit === '' ? '<span class="fit-line fit-few">' . h($L['few']) . '</span>' : '<span class="fit-line"></span>';
     return '<li class="lb-card"' . ($fit !== '' ? ' data-fit="' . h($fit) . '"' : '') . '>'
         . '<a href="' . h(workPath($w['type'], $w['id'], $w['title'], $en)) . '">'
@@ -433,11 +455,13 @@ function renderLibrary($view, $page, $pages, $q, $focus, $en, $grid, array $shel
             </nav>
 <?php   endif; ?>
 <?php else: ?>
-<?php   foreach (['top'] as $s): if (!$shelves[$s]) continue; ?>
+<?php   foreach (['top', 'popular'] as $s): if (!$shelves[$s]) continue; ?>
             <section class="lb-shelf">
                 <div class="lb-shelf-head">
                     <h2><?= h($L[$s]) ?></h2>
+<?php     if ($s === 'top'): ?>
                     <a href="<?= "$base/$s" ?>"><?= h($L['see_all']) ?></a>
+<?php     endif; ?>
                 </div>
                 <ul class="lb-rail">
 <?php     foreach ($shelves[$s] as $w) echo '                    ' . libCard($w, $d($w), $en, $L) . "\n"; ?>
@@ -527,7 +551,7 @@ function renderNotFound($en)
     $L = $en ? ['title' => 'Page not found', 'lead' => "This page doesn't exist, or its address changed.",
                 'library' => 'Browse the library', 'tool' => 'Make a card', 'search' => 'Search rated works…']
              : ['title' => 'لم نجد هذه الصفحة', 'lead' => 'الصفحة غير موجودة، أو تغيّر عنوانها.',
-                'library' => 'تصفّح المكتبة', 'tool' => 'اصنع بطاقة', 'search' => 'ابحث في الأعمال المقيّمة…'];
+                'library' => 'تصفّح المكتبة', 'tool' => 'اصنع بطاقة', 'search' => 'ابحث في الأعمال المصنّفة…'];
     [$top, $bottom] = wpShell([
         'en' => $en, 'title' => $L['title'] . ' ' . libText($en)['suffix'], 'desc' => $L['lead'],
         'ar' => '/library', 'enp' => '/en/library', 'active' => '',

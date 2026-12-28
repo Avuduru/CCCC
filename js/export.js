@@ -387,6 +387,12 @@ function shareCaption() {
     return hasTitle ? t('share.caption', { title }) : t('share.caption_untitled');
 }
 
+// Any phone or tablet (catches modern iPads that report themselves as Macs).
+function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent) ||
+           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 // Two buttons: open X with the caption filled in (the copied image is pasted by the user),
 // or copy the caption as text for any other app. Used in the Copy panel and the Export popup
 // (there without X when the phone's Share menu is offered).
@@ -444,7 +450,9 @@ function showCaptionPanel(saving) {
     cap.className = 'share-caption';
     cap.innerText = shareCaption();
 
-    panel.append(close, hint, cap, captionActions());
+    // X's web link can't carry a picture; on phones the Export popup's Share sends it with the photo,
+    // so "Post on X" shows only on computers (Copy, then paste the card into X).
+    panel.append(close, hint, cap, captionActions({ withX: !isMobileDevice() }));
     if (saving) panel.appendChild(savedNote(saving));
     document.body.appendChild(panel);
     toastTimer = setTimeout(() => panel.remove(), 20000);
@@ -462,9 +470,7 @@ export function handleExport() {
     const exportBtn = document.getElementById('export-btn');
     exportBtn.innerText = t('actions.exporting');
 
-    // Truly robust check for any mobile or tablet device (catches modern iPads disguised as Macs)
-    const isMobileOrTablet = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent) ||
-                             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMobileOrTablet = isMobileDevice();
 
     renderCanvas(originalCanvas)
         .then(canvasToJpeg)

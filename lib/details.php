@@ -18,6 +18,8 @@
 //                      (TMDB also lists planned seasons with planned dates); read by lib/workpage.php
 //                      (wpNewContent). Missing in copies stored before it: no note until the weekly refresh.
 
+require_once __DIR__ . '/works.php';   // cvSynopsis
+
 const DETAILS_VERSION = 2;   // 2: source notes cut from synopses
 const DETAILS_TTL = 7 * 86400;        // refetch after a week
 const DETAILS_RETRY = 3600;           // a failed first fetch is retried after an hour
@@ -99,6 +101,7 @@ function fetchDetails($type, $cid, $title)
     if ($type === 'anime' || $type === 'manga') {
         if (preg_match('/^kitsu:(\d+)$/', $cid, $m)) $d = detKitsu($type, (int)$m[1]);
         elseif (preg_match('/^anilist:(\d+)$/', $cid, $m)) $d = detAniList($type, (int)$m[1], null);
+        elseif (preg_match('/^cv:(\d+)$/', $cid, $m)) $d = detComicVine((int)$m[1]);
         elseif (preg_match('/^(?:mal:)?(\d+)$/', $cid, $m)) $d = detAniList($type, null, (int)$m[1]);
     } elseif ($type === 'movie' || $type === 'tv') {
         if (ctype_digit($cid)) $d = detTmdb($type, $cid);
@@ -181,6 +184,29 @@ function detAniList($type, $id, $idMal)
         'genres' => $m['genres'] ?? [],
         'synopsis' => ['en' => detCleanText($m['description'] ?? '')],
         'url' => $m['siteUrl'] ?? null,
+    ];
+}
+
+/** Comic Vine volume (Western comics in «مصوّرة»); needs COMICVINE_KEY. */
+function detComicVine($id)
+{
+    $key = getenv('COMICVINE_KEY');
+    if (!$key) return null;
+    $r = detHttp("https://comicvine.gamespot.com/api/volume/4050-$id/?format=json&api_key=" . urlencode($key)
+        . '&field_list=name,start_year,publisher,count_of_issues,image,deck,description,site_detail_url');
+    $v = $r['results'] ?? null;
+    if ((int)($r['status_code'] ?? 0) !== 1 || !is_array($v) || empty($v['name'])) return null;
+    $syn = cvSynopsis($v['deck'] ?? '', $v['description'] ?? '');   // lib/works.php
+    $year = (int)($v['start_year'] ?? 0) ?: null;
+    $f = ['issues' => $v['count_of_issues'] ?? null, 'start' => $year ? (string)$year : null,
+          'publishers' => !empty($v['publisher']['name']) ? [$v['publisher']['name']] : null];
+    return [
+        'cover' => $v['image']['super_url'] ?? ($v['image']['medium_url'] ?? null), 'banner' => null,
+        'alt' => [], 'year' => $year,
+        'facts' => array_filter($f, fn($x) => $x !== null && $x !== '' && $x !== []),
+        'genres' => [],
+        'synopsis' => ['en' => detCleanText($syn)],
+        'url' => $v['site_detail_url'] ?? "https://comicvine.gamespot.com/volume/4050-$id/",
     ];
 }
 

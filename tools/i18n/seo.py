@@ -21,7 +21,7 @@ TEXT = {
     'ar': {
         'site': 'محافظ',
         'index': ('محافظ · التصنيف المحافظ للمحتوى الإبداعي (CCCC)',
-                  'صنّف الأفلام والمسلسلات والأنمي والمانجا والألعاب والكتب بحسب ما تحتويه، لا بحسب رقم عمري، '
+                  'صنّف الأفلام والمسلسلات والأنمي والقصص المصوّرة (مانجا ومانهوا) والألعاب والكتب بحسب ما تحتويه، لا بحسب رقم عمري، '
                   'واصنع بطاقة تصنيف جاهزة للمشاركة. مجاني ودون تسجيل.'),
         'guide': ('دليل التصنيف المحافظ: الدرجات والموجودات والمستثنيات — محافظ',
                   'كيف تصنّف عملًا: الدرجات الثلاث (أساسي ومتكرر وعابر)، '
@@ -34,7 +34,7 @@ TEXT = {
     'en': {
         'site': 'Muhafid',
         'index': ('Muhafid · Conservative Classification of Creative Content (CCCC)',
-                  'Rate movies, TV, anime, manga, games and books by what they contain, not by age, '
+                  'Rate movies, TV, anime, comics (manga, manhwa), games and books by what they contain, not by age, '
                   'and make a share-ready rating card. Free, no sign-up.'),
         'guide': ('Rating guide: levels, content flags and exceptions — Muhafid',
                   'How CCCC rates a work: three levels (core, recurring, passing), ten content flags, '

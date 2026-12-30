@@ -20,3 +20,8 @@ if (box) {
     show();
     box.hidden = false;
 }
+
+// Covers: the cards use a small copy (lib/library.php libThumb); if a host has none, load the original instead
+const toFull = (img) => { if (img.dataset.full && img.src !== img.dataset.full) img.src = img.dataset.full; };
+document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) toFull(e.target); }, true);
+for (const img of document.querySelectorAll('img[data-full]')) if (img.complete && img.naturalWidth === 0) toFull(img);

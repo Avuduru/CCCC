@@ -59,6 +59,12 @@ html[data-theme="day"] .topbar.fx {
 .topbar.fx::before { display: none; }
 /* The same frame on every page (the tool page's .app-shell has the same width and padding) */
 .fx-wrap { max-width: 1680px; margin: 0 auto; padding: 18px 22px 0; zoom: var(--app-zoom, 1); }
+/* Text pages (guide, about, library, work pages): the header is as wide as the page's content (1180 px shell
+   with 28 px sides), not the tool's 1680 px, so its edges line up with the text on wide screens.
+   The wrap is zoomed, so its sizes are divided by the zoom to land on the same real pixels. */
+@media (min-width: 641px) {
+    .page-text .fx-wrap, .wp-body .fx-wrap { max-width: calc(1180px / var(--app-zoom, 1)); padding-inline: calc(28px / var(--app-zoom, 1)); }
+}
 .fx-row { display: flex; align-items: stretch; min-height: 56px; }
 
 /* Logo + name */

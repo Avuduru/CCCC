@@ -546,6 +546,40 @@ function bookFindCover(array $b)
     return $b['cover_url'] ?: null;
 }
 
+const BOOK_ALT_RETRY = 30;      // days before a book with no cover anywhere is looked up by title again
+
+/**
+ * Is $b the same book as ours? Same title (or ours plus a subtitle: «ساق البامبو: رواية»), and when both
+ * sides name authors, our author's family name among theirs. With no author on either side, only an exact title counts.
+ */
+function bookCoverMatch($title, array $authors, array $b)
+{
+    // A subtitle only after «:», «(» or a dash, and not a part number («الأبعاد المجهولة (2)», «Dune: Book 2»)
+    $main = function ($t) {
+        $p = preg_split('/\s*[:(\[\-–—|]\s*/u', (string)$t, 2);
+        $rest = normTitle($p[1] ?? '');
+        return $rest !== '' && preg_match('/^(\d|(ال)?جزء|part|vol|volume|book|كتاب)/u', $rest) ? normTitle($t) : normTitle($p[0]);
+    };
+    $ours = normTitle($title);
+    $theirs = normTitle($b['title'] ?? '');
+    if ($ours === '' || $theirs === '') return false;
+    $sameTitle = $ours === $theirs;
+    if (!$authors || empty($b['author_name'])) return $sameTitle;
+    if (!$sameTitle && $main($b['title']) !== $ours && $main($title) !== $theirs) return false;
+    // Words of a name, «ال» dropped («الرفاعي» = «رفاعي»); Google sometimes writes «رفاعي، عبد الوهاب السيد»
+    $words = fn($n) => array_map(fn($w) => preg_replace('/^ال(?=\p{L}{3})/u', '', $w), preg_split('/\s+/u', normTitle($n), -1, PREG_SPLIT_NO_EMPTY));
+    $theirWords = [];
+    foreach ($b['author_name'] as $n) foreach ($words($n) as $w) $theirWords[$w] = true;
+    foreach ($authors as $n) {
+        // The family name: the last word, or the first part when written «رفاعي، عبد الوهاب السيد، مؤلف»
+        $parts = preg_split('/\s*[,،]\s*/u', trim((string)$n), -1, PREG_SPLIT_NO_EMPTY);
+        $w = $words(count($parts) > 1 ? $parts[0] : ($parts[0] ?? ''));
+        $family = $w ? end($w) : '';
+        if (mb_strlen($family) >= 3 && isset($theirWords[$family])) return true;
+    }
+    return false;
+}
+
 // ---------------------------------------------------------------- books entered by hand (book_waiting, migration 008)
 
 const BOOK_WAIT_TRIES = 8;     // then 'gave_up' (about four months of tries, less often each time)

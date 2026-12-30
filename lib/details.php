@@ -113,7 +113,7 @@ function fetchDetails($type, $cid, $title, $old = null)
     }
     if (!$d) return null;
     $d = array_replace(emptyDetails(), $d);
-    if ($type === 'book') $d = detBookGaps($d, $old);
+    if ($type === 'book') $d = detBookGaps($d, $old, $title);
     // Arabic synopsis: the source's own if it has one, else a machine translation (marked as such)
     if (empty($d['synopsis']['ar']) && !empty($d['synopsis']['en'])) {
         $ar = detTranslate($d['synopsis']['en']);
@@ -362,7 +362,7 @@ function detBook($cid)
  * A book page missing its synopsis or cover: one look at Goodreads (by ISBN), once per book — the result
  * (even "nothing") is kept in 'gr' and reused on every later refresh, so Goodreads isn't asked again.
  */
-function detBookGaps(array $d, $old)
+function detBookGaps(array $d, $old, $title = '')
 {
     $gr = is_array($old) && isset($old['gr']) ? $old['gr'] : null;
     $needs = empty($d['synopsis']['ar']) && empty($d['synopsis']['en']) || empty($d['cover']) || !empty($d['cover_small']);
@@ -382,9 +382,47 @@ function detBookGaps(array $d, $old)
         if (empty($d['synopsis']['ar']) && empty($d['synopsis']['en']) && !empty($gr['synopsis'])) {
             $d['synopsis'] = detMostlyArabic($gr['synopsis']) ? ['ar' => $gr['synopsis']] : ['en' => $gr['synopsis']];
         }
-        if ((empty($d['cover']) || !empty($d['cover_small'])) && !empty($gr['cover'])) $d['cover'] = $gr['cover'];
+        if ((empty($d['cover']) || !empty($d['cover_small'])) && !empty($gr['cover'])) {
+            $d['cover'] = $gr['cover'];
+            $d['cover_small'] = false;
+        }
     }
+    $d = detBookCoverByTitle($d, $title, $old);
     unset($d['isbn'], $d['cover_small']);
+    return $d;
+}
+
+/**
+ * Still no cover (Open Library often has none for Arabic books): look the book up by title at Google Books,
+ * then Hardcover, and take a cover only from a result with the same title and author (bookCoverMatch);
+ * a full-size one if any, else a small one.
+ * The answer, even "none", is kept in 'alt' and asked again after BOOK_ALT_RETRY days.
+ */
+function detBookCoverByTitle(array $d, $title, $old)
+{
+    if (!empty($d['cover']) && empty($d['cover_small'])) return $d;
+    $alt = is_array($old) && isset($old['alt']) ? $old['alt'] : null;
+    if ($alt && empty($alt['cover']) && strtotime($alt['at'] . ' +' . BOOK_ALT_RETRY . ' days') <= time()) $alt = null;
+    if ($alt === null && trim((string)$title) !== '') {
+        $authors = $d['facts']['authors'] ?? [];
+        $cover = $small = null;
+        $asked = false;
+        foreach (['gbSearch' => "intitle:$title", 'hcSearch' => $title] as $search => $q) {
+            $docs = $search($q);
+            if ($docs === null) continue;   // couldn't be asked (no key, budget spent): no answer from it
+            $asked = true;
+            foreach ($docs as $b) {
+                if (empty($b['cover_url']) || !bookCoverMatch($title, $authors, $b)) continue;
+                if (empty($b['cover_small'])) { $cover = $b['cover_url']; break 2; }
+                $small ??= $b['cover_url'];   // some of Hardcover's are 98 px: better than none
+            }
+        }
+        if ($asked) $alt = ['at' => gmdate('Y-m-d'), 'cover' => $cover ?? $small];
+    }
+    if ($alt) {
+        $d['alt'] = $alt;
+        if (!empty($alt['cover'])) { $d['cover'] = $alt['cover']; $d['cover_small'] = false; }
+    }
     return $d;
 }
 

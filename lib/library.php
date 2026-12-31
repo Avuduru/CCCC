@@ -332,12 +332,26 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
 // ── Rendering ────────────────────────────────────────────────────────────────
 
 /** The type chips, the work's place in a stable colour (a cover stand-in), and one card. */
+/**
+ * A smaller copy of a cover for the library's cards (shown about 150 px wide): SteamGridDB's own thumbnail
+ * (267×400, ~70 KB, instead of the 600×900 original at ~0.8 MB) and TMDB's w342. Other hosts as they are.
+ */
+function libThumb($url)
+{
+    if (!is_string($url)) return $url;
+    if (preg_match('#^https://cdn2\.steamgriddb\.com/grid/([0-9a-f]{32})\.(?:png|jpe?g)$#i', $url, $m)) return 'https://cdn2.steamgriddb.com/thumb/' . $m[1] . '.jpg';
+    if (str_starts_with($url, 'https://image.tmdb.org/t/p/w500/')) return 'https://image.tmdb.org/t/p/w342/' . substr($url, 32);
+    return $url;
+}
+
 function libPoster(array $w, $d)
 {
     $hue = ($w['id'] * 47) % 360;
-    $cover = $d['cover'] ?? null;
+    $full = $d['cover'] ?? null;
+    $cover = libThumb($full);
+    $back = $cover !== $full ? ' data-full="' . h($full) . '"' : '';   // js/library.js falls back to it if the small copy is missing
     return '<span class="lb-poster' . ($cover ? '' : ' lb-nocover') . '" style="--lb-hue: ' . $hue . '">'
-        . ($cover ? '<img src="' . h($cover) . '" alt="" loading="lazy" decoding="async">' : '<span class="lb-ph" dir="auto">' . h($w['title']) . '</span>')
+        . ($cover ? '<img src="' . h($cover) . '"' . $back . ' alt="" loading="lazy" decoding="async">' : '<span class="lb-ph" dir="auto">' . h($w['title']) . '</span>')
         . '<span class="fit-badge" aria-hidden="true" hidden></span>'
         . '</span>';
 }

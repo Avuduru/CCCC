@@ -132,7 +132,7 @@
             border-radius: 12px; background: var(--ink-1); border-inline-start: 4px solid var(--text-3); }
         .g-case.warn { border-inline-start-color: var(--accent-orange); }
         .g-if { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--text-1); }
-        .g-then { flex: none; font-family: var(--font-ar); font-size: 23px; font-weight: 700; color: var(--text-0); }
+        .g-then { flex: 0 1 auto; min-width: 0; text-align: end; font-family: var(--font-ar); font-size: 23px; font-weight: 700; color: var(--text-0); }
         .g-case.warn .g-then { color: var(--soft-orange); }
 
         /* 02 Levels */
@@ -512,7 +512,7 @@
     <link rel="stylesheet" href="/ltr.css">
 </head>
 
-<body>
+<body class="page-text">
 <div class="fx-wrap">
     <header class="topbar fx">
         <div class="fx-row">

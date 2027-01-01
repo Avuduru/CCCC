@@ -396,12 +396,13 @@ function detBookGaps(array $d, $old, $title = '')
  * Still no cover (Open Library often has none for Arabic books): look the book up by title at Google Books,
  * then Hardcover, and take a cover only from a result with the same title and author (bookCoverMatch);
  * a full-size one if any, else a small one.
- * The answer, even "none", is kept in 'alt' and asked again after BOOK_ALT_RETRY days.
+ * The answer, even "none", is kept in 'cover_alt' ('alt' is the work's other titles) and asked again
+ * after BOOK_ALT_RETRY days.
  */
 function detBookCoverByTitle(array $d, $title, $old)
 {
     if (!empty($d['cover']) && empty($d['cover_small'])) return $d;
-    $alt = is_array($old) && isset($old['alt']) ? $old['alt'] : null;
+    $alt = is_array($old) && isset($old['cover_alt']) ? $old['cover_alt'] : null;
     if ($alt && empty($alt['cover']) && strtotime($alt['at'] . ' +' . BOOK_ALT_RETRY . ' days') <= time()) $alt = null;
     if ($alt === null && trim((string)$title) !== '') {
         $authors = $d['facts']['authors'] ?? [];
@@ -420,7 +421,7 @@ function detBookCoverByTitle(array $d, $title, $old)
         if ($asked) $alt = ['at' => gmdate('Y-m-d'), 'cover' => $cover ?? $small];
     }
     if ($alt) {
-        $d['alt'] = $alt;
+        $d['cover_alt'] = $alt;
         if (!empty($alt['cover'])) { $d['cover'] = $alt['cover']; $d['cover_small'] = false; }
     }
     return $d;

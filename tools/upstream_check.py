@@ -18,7 +18,7 @@ answered fresh (WARN if all were cached); cached details are marked "(cache)".
 
 A line is FAIL when the call errors or returns nothing where something is expected, SLOW
 when it takes over 4 s, WARN for a fallback that's down (Kitsu / Jikan — only used when
-AniList fails). Exit code 1 if anything FAILs (the scheduled GitHub job then emails
+AniList fails; HLTB through the site, which our server can't reach). Exit code 1 if anything FAILs (the scheduled GitHub job then emails
 the owner). Uses only the standard library. ~25 requests per run; read-only (never rates).
 """
 import base64
@@ -155,7 +155,12 @@ for name, params, check in [
         note = (note + ' (cache)').strip()
     theirs = (name.startswith('hltb') and 'HowLongToBeat' in down) or (name == 'translate' and {'Google Translate', 'MyMemory'} <= down) \
         or (name.startswith('book_details') and 'Open Library' in down)
-    report(name, st, s, st == 200 and check(d), note + (' (source down, not ours)' if theirs else ''), fatal=not theirs)
+    # HowLongToBeat answers GitHub but bot-challenges our server (since 2026-12-16), and the site falls back
+    # to RAWG's hours: a warning, not a failure, so the scheduled run doesn't email every 6 hours for it
+    hltb = name.startswith('hltb') and not theirs
+    report(name, st, s, st == 200 and check(d),
+           note + (' (source down, not ours)' if theirs else ' (HowLongToBeat blocks our server; RAWG hours used)' if hltb and not check(d) else ''),
+           fatal=not theirs and not hltb)
 
 if img:
     st, s, b, h = call(api + urllib.parse.urlencode({'type': 'image_proxy', 'query': img}))

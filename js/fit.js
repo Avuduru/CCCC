@@ -134,6 +134,7 @@ function summary(box, f) {
         document.body.classList.toggle('fit-mine', mine);
         let any = false;
         for (const l of lists) {
+            if (l.matches('.lb-bytype') && document.documentElement.dataset.lib !== 'type') continue;   // shelves switch: off
             const ok = !!l.querySelector('li.lb-card[data-judge="yes"]');
             l.classList.toggle('fit-empty', mine && !ok);
             any ||= ok;
@@ -147,29 +148,24 @@ function summary(box, f) {
         apply();
     });
     apply();
+    document.addEventListener('lib-view', apply);
     box.append(sw, none);
     box.hidden = false;
 }
 
-// Work page: the verdict box at the top of the rating section
-function verdict(box, f) {
-    box.replaceChildren();
-    if (!f) {
-        box.className = 'fit-verdict fit-v-unset';
-        box.append(setLink(t('fit.set_work')));
-        box.hidden = false;
-        return;
-    }
-    const j = judge(box.dataset.fit, f);
-    box.className = `fit-verdict fit-v-${j.k}`;
+// Work page: a small chip next to the main button, only once the visitor has set a filter
+// (the filter itself is set from the library and search). Opens the filter to edit it.
+function verdict(chip, f) {
+    if (!f) { chip.hidden = true; return; }
+    const j = judge(chip.dataset.fit, f);
+    chip.className = `fit-chip fit-v-${j.k}`;
+    chip.href = `${base}/my-filter?back=${encodeURIComponent(location.pathname + location.search)}`;
+    chip.title = (f.avoid.length ? t('fit.by', { cats: names(f.avoid) }) : t('fit.by_none'))
+        + (j.k === 'no' ? '' : ' · ' + t(j.k === 'yes' ? 'fit.yes_detail' : 'fit.maybe_detail'));
     const mark = el('span', 'fit-v-mark', MARK[j.k]);
     mark.setAttribute('aria-hidden', 'true');
-    const body = el('div', 'fit-v-body');
-    body.append(el('strong', 'fit-v-title', label(j)));
-    if (j.k !== 'no') body.append(el('p', 'fit-v-detail', t(j.k === 'yes' ? 'fit.yes_detail' : 'fit.maybe_detail')));
-    body.append(filterLine(f));
-    box.append(mark, body);
-    box.hidden = false;
+    chip.replaceChildren(mark, el('span', 'fit-v-title', label(j)));
+    chip.hidden = false;
 }
 
 function run() {
@@ -177,7 +173,7 @@ function run() {
     if (f) markCards(f);
     const box = document.querySelector('.fit-summary');
     if (box) summary(box, f);
-    const v = document.querySelector('.fit-verdict');
+    const v = document.querySelector('.fit-chip');
     if (v) verdict(v, f);
 }
 

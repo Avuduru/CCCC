@@ -21,6 +21,7 @@
 const DETAILS_VERSION = 2;   // 2: source notes cut from synopses
 const DETAILS_TTL = 7 * 86400;        // refetch after a week
 const DETAILS_RETRY = 3600;           // a failed first fetch is retried after an hour
+const DETAILS_NOCOVER_TTL = 86400;    // no cover yet: look again after a day
 
 function emptyDetails()
 {
@@ -47,8 +48,12 @@ function workDetails(PDO $pdo, array $w)
         error_log('CCCC work_details read: ' . $e->getMessage());   // table missing: fetch, don't store
     }
     $usable = is_array($old) && ($old['v'] ?? 0) === DETAILS_VERSION;
-    // Fresh copy, or a failure noted less than an hour ago (stored aged so it expires then)
-    if ($age < DETAILS_TTL && ($usable || $old === false)) return $usable ? $old : null;
+    // Fresh copy, or a failure noted less than an hour ago (stored aged so it expires then).
+    // A full copy with no cover is checked again after a day, not a week: sources add covers later.
+    // (Partial copies and failures are stored aged to TTL - RETRY, so they stay on the hourly retry.)
+    $stale = $age >= DETAILS_TTL
+        || ($usable && empty($old['cover']) && $age >= DETAILS_NOCOVER_TTL && $age < DETAILS_TTL - DETAILS_RETRY);
+    if (!$stale && ($usable || $old === false)) return $usable ? $old : null;
 
     $new = fetchDetails($w['content_type'], $w['content_id'], $w['title']);
     if ($new) {

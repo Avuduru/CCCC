@@ -3,7 +3,7 @@
    backdrop, chips for the key facts, the button pinned to the bottom. */
 
 /* ── Hero ── */
-.wp-hero { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 1fr auto auto;
+.wp-hero { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 1fr auto auto auto auto auto;
     column-gap: 28px; margin: 18px 0 0; padding: 28px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--ink-2); overflow: hidden; isolation: isolate; }
 .wp-nocover { grid-template-columns: minmax(0, 1fr); }
@@ -11,21 +11,30 @@
 .wp-has-banner::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--wp-banner) center 20% / cover no-repeat; opacity: .5; }
 .wp-blur::before { filter: blur(32px) saturate(1.4); transform: scale(1.25); opacity: .45; }
 .wp-has-banner::after { content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(to top, var(--ink-2) 10%, rgba(20, 23, 30, .85) 50%, rgba(20, 23, 30, .4)); }
+    background: linear-gradient(to top, var(--ink-2) 10%, color-mix(in srgb, var(--ink-2) 85%, transparent) 50%, color-mix(in srgb, var(--ink-2) 40%, transparent)); }
 .wp-cover { grid-row: 1 / -1; align-self: end; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px;
     border: 1px solid var(--line-bright); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); background: var(--ink-3); }
 .wp-headtext { min-width: 0; align-self: end; }
-.wp-type { margin: 0 0 4px; color: var(--acc); font-size: 20px; font-weight: 600; }
+.wp-type { margin: 0 0 4px; color: var(--acc-ink); font-size: 20px; font-weight: 600; }
 .wp h1 { font-size: 48px; font-weight: 700; line-height: 1.05; margin: 0 0 6px; overflow-wrap: anywhere; }
 [dir="rtl"] .wp h1, [dir="rtl"] .wp-alt { text-align: right; }   /* a Latin title lines up with the Arabic lines around it */
 .wp-alt { margin: 0; color: var(--text-1); font-family: var(--font-body); font-size: 15px; }
-.wp-keyline { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; }
-.wp-keyline li { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08);
+.wp-keyline { list-style: none; display: none; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; }
+.wp-keyline li { padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--text-0) 7%, transparent); border: 1px solid color-mix(in srgb, var(--text-0) 8%, transparent);
     font-family: var(--font-body); font-size: 14px; color: var(--text-0); white-space: nowrap; }
+/* the grade: what's in it at a glance, one icon per category (lib/workpage.php wpGrade) */
+.wp-grade { grid-column: 2; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
+.wp-nocover .wp-grade, .wp-nocover .wp-grade-src { grid-column: 1; }
+.wp-g { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.wp-g img { display: block; width: 64px; height: 64px; border-radius: 7px; }
+.wp-g:hover img { filter: brightness(1.1); }
+.wp-g-dash { outline: 2px dashed var(--text-1); outline-offset: 2px; }
+.wp-g-dash img, .wp-faded { opacity: .42; }   /* not settled yet (or only from raters who didn't finish) */
+.wp-grade-src { grid-column: 2; margin: 8px 0 0; font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
+.wp-grade-src a { color: var(--acc-ink); }
 .wp-actions { margin: 20px 0 0; }
-.wp-cta { display: inline-block; padding: 12px 26px; background: var(--acc); color: var(--ink-0); border-radius: 6px;
-    text-decoration: none; font-size: 21px; font-weight: 700; text-align: center; }
-.wp-cta:hover { filter: brightness(1.08); }
+.wp-actions .fit-chip { margin-inline-start: 10px; }
+.wp-cta { display: inline-block; padding: 12px 26px; text-decoration: none; font-size: 21px; font-weight: 700; text-align: center; }
 
 /* ── Body: main column + details box ── */
 .wp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; margin-top: 26px; }
@@ -54,7 +63,7 @@
 .wp-clear { margin: 0; padding: 14px 16px; border-radius: 6px; font-size: 18px; font-weight: 600;
     background: color-mix(in srgb, var(--acc) 8%, var(--ink-2)); border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line)); }
 .wp-help { margin: 16px 0 0; font-size: 16px; }
-.wp-help a { color: var(--acc); }
+.wp-help a { color: var(--acc-ink); }
 
 /* ── Content rating: rows for what's in it, chips for what isn't ── */
 .wp-flags { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
@@ -67,18 +76,19 @@
 .wp-flag-name { grid-column: 2; grid-row: 1; align-self: end; font-size: 20px; font-weight: 700; line-height: 1.2; }
 .wp-flag-pct { grid-column: 2; grid-row: 2; align-self: start; font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
 .wp-flag-level { grid-column: 3; grid-row: 1 / span 2; padding: 3px 11px; border-radius: 999px; font-size: 16px; font-weight: 700; white-space: nowrap; }
-.wp-l1 .wp-flag-level { color: var(--accent-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
-.wp-l2 .wp-flag-level { color: var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
-.wp-l3 .wp-flag-level { color: var(--accent-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
-.wp-disputed .wp-flag-level { color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
+.wp-l1 .wp-flag-level { color: var(--tx-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
+.wp-l2 .wp-flag-level { color: var(--tx-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
+.wp-l3 .wp-flag-level { color: var(--tx-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
+.wp-disputed .wp-flag-level { color: var(--tx-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
 .wp-disputed img { opacity: .4; }
 .wp-flag.wp-l1 { border-color: color-mix(in srgb, var(--accent-red) 40%, var(--line)); }
-.wp-flag-level.wp-l1 { color: var(--accent-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
-.wp-flag-level.wp-l2 { color: var(--accent-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
-.wp-flag-level.wp-l3 { color: var(--accent-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
-.wp-flag-level.wp-disputed { color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
+.wp-flag-level.wp-l1 { color: var(--tx-red); background: color-mix(in srgb, var(--accent-red) 15%, transparent); }
+.wp-flag-level.wp-l2 { color: var(--tx-orange); background: color-mix(in srgb, var(--accent-orange) 15%, transparent); }
+.wp-flag-level.wp-l3 { color: var(--tx-yellow); background: color-mix(in srgb, var(--accent-yellow) 13%, transparent); }
+.wp-flag-level.wp-disputed { color: var(--tx-blue); background: color-mix(in srgb, var(--accent-blue) 14%, transparent); }
 /* A level only from raters who didn't finish: dashed, like the card's «تصنيف أولي» pill */
-.wp-partial .wp-flag-level, .wp-flag-level.wp-dash { background: transparent; border: 2px dashed currentColor; padding: 1px 9px; }
+.wp-partial .wp-flag-level, .wp-unsettled .wp-flag-level, .wp-flag-level.wp-dash { background: transparent; border: 2px dashed currentColor; padding: 1px 9px; }
+.wp-unsettled img { opacity: .42; }
 .wp-partial-note { color: var(--text-2); }
 
 /* how the ratings split: core → passing → not in it */
@@ -112,13 +122,13 @@ html.sheet-open { overflow: hidden; }
 .wp-votes b { text-align: end; font-family: var(--font-body); font-size: 14px; }
 .wp-vbar { height: 12px; border-radius: 999px; background: var(--ink-3); overflow: hidden; }
 .wp-vbar i { border-radius: 999px; }
-.wp-meaning { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: #0f1218; border: 1px solid var(--line); }
+.wp-meaning { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: var(--ink-1); border: 1px solid var(--line); }
 .wp-meaning h3 { margin: 0 0 6px; color: var(--text-0); font-size: 15px; }
 .wp-meaning p { margin: 0; font-family: var(--font-body); font-size: 14px; line-height: 1.75; color: var(--text-1); }
 .wp-meaning .wp-games-note { margin-top: 8px; font-size: 13px; color: var(--text-2); }
-.wp-meaning a { display: inline-block; margin-top: 8px; color: var(--acc); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
+.wp-meaning a { display: inline-block; margin-top: 8px; color: var(--acc-ink); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
 .wp-sheet-cta { display: flex; align-items: center; justify-content: center; height: 50px; margin-top: 16px; border-radius: 12px;
-    border: 1.5px solid var(--acc); color: var(--acc); text-decoration: none; font-size: 19px; font-weight: 700; }
+    border: 1.5px solid var(--acc); color: var(--acc-ink); text-decoration: none; font-size: 19px; font-weight: 700; }
 .wp-sheet-cta:hover { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 
 /* section tabs: phones only (jump links, pinned under the top) */
@@ -131,21 +141,44 @@ html.sheet-open { overflow: hidden; }
 [dir="rtl"] .wp-chips li { padding: 4px 6px 4px 12px; }
 .wp-absent img { width: 24px; height: 24px; object-fit: contain; opacity: .45; }
 /* «حسب تقييمات حتى الموسم 4»: most ratings predate new content (lib/workpage.php wpSince) */
-.wp-since { color: #6fb4ff; font-weight: 400; font-size: .85em; }
+.wp-since { color: var(--soft-blue); font-weight: 400; font-size: .85em; }
 .wp-badges li { color: var(--text-0); border-color: color-mix(in srgb, #3fbf5a 35%, var(--line)); background: color-mix(in srgb, #3fbf5a 8%, var(--ink-2)); }
+
+/* «تقدير آلي»: an AI rating stands in until visitors have a result (lib/ai.php), then folds into one line */
+.wp-ai-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 6px; font-family: var(--font-body); font-size: 14px; line-height: 1.8;
+    color: var(--text-1); background: color-mix(in srgb, var(--accent-blue) 7%, var(--ink-2));
+    border: 1px solid color-mix(in srgb, var(--accent-blue) 28%, var(--line)); }
+.wp-ai-note b { color: var(--tx-blue); font-weight: 700; }
+.wp-flag-ai { padding-top: 10px; padding-bottom: 10px; }
+.wp-flag-ai .wp-flag-name { grid-row: 1 / span 2; align-self: center; }
+.wp-ai-why { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.8; color: var(--text-0); }
+.wp-ai-about { margin: 8px 0 0; font-family: var(--font-body); font-size: 12.5px; line-height: 1.7; color: var(--text-2); }
+.wp-ai-fold { margin-top: 18px; }
+.wp-ai-fold summary { display: inline-block; cursor: pointer; list-style: none; font-family: var(--font-body); font-size: 14px;
+    color: var(--tx-blue); border-bottom: 1px dashed currentColor; }
+.wp-ai-fold summary::-webkit-details-marker { display: none; }
+.wp-ai-fold[open] summary { margin-bottom: 4px; }
+.wp-ai-fold .wp-ai-about { margin: 6px 0 10px; }
+.wp-ai-chips .wp-flag-level { font-size: 13px; padding: 1px 8px; }
+.wp-ai-chips img { width: 24px; height: 24px; object-fit: contain; }
+.wp-ai-badge { color: var(--text-0); border-color: color-mix(in srgb, #3fbf5a 35%, var(--line)) !important; }
 .wp-badges img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
 
-/* ── Synopsis, folded when long (no script: a checkbox + label) ── */
-.wp-syn p { font-family: var(--font-body); font-size: 17px; line-height: 1.85; color: var(--text-1); margin: 0 0 12px; }
+/* ── Synopsis: under the title on desktop, under the pills on phone, capped at a few lines (no script needed: a checkbox + label) ── */
+.wp-herosyn { position: relative; margin: 14px 0 0; max-width: none;   /* fill the text column (owner 12-10) */ }
+.wp-syn p { font-family: var(--font-body); font-size: 16px; line-height: 1.75; color: color-mix(in srgb, var(--text-0) 82%, transparent); margin: 0 0 8px; }
+.wp-syn p:last-child { margin-bottom: 0; }
 .wp-more-box { position: absolute; opacity: 0; pointer-events: none; }
-.wp-clamp { max-height: 11.2em; overflow: hidden; font-size: 17px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
-.wp-more-box:checked + .wp-clamp { max-height: none; -webkit-mask-image: none; mask-image: none; }
-.wp-more { display: inline-block; margin-top: 4px; color: var(--acc); font-size: 18px; font-weight: 600; cursor: pointer; }
+.wp-clamp { max-height: calc(4 * 1.75 * 16px); overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+.wp-clamp.wp-fits, .wp-more-box:checked + .wp-clamp { max-height: none; -webkit-mask-image: none; mask-image: none; }
+.wp-syn-foot { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; }
+.wp-syn-foot:empty { display: none; }
+.wp-more { color: var(--acc-ink); font-size: 17px; font-weight: 600; cursor: pointer; }
 .wp-more:hover { text-decoration: underline; }
-.wp-more-box:focus-visible ~ .wp-more { outline: 2px solid var(--acc); outline-offset: 3px; }
-.wp-more-close, .wp-more-box:checked ~ .wp-more .wp-more-open { display: none; }
-.wp-more-box:checked ~ .wp-more .wp-more-close { display: inline; }
+.wp-more-box:focus-visible ~ .wp-syn-foot .wp-more { outline: 2px solid var(--acc); outline-offset: 3px; }
+.wp-more-close, .wp-more-box:checked ~ .wp-syn-foot .wp-more-open { display: none; }
+.wp-more-box:checked ~ .wp-syn-foot .wp-more-close { display: inline; }
 
 .wp-foot { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-family: var(--font-body); font-size: 13px; color: var(--text-2); }
 .wp-foot p { margin: 0 0 6px; }
@@ -175,34 +208,48 @@ html.sheet-open { overflow: hidden; }
     /* backdrop runs edge to edge behind the top bar and fades into the page */
     .wp-hero { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px;
         margin: -48px -16px 0; padding: 150px 16px 0; border: 0; border-radius: 0; background: none; overflow: hidden;
-        z-index: 5; }   /* above the page below it, so the pinned button (inside the hero) stays on top */
+        z-index: 8; }   /* above the page and the tabs (7), so the pinned button (inside the hero) stays on top */
     .wp-nocover { grid-template-columns: minmax(0, 1fr); padding-top: 70px; }
     .wp-has-banner { min-height: 0; }
     .wp-has-banner::before { bottom: auto; height: 300px; opacity: .75;
         -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 96%); mask-image: linear-gradient(to bottom, #000 45%, transparent 96%); }
     .wp-blur::before { opacity: .6; transform: scale(1.3); transform-origin: top; }
     .wp-has-banner::after { bottom: auto; height: 300px;
-        background: linear-gradient(to bottom, rgba(13, 15, 20, .55), rgba(13, 15, 20, .1) 30%, rgba(13, 15, 20, .55) 60%, var(--ink-1)); }
+        background: linear-gradient(to bottom, color-mix(in srgb, var(--ink-1) 55%, transparent), color-mix(in srgb, var(--ink-1) 10%, transparent) 30%, color-mix(in srgb, var(--ink-1) 55%, transparent) 60%, var(--ink-1)); }
     .wp-cover { grid-row: 1; border-radius: 6px; box-shadow: 0 8px 22px rgba(0, 0, 0, .6); }
     .wp-type { font-size: 16px; margin-bottom: 2px; }
     .wp h1 { font-size: 30px; margin-bottom: 4px; text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
     .wp-alt { font-size: 13px; }
-    .wp-keyline { grid-column: 1 / -1; margin-top: 16px; }
-    .wp-keyline li { font-size: 13px; padding: 4px 11px; background: var(--ink-3); border-color: var(--line); }
+    .wp-keyline { display: flex; grid-column: 1 / -1; margin-top: 16px; }   /* phone only: the Details box is far below */
+    .wp-herosyn { grid-column: 1 / -1; margin-top: 14px; }
+    .wp-syn p { font-size: 15.5px; }
+    .wp-clamp { max-height: calc(5 * 1.75 * 15.5px); }
+    .wp-grade, .wp-grade-src { grid-column: 1 / -1; }
+    /* soft tints by kind, kept faint so the row doesn't shout; no red/orange/yellow (those mean levels) */
+    .wp-keyline li { --k: var(--text-1); font-size: 13px; padding: 4px 11px; color: color-mix(in srgb, var(--k) 55%, var(--text-0));
+        background: color-mix(in srgb, var(--k) 10%, var(--ink-2)); border-color: color-mix(in srgb, var(--k) 24%, transparent); }
+    .wp-keyline .wp-k-count { --k: var(--accent-blue); }
+    .wp-keyline .wp-k-time { --k: var(--mech-teal); }
+    .wp-keyline .wp-k-maker { --k: var(--theme-purple); }
+    .wp-keyline .wp-k-live { --k: var(--acc); }   /* still airing */
 
     /* the button floats just above the tab bar */
     .wp-actions { position: fixed; inset: auto 12px calc(72px + env(safe-area-inset-bottom)) 12px; z-index: 20; margin: 0; }
-    .wp-cta { display: block; padding: 13px 16px; font-size: 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+    .wp-cta, .wp-cta:hover { display: block; padding: 13px 16px; font-size: 20px; box-shadow: 3px 3px 0 var(--acc-drop), 0 8px 24px rgba(0, 0, 0, .55); }
+    .wp-actions { display: flex; gap: 8px; }
+    .wp-actions .wp-cta { flex: 1; }
+    .wp-actions .fit-chip { margin: 0; flex: none; max-width: 48%; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+    .wp-actions .fit-chip .fit-v-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .wp-tabs { position: sticky; top: 0; z-index: 7; display: flex; gap: 22px; margin: 18px -16px 0; padding: 0 16px;
-        background: rgba(13, 15, 20, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+        background: var(--veil); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .wp-tabs a { padding: 11px 0 9px; color: var(--text-1); text-decoration: none; font-size: 18px; font-weight: 700; border-bottom: 2px solid transparent; margin-bottom: -1px; }
     .wp-tabs a:hover, .wp-tabs a:focus-visible { color: var(--text-0); border-bottom-color: var(--acc); }
     .wp-cols { margin-top: 20px; }
 
     .wp-sheet { width: 100%; max-width: 100%; max-height: 90dvh; margin: auto 0 0; }
     .wp-sheet-in { padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; border-width: 1px 0 0; }
-    .wp-sheet-in::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 999px; background: #3a404c; }
+    .wp-sheet-in::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 999px; background: var(--line-bright); }
     .wp-sec { margin-top: 30px; }
     .wp-sec-head { margin-bottom: 12px; }
     .wp-sec h2 { font-size: 24px; }
@@ -224,4 +271,14 @@ html.sheet-open { overflow: hidden; }
     .wp-facts dt { flex: none; font-size: 15px; }
     .wp-facts dd { margin: 0; text-align: end; font-size: 14px; }
     .wp-foot { margin-top: 32px; }
+}
+
+/* Day theme: the banner keeps a dark backdrop (like the card) so the art shows; the rest of the page is paper */
+html[data-theme="day"] .wp-hero {
+    --ink-1: #0d0f14; --ink-2: #14171e; --ink-3: #1a1e27; --line: #262b36; --line-bright: #3a4150;
+    --text-0: #eef0f5; --text-1: #a2abbd; --text-2: #6a7385; --acc-ink: #c8ff5e; --acc-drop: #4d6b14;
+    color: var(--text-0); border-color: #0b0d11;
+}
+@media (max-width: 640px) {
+    html[data-theme="day"] .wp-hero { background: var(--ink-1); padding-bottom: 20px; }
 }

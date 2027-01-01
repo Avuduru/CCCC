@@ -2,7 +2,8 @@
 // Link previews for the work pages: /og/<work id>-<ar|en>.jpg, a 1200×630 image that WhatsApp, X,
 // Telegram… show when a work page is shared. Title and coloured pills (type · year · studio/author ·
 // count) on the dark side, the categories as tiles (in colour what the result found, grey what it
-// didn't; earned badges last), the cover on the right, the logo on a ribbon at the bottom.
+// didn't; earned badges last), the cover on the right, the logo and address at the top left.
+// The bottom is kept clear: X lays the page's title over the image's bottom-left corner.
 //
 // The rating shown is the one the page shows: the visitors' result, or the starter AI rating until
 // they have one (lib/ai.php, when present). No result → no preview image (the page keeps its cover).
@@ -20,8 +21,8 @@ require_once __DIR__ . '/community.php';
 require_once __DIR__ . '/details.php';
 if (is_file(__DIR__ . '/ai.php')) require_once __DIR__ . '/ai.php';
 
-const OG_VERSION = 2;                 // bump when the drawing changes: every preview gets a new URL
-const OG_W = 1200, OG_H = 630, OG_COVER_W = 440, OG_RIBBON = 72, OG_PAD = 48;
+const OG_VERSION = 3;                 // bump when the drawing changes: every preview gets a new URL
+const OG_W = 1200, OG_H = 630, OG_COVER_W = 440, OG_HEAD = 76, OG_FOOT = 60, OG_PAD = 48;   // logo row on top; bottom kept clear (X's title label)
 const OG_FONT = __DIR__ . '/../assets/fonts/Handjet-Bold.ttf';
 const OG_PILL_COLORS = [[0xf5, 0xc8, 0x27], [0x6f, 0xb4, 0xff], [0xc8, 0xff, 0x5e], [0xff, 0x9e, 0xcb]];
 const OG_ORDER = ['kufr', 'sex', 'nudity', 'vices', 'magic', 'lgbt', 'gore', 'addiction', 'lootbox', 'p2w'];
@@ -231,14 +232,13 @@ function ogSend($jpg, $maxAge)
 /** Draw the preview: [jpeg bytes, complete (the cover was drawn, if it has one)]. */
 function ogRender(array $spec)
 {
-    $W = OG_W; $H = OG_H; $CW = OG_COVER_W; $RH = OG_RIBBON; $L = OG_PAD;
+    $W = OG_W; $H = OG_H; $CW = OG_COVER_W; $L = OG_PAD;
     $dark = $W - $CW; $cx = intdiv($dark, 2);
     $im = imagecreatetruecolor($W, $H);
     imagealphablending($im, true);
     imagefilledrectangle($im, 0, 0, $W, $H, ogColor($im, [0x0e, 0x10, 0x14]));
 
-    // Ribbon up to the cover's edge; the solid cover
-    imagefilledrectangle($im, 0, $H - $RH, $dark - 1, $H, ogColor($im, [0x18, 0x1b, 0x21]));
+    // The cover
     $complete = true;
     $cover = $spec['cover'] ? ogFetchImage($spec['cover']) : null;
     if ($spec['cover'] && !$cover) $complete = false;
@@ -267,7 +267,11 @@ function ogRender(array $spec)
         if ($best) $lines = $best[1];
         while (max(array_map(fn($x) => ogTextWidth($x, $size), $lines)) > $maxW && $size > 34) $size -= 2;
     }
-    $y = 34;
+    // Logo and address at the top left: no app covers that corner
+    $lw = ogPasteIcon($im, __DIR__ . '/../assets/LOGO.png', $L - 14, 24, 96, 32);
+    ogText($im, 'MUHAFID.COM', 28, $L - 14 + $lw + 12, 40, [0xc8, 0xff, 0x5e], 'middle-left');
+
+    $y = OG_HEAD;
     foreach ($lines as $ln) {
         ogText($im, $ln, $size, $cx, $y, [255, 255, 255], 'top-center', $maxW);
         $y += (int)round($size * 1.02);
@@ -276,9 +280,12 @@ function ogRender(array $spec)
     // Pills
     $y += 12;
     $ps = 34; $ph = 54; $gap = 12;
+    $rtl = $spec['lang'] === 'ar';   // Arabic reads from the right: the pills and tiles run right to left
     $widths = array_map(fn($p) => ogTextWidth($p, $ps) + 36, $spec['pills']);
     $x = $cx - (array_sum($widths) + $gap * (count($widths) - 1)) / 2;
-    foreach ($spec['pills'] as $i => $p) {
+    $pills = $spec['pills'];
+    if ($rtl) { $pills = array_reverse($pills, true); $widths = array_reverse($widths, true); }   // keys keep each pill's colour
+    foreach ($pills as $i => $p) {
         $pw = $widths[$i];
         ogRoundRect($im, (int)round($x), $y, (int)round($x + $pw), $y + $ph, 12, OG_PILL_COLORS[$i % 4]);
         ogText($im, $p, $ps, (int)round($x + $pw / 2), $y + intdiv($ph, 2), [0x0e, 0x10, 0x14], 'middle-center');
@@ -287,7 +294,7 @@ function ogRender(array $spec)
 
     // Tiles: what it has (and its badges) big, up to 3 in a row, else two rows with the bigger half on
     // top; what it doesn't have in grey at half size, in a row underneath. Centred on the dark side.
-    $top = $y + $ph + 26; $bottom = $H - $RH - 22;
+    $top = $y + $ph + 26; $bottom = $H - OG_FOOT;
     $big = array_values(array_filter($spec['tiles'], fn($t) => $t[1] !== 0));
     $small = array_values(array_filter($spec['tiles'], fn($t) => $t[1] === 0));
     $G = 16; $g = 10; $avail = $dark - 2 * $L;
@@ -311,6 +318,7 @@ function ogRender(array $spec)
     $h = $nr * $sz + max(0, $nr - 1) * $G + ($small ? ($nr ? $G : 0) + $sm : 0);
     $yy = $top + intdiv(($bottom - $top) - $h, 2);
     foreach ($rows as $row) {
+        if ($rtl) $row = array_reverse($row);
         $x = $cx - intdiv(count($row) * $sz + (count($row) - 1) * $G, 2);
         foreach ($row as [$c, $level]) { ogTile($im, $c, $level, $spec['lang'] === 'en', $x, $yy, $sz); $x += $sz + $G; }
         $yy += $sz + $G;
@@ -318,13 +326,9 @@ function ogRender(array $spec)
     if ($small) {
         if (!$nr) $yy = $top + intdiv(($bottom - $top) - $sm, 2);
         $x = $cx - intdiv(count($small) * $sm + (count($small) - 1) * $g, 2);
+        if ($rtl) $small = array_reverse($small);
         foreach ($small as [$c, $level]) { ogTile($im, $c, 0, $spec['lang'] === 'en', $x, $yy, $sm); $x += $sm + $g; }
     }
-
-    // Logo and address on the ribbon
-    $yb = $H - intdiv($RH, 2);
-    $lw = ogPasteIcon($im, __DIR__ . '/../assets/LOGO.png', $L, $yb - 20, 120, 40);
-    ogText($im, 'MUHAFID.COM', 34, $L + $lw + 16, $yb, [0xc8, 0xff, 0x5e], 'middle-left');
 
     ob_start();
     imagejpeg($im, null, 88);

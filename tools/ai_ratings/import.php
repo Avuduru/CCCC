@@ -1,5 +1,5 @@
 <?php
-// «تقدير آلي» import: puts AI ratings into ai_ratings (data/migrations/007_ai_ratings.sql).
+// «تصنيف AI» import: puts AI ratings into ai_ratings (data/migrations/007_ai_ratings.sql).
 // Command line only; never served (Caddyfile blocks /tools). Dry run unless --apply.
 //
 //   php tools/ai_ratings/import.php ratings.json            # show what would change

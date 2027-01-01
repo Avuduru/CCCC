@@ -32,6 +32,12 @@ Everything else is static HTML/CSS/JS.
   is pinned to the IP that was checked (no DNS-rebinding swap), only raster images are returned, and
   each response carries `nosniff` + `Content-Security-Policy: default-src 'none'; sandbox`. 10 s timeout,
   5 MB cap; TMDB only in the sizes the site uses (w92–w1280, never `original`), since every relayed byte counts against the plan's monthly bandwidth. **Adding a data source means adding its image host here**, or covers won't load.
+- **Link previews (`/og/<id>-<ar|en>.jpg`, `lib/ogimage.php`)** — the address must be a number and a
+  language, else 404. The server fetches the work's stored cover URL with the image proxy's rules (same
+  host list in `OG_IMAGE_HOSTS` — keep it in step with `$allowedImageHosts` — https only at the start,
+  every redirect re-checked, pinned to the checked public IP, 10 s, 5 MB, raster images only, at most
+  6000×6000 before decoding). The response is our own JPEG with `nosniff` + `default-src 'none'; sandbox`.
+  Each image is drawn once per content hash (a file lock stops parallel drawings) and kept in the temp dir.
 - **Upstream parameters** — `movie_details`/`tv_details` take a numeric id only, `game_details` a slug,
   Open Library a `/works/OL…W` key. So a request can't be steered to other upstream endpoints.
 - **AniList** search text is passed as a GraphQL **variable**, never spliced into the query.

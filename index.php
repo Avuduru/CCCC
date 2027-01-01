@@ -194,6 +194,11 @@ if (preg_match('#^(en/)?(library|my-filter)(/|$)#', $wpPath)) {
     require_once __DIR__ . '/lib/library.php';
     if (serveLibrary($wpPath)) exit;
 }
+// Link previews of the work pages: /og/<id>-<ar|en>.jpg (lib/ogimage.php)
+if (preg_match('#^og/\d+-(ar|en)\.jpg$#', $wpPath)) {
+    require_once __DIR__ . '/lib/workpage.php';
+    if (serveOgImage($wpPath)) exit;
+}
 if (preg_match('#^(en/)?[a-z]+/\d#', $wpPath)) {
     require_once __DIR__ . '/lib/workpage.php';
     if (serveWorkPage($wpPath)) exit;

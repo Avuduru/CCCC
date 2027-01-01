@@ -61,7 +61,17 @@ function stripManualPlaceholders(clone) {
     });
 }
 
+// The work's short link (muhafid.com/38fvb) from the last save, for the caption. Only while the
+// platform links are on (config.js), like the "saved" note: before that the pages aren't public.
+let shortLink = '';
+function rememberShort(res) {
+    const s = res && res.short;
+    if (config.PLATFORM_LINKS && typeof s === 'string' && /^\/[0-9][0-9a-z]{4}$/.test(s)) shortLink = location.host + s;
+    return res;
+}
+
 function logClassification(action) {
+    shortLink = '';   // a new save: no link from the card before
     try {
         // Manual entries have no catalogue ID — key them by title so different works don't merge.
         // Searchable types with no selected item (placeholder card) are not logged at all.
@@ -105,7 +115,7 @@ function logClassification(action) {
             return r.json().catch(() => null);
         // No answer at all = the visitor's connection dropped (weak signal, app switched away for the share
         // sheet); counted on its own so it doesn't raise the "saving is broken" alarm.
-        }).catch(() => { countEvent('save-offline'); return null; });
+        }).then(rememberShort).catch(() => { countEvent('save-offline'); return null; });
     } catch (e) { return Promise.resolve(null); }
 }
 
@@ -373,10 +383,15 @@ function showExportModal(url, file, saving) {
 
 // ---- Caption for the post that goes with the card -------------------------------
 // "تصنيفي لـ«{title}» #CCCC" / 'My rating of "{title}" #CCCC'; just "#CCCC" without a title.
+// Once the rating is saved, the work's short link goes on the last line (rememberShort).
 // With the classifier's score (same number as on the card), it goes on its own line:
 //   تصنيفي لـ«{title}»
 //   تقييمي: 9/10 #CCCC
 function shareCaption() {
+    return captionText() + (shortLink ? '\n' + shortLink : '');
+}
+
+function captionText() {
     const title = (state.meta.title || '').trim();
     const hasTitle = title && !allValues('card.default.title').includes(title);
     const score = (state.classifier.rating || '').toString().trim();
@@ -391,7 +406,6 @@ function shareCaption() {
 // or copy the caption as text for any other app. Used in the Copy panel and the Export popup
 // (there without X when the phone's Share menu is offered).
 function captionActions({ withX = true } = {}) {
-    const caption = shareCaption();
     const row = document.createElement('div');
     row.className = 'share-actions';
 
@@ -401,7 +415,7 @@ function captionActions({ withX = true } = {}) {
     x.innerText = t('share.post_x');
     x.onclick = () => {
         countEvent('post-x');
-        window.open('https://x.com/intent/post?text=' + encodeURIComponent(caption), '_blank', 'noopener');
+        window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareCaption()), '_blank', 'noopener');
     };
 
     const copy = document.createElement('button');
@@ -410,7 +424,7 @@ function captionActions({ withX = true } = {}) {
     copy.innerText = t('share.copy_text');
     copy.onclick = () => {
         countEvent('copy-text');
-        navigator.clipboard.writeText(caption)
+        navigator.clipboard.writeText(shareCaption())
             .then(() => { copy.innerText = t('share.text_copied'); })
             .catch(err => console.error('Caption copy failed:', err));
     };
@@ -443,6 +457,7 @@ function showCaptionPanel(saving) {
     const cap = document.createElement('p');
     cap.className = 'share-caption';
     cap.innerText = shareCaption();
+    if (saving) saving.then(() => { cap.innerText = shareCaption(); });   // the short link, once saved
 
     panel.append(close, hint, cap, captionActions());
     if (saving) panel.appendChild(savedNote(saving));

@@ -194,6 +194,15 @@ if (preg_match('#^(en/)?(library|my-filter)(/|$)#', $wpPath)) {
     require_once __DIR__ . '/lib/library.php';
     if (serveLibrary($wpPath)) exit;
 }
+// Short links from shared captions: /38fvb → the work's page (lib/shortlink.php). The trailing
+// slash never matches a page's own address, so serveWorkPage always answers with its 301 to it.
+if (preg_match('#^[0-9][0-9a-z]{4}$#', $wpPath)) {
+    require_once __DIR__ . '/lib/shortlink.php';
+    if ($short = shortDecode($wpPath)) {
+        require_once __DIR__ . '/lib/workpage.php';
+        if (serveWorkPage(($short[1] ? 'en/' : '') . 'anime/' . $short[0] . '/')) exit;
+    }
+}
 if (preg_match('#^(en/)?[a-z]+/\d#', $wpPath)) {
     require_once __DIR__ . '/lib/workpage.php';
     if (serveWorkPage($wpPath)) exit;

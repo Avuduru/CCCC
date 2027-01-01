@@ -21,7 +21,7 @@ require_once __DIR__ . '/community.php';
 require_once __DIR__ . '/details.php';
 if (is_file(__DIR__ . '/ai.php')) require_once __DIR__ . '/ai.php';
 
-const OG_VERSION = 3;                 // bump when the drawing changes: every preview gets a new URL
+const OG_VERSION = 4;                 // bump when the drawing changes: every preview gets a new URL
 const OG_W = 1200, OG_H = 630, OG_COVER_W = 440, OG_HEAD = 76, OG_FOOT = 60, OG_PAD = 48;   // logo row on top; bottom kept clear (X's title label)
 const OG_FONT = __DIR__ . '/../assets/fonts/Handjet-Bold.ttf';
 const OG_PILL_COLORS = [[0xf5, 0xc8, 0x27], [0x6f, 0xb4, 0xff], [0xc8, 0xff, 0x5e], [0xff, 0x9e, 0xcb]];
@@ -39,12 +39,14 @@ function ogAvailable()
     return function_exists('imagettftext') && function_exists('imagejpeg') && is_file(OG_FONT);
 }
 
-/** The rating a work's page shows: the visitors' result, else the AI's, else null. */
+/** The rating a work's page shows: the visitors' result, with the AI's under 'ai' while they have none. */
 function ogResult(PDO $pdo, $id, $isGame)
 {
+    // Same shape as the page's result (lib/workpage.php): the AI rating rides along under 'ai', so
+    // ogSpec() sees it's the AI's and the image (and its hash) match the page's og:image
     $r = communityResult($pdo, $id, $isGame, GUIDE_VERSION);
-    if ($r['version'] === null && function_exists('aiResult')) $r = aiResult($pdo, $id, $isGame) ?? $r;
-    return $r['version'] === null ? null : $r;
+    if ($r['version'] === null && function_exists('aiResult')) $r['ai'] = aiResult($pdo, $id, $isGame);
+    return $r;
 }
 
 /**
@@ -54,7 +56,8 @@ function ogResult(PDO $pdo, $id, $isGame)
 function ogSpec(array $w, $r, $d, $en)
 {
     // The page's result carries the AI rating under 'ai' (lib/workpage.php): shown when visitors have none yet
-    if (is_array($r) && ($r['version'] ?? null) === null && !empty($r['ai'])) $r = $r['ai'];
+    $ai = is_array($r) && ($r['version'] ?? null) === null && !empty($r['ai']);
+    if ($ai) $r = $r['ai'];
     if (!$r || ($r['version'] ?? null) === null || !ogAvailable()) return null;
     $type = $w['content_type'];
     $d = is_array($d) ? $d : emptyDetails();
@@ -110,7 +113,7 @@ function ogSpec(array $w, $r, $d, $en)
 
     $title = ogTitleText($w['title'], $d['alt'] ?? []);
     if ($title === null) return null;
-    return ['v' => OG_VERSION, 'lang' => $en ? 'en' : 'ar', 'title' => $title, 'pills' => $pills,
+    return ['v' => OG_VERSION, 'lang' => $en ? 'en' : 'ar', 'title' => $title, 'pills' => $pills, 'ai' => $ai,
             'tiles' => array_merge($tiles, $absent, $badges), 'cover' => wpImage($d['cover'] ?? null)];
 }
 
@@ -292,9 +295,20 @@ function ogRender(array $spec)
         $x += $pw + $gap;
     }
 
+    // Only the AI rating so far (no visitors' result yet): say so under the pills, as the page does
+    $y += $ph;
+    if (!empty($spec['ai'])) {
+        $label = $spec['lang'] === 'en' ? 'Starter AI rating' : 'تصنيف AI مبدئي';
+        $ls = 28; $lh = 40; $lw = (int)round(ogTextWidth($label, $ls)) + 32; $y += 14;
+        ogRoundRect($im, $cx - intdiv($lw, 2), $y, $cx + intdiv($lw, 2), $y + $lh, 10, [0xe6, 0xe8, 0xec]);
+        ogRoundRect($im, $cx - intdiv($lw, 2) + 2, $y + 2, $cx + intdiv($lw, 2) - 2, $y + $lh - 2, 8, [0x0e, 0x10, 0x14]);
+        ogText($im, $label, $ls, $cx, $y + intdiv($lh, 2), [0xe6, 0xe8, 0xec], 'middle-center');
+        $y += $lh;
+    }
+
     // Tiles: what it has (and its badges) big, up to 3 in a row, else two rows with the bigger half on
     // top; what it doesn't have in grey at half size, in a row underneath. Centred on the dark side.
-    $top = $y + $ph + 26; $bottom = $H - OG_FOOT;
+    $top = $y + 26; $bottom = $H - OG_FOOT;
     $big = array_values(array_filter($spec['tiles'], fn($t) => $t[1] !== 0));
     $small = array_values(array_filter($spec['tiles'], fn($t) => $t[1] === 0));
     $G = 16; $g = 10; $avail = $dark - 2 * $L;

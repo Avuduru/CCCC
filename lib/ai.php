@@ -1,5 +1,5 @@
 <?php
-// «تقدير آلي»: a work's starter rating, written by an AI from published sources and checked by a
+// «تصنيف AI»: a work's starter rating, written by an AI from published sources and checked by a
 // second AI (table ai_ratings, migration 007; imported with tools/ai_ratings/import.php). It is
 // shown only until visitors have a result of their own, and it never counts as a visitor's rating.
 // aiResult() returns it in the same shape as communityResult() (lib/community.php), so the page,

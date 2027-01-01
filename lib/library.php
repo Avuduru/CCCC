@@ -45,7 +45,7 @@ function libText($en)
         'types' => ['anime' => 'أنمي', 'movie' => 'أفلام', 'tv' => 'مسلسلات', 'game' => 'ألعاب', 'manga' => 'مانجا', 'book' => 'كتب'],
         'top' => 'الأكثر تصنيفًا', 'popular' => 'أعمال مشهورة', 'view_label' => 'طريقة العرض', 'view_short' => 'مختصر', 'view_type' => 'حسب النوع',
         'recent' => 'قُيّم حديثًا', 'see_all' => 'عرض الكل',
-        'ratings' => ['تصنيف واحد', 'تصنيفان', '{n} تصنيفات', '{n} تصنيفًا'], 'few' => 'يحتاج تصنيفات أكثر', 'ai' => 'تقدير آلي',
+        'ratings' => ['تصنيف واحد', 'تصنيفان', '{n} تصنيفات', '{n} تصنيفًا'], 'few' => 'يحتاج تصنيفات أكثر', 'ai' => 'تصنيف AI',
         'results' => 'نتائج «{q}»', 'no_results' => 'لا يوجد عمل مصنّف باسم «{q}».',
         'first' => 'لم تجده؟ كن أول من يصنّفه', 'first_lead' => 'ابحث عن «{q}» في المصادر، على أنه:',
         'empty' => 'لا شيء هنا بعد.', 'page' => 'صفحة {p} من {n}', 'prev' => 'السابق', 'next' => 'التالي',
@@ -288,7 +288,7 @@ function buildLibrary(PDO $pdo, $view, $page, $q, $focus, $en)
     } else {
         $page = 1;   // the home has no pages
         $all = array_values($works);
-        // Visitors' results first; works with only an AI rating («تقدير آلي») get their own shelf, one type after another
+        // Visitors' results first; works with only an AI rating («تصنيف AI») get their own shelf, one type after another
         $rated = array_values(array_filter($all, fn($w) => $w['r']['version'] !== null && empty($w['ai'])));
         libSortTop($rated);
         $aiByType = [];

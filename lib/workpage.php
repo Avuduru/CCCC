@@ -122,7 +122,7 @@ function serveWorkPage($path)
 /**
  * After a rating is saved (proxy.php ?type=log): the work's page, its short link (lib/shortlink.php) and how
  * the rating compares with the visitors' result.
- * ['page' => path, 'short' => '/38fvb', 'match' => ['agree' => k, 'of' => n, 'votes' => v] | null].
+ * ['page' => path, 'short' => '/7kq', 'match' => ['agree' => k, 'of' => n, 'votes' => v] | null].
  * match is null until the current guide has a full result for the work. Also drops the
  * work's cached pages, so the link shows the new rating at once (the CDN may keep its copy ≤ 60 s).
  */

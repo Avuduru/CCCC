@@ -66,7 +66,7 @@ function stripManualPlaceholders(clone) {
 let shortLink = '';
 function rememberShort(res) {
     const s = res && res.short;
-    if (config.PLATFORM_LINKS && typeof s === 'string' && /^\/[0-9][0-9a-z]{4}$/.test(s)) shortLink = location.host + s;
+    if (config.PLATFORM_LINKS && typeof s === 'string' && /^\/[0-9][0-9a-z]{2,4}$/.test(s)) shortLink = location.host + s;
     return res;
 }
 

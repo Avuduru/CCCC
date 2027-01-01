@@ -326,6 +326,8 @@ function showExportModal(url, file, saving) {
     // Share hands the actual JPEG file to X, WhatsApp, Photos… (no clipboard re-encoding).
     // It runs on its own tap, so the browser's user-gesture requirement is always met.
     const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    const caption = cardCaption(saving);
+    const shareTitle = state.meta.title || 'CCCC';
     if (canShare) {
         const shareBtn = document.createElement('button');
         shareBtn.type = 'button';
@@ -334,7 +336,7 @@ function showExportModal(url, file, saving) {
         shareBtn.onclick = async () => {
             countEvent('share');
             try {
-                await navigator.share({ files: [file], title: state.meta.title || 'CCCC', text: shareCaption() });
+                await navigator.share({ files: [file], title: shareTitle, text: caption.get() });
                 logClassification('export');
             } catch (e) {
                 if (e && e.name !== 'AbortError') console.error('Share failed:', e);
@@ -344,7 +346,7 @@ function showExportModal(url, file, saving) {
     }
     // With Share, X gets the photo + caption from the phone's share menu; a text-only
     // "Post on X" next to it looked like the quick way and lost the picture. Keep Copy text.
-    body.appendChild(captionActions({ withX: !canShare }));
+    body.appendChild(captionActions(caption, { withX: !canShare }));
 
     const instructions = document.createElement('p');
     instructions.innerText = canShare ? t('export_popup.or_hold_to_save') : t('export_popup.hold_to_save');
@@ -372,11 +374,29 @@ function showExportModal(url, file, saving) {
 }
 
 // ---- Caption for the post that goes with the card -------------------------------
+// One card's caption: the text is fixed when its panel opens (another work picked meanwhile
+// doesn't change it), and that card's own short link is added on the last line when its save
+// answers. Each panel keeps its own, so a later save (another card, or the log after a phone
+// Share) can't give it another work's link or take its link away.
+function cardCaption(saving) {
+    const text = captionText();
+    let link = '';
+    const ready = (saving || Promise.resolve(null)).then(res => { link = shortFrom(res); });
+    return { get: () => text + (link ? '\n' + link : ''), ready };
+}
+
+// The work's short link (muhafid.com/7ho) from a save's answer. Only while the platform links
+// are on (config.js), like the "saved" note: before that the pages aren't public.
+function shortFrom(res) {
+    const s = res && res.short;
+    return config.PLATFORM_LINKS && typeof s === 'string' && /^\/[0-9][0-9a-z]{2,4}$/.test(s) ? location.host + s : '';
+}
+
 // "تصنيفي لـ«{title}» #CCCC" / 'My rating of "{title}" #CCCC'; just "#CCCC" without a title.
 // With the classifier's score (same number as on the card), it goes on its own line:
 //   تصنيفي لـ«{title}»
 //   تقييمي: 9/10 #CCCC
-function shareCaption() {
+function captionText() {
     const title = (state.meta.title || '').trim();
     const hasTitle = title && !allValues('card.default.title').includes(title);
     const score = (state.classifier.rating || '').toString().trim();
@@ -390,8 +410,7 @@ function shareCaption() {
 // Two buttons: open X with the caption filled in (the copied image is pasted by the user),
 // or copy the caption as text for any other app. Used in the Copy panel and the Export popup
 // (there without X when the phone's Share menu is offered).
-function captionActions({ withX = true } = {}) {
-    const caption = shareCaption();
+function captionActions(caption, { withX = true } = {}) {
     const row = document.createElement('div');
     row.className = 'share-actions';
 
@@ -401,7 +420,7 @@ function captionActions({ withX = true } = {}) {
     x.innerText = t('share.post_x');
     x.onclick = () => {
         countEvent('post-x');
-        window.open('https://x.com/intent/post?text=' + encodeURIComponent(caption), '_blank', 'noopener');
+        window.open('https://x.com/intent/post?text=' + encodeURIComponent(caption.get()), '_blank', 'noopener');
     };
 
     const copy = document.createElement('button');
@@ -410,7 +429,7 @@ function captionActions({ withX = true } = {}) {
     copy.innerText = t('share.copy_text');
     copy.onclick = () => {
         countEvent('copy-text');
-        navigator.clipboard.writeText(caption)
+        navigator.clipboard.writeText(caption.get())
             .then(() => { copy.innerText = t('share.text_copied'); })
             .catch(err => console.error('Caption copy failed:', err));
     };
@@ -442,9 +461,11 @@ function showCaptionPanel(saving) {
 
     const cap = document.createElement('p');
     cap.className = 'share-caption';
-    cap.innerText = shareCaption();
+    const caption = cardCaption(saving);
+    cap.innerText = caption.get();
+    caption.ready.then(() => { cap.innerText = caption.get(); });   // the short link, once saved
 
-    panel.append(close, hint, cap, captionActions());
+    panel.append(close, hint, cap, captionActions(caption));
     if (saving) panel.appendChild(savedNote(saving));
     document.body.appendChild(panel);
     toastTimer = setTimeout(() => panel.remove(), 20000);

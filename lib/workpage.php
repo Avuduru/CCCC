@@ -121,8 +121,9 @@ function serveWorkPage($path)
 }
 
 /**
- * After a rating is saved (proxy.php ?type=log): the work's page and how the rating compares with
- * the visitors' result. ['page' => path, 'match' => ['agree' => k, 'of' => n, 'votes' => v] | null].
+ * After a rating is saved (proxy.php ?type=log): the work's page, its short link (lib/shortlink.php) and how
+ * the rating compares with the visitors' result.
+ * ['page' => path, 'short' => '/7ho', 'match' => ['agree' => k, 'of' => n, 'votes' => v] | null].
  * match is null until the current guide has a full result for the work. Also drops the
  * work's cached pages, so the link shows the new rating at once (the CDN may keep its copy ≤ 60 s).
  */
@@ -147,7 +148,9 @@ function workSavedNote(PDO $pdo, $workId, $type, callable $mine, $en)
         }
         $match = ['agree' => $agree, 'of' => count($r['flags']), 'votes' => $r['votes']];
     }
-    return ['page' => workPath($type, (int)$workId, $title, $en), 'match' => $match];
+    require_once __DIR__ . '/shortlink.php';
+    $code = shortCode($workId, $en);
+    return ['page' => workPath($type, (int)$workId, $title, $en), 'short' => $code ? "/$code" : null, 'match' => $match];
 }
 
 /**
